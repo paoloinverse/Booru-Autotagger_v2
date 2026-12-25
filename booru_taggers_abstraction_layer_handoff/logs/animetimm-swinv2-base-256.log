@@ -1,0 +1,8 @@
+
+=== [2026-12-19T21:01:50Z] attempt 1/4: hf download animetimm/swinv2_base_window8_256.dbv4-full --local-dir models/animetimm-swinv2-base-256 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-swinv2-base-256/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-swinv2-base-256/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-swinv2-base-256
+=== [2026-12-19T21:02:22Z] attempt 1 exit code 0

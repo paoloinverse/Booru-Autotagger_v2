@@ -1,0 +1,8 @@
+
+=== [2026-12-19T20:57:56Z] attempt 1/4: hf download ashen-sensored/wd-eva02-tagger-2026-canary --local-dir models/ashen-wd-eva02-2026-canary --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/ashen-wd-eva02-2026-canary/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/ashen-wd-eva02-2026-canary/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/ashen-wd-eva02-2026-canary
+=== [2026-12-19T20:58:36Z] attempt 1 exit code 0

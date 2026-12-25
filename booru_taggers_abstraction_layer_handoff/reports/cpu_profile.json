@@ -1,0 +1,305 @@
+{
+  "schema": "cpu_profile/v1",
+  "generated": "2026-12-20 10:06 UTC",
+  "environment": {
+    "device": "cpu",
+    "threads": 12,
+    "rlimit_cpu_seconds_per_process": 600,
+    "rlimit_note": "soft=hard=600 s, not raisable (no caps); a process burning 600 CPU-s is SIGKILLed (exit=-9). 12 threads reach that in ~55-70 s wall.",
+    "measurement": "resource.getrusage(RUSAGE_SELF) utime+stime; CPU-s per image = (CPU after inference loop - CPU after load) / n_fixtures"
+  },
+  "models": {
+    "animetimm-caformer-b36": {
+      "repo": "animetimm/caformer_b36.dbv4-full",
+      "arch": "caformer_b36",
+      "n_params": 134019362,
+      "load_seconds_wall": 3.31,
+      "load_cpu_seconds": 28.01,
+      "seconds_per_image_wall": 1.4773,
+      "cpu_seconds_per_image": 15.77,
+      "peak_rss_mb": 1865.6,
+      "cpu_seconds_total_probe": 308.95,
+      "threads": 12,
+      "shards": {}
+    },
+    "animetimm-convnextv2-huge": {
+      "repo": "animetimm/convnextv2_huge.dbv4-full",
+      "arch": "convnextv2_huge",
+      "n_params": 692617532,
+      "load_seconds_wall": 7.16,
+      "load_cpu_seconds": 33.33,
+      "seconds_per_image_wall": 5.666,
+      "cpu_seconds_per_image": 56.0,
+      "peak_rss_mb": 6511.3,
+      "cpu_seconds_total_probe": 859.02,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": [
+          "x"
+        ]
+      }
+    },
+    "animetimm-eva-giant-560": {
+      "repo": "animetimm/eva_giant_patch14_560.dbv4-full",
+      "arch": "eva_giant_patch14_560",
+      "n_params": 1030617148,
+      "load_seconds_wall": 11.18,
+      "load_cpu_seconds": 56.56,
+      "seconds_per_image_wall": 11.2119,
+      "cpu_seconds_per_image": 110.41,
+      "peak_rss_mb": 8758.3,
+      "cpu_seconds_total_probe": 943.09,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b",
+          "c"
+        ],
+        "extras": []
+      }
+    },
+    "animetimm-eva02-large-448": {
+      "repo": "animetimm/eva02_large_patch14_448.dbv4-full",
+      "arch": "eva02_large_patch14_448",
+      "n_params": 316843132,
+      "load_seconds_wall": 5.4,
+      "load_cpu_seconds": 39.13,
+      "seconds_per_image_wall": 4.3805,
+      "cpu_seconds_per_image": 45.62,
+      "peak_rss_mb": 3216.0,
+      "cpu_seconds_total_probe": 882.37,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": [
+          "x"
+        ]
+      }
+    },
+    "animetimm-swinv2-base-256": {
+      "repo": "animetimm/swinv2_base_window8_256.dbv4-full",
+      "arch": "swinv2_base_window8_256",
+      "n_params": 99681716,
+      "load_seconds_wall": 2.24,
+      "load_cpu_seconds": 20.51,
+      "seconds_per_image_wall": 1.4765,
+      "cpu_seconds_per_image": 15.78,
+      "peak_rss_mb": 1706.9,
+      "cpu_seconds_total_probe": 341.02,
+      "threads": 12,
+      "shards": {}
+    },
+    "animetimm-vit-giantopt-siglip-384": {
+      "repo": "animetimm/vit_giantopt_patch16_siglip_384.dbv4-full",
+      "arch": "vit_giantopt_patch16_siglip_384",
+      "n_params": 1183523516,
+      "load_seconds_wall": 15.47,
+      "load_cpu_seconds": 58.64,
+      "seconds_per_image_wall": 8.8798,
+      "cpu_seconds_per_image": 88.625,
+      "peak_rss_mb": 9873.8,
+      "cpu_seconds_total_probe": 735.79,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": []
+      }
+    },
+    "ashen-wd-eva02-2026-canary": {
+      "repo": "ashen-sensored/wd-eva02-tagger-2026-canary",
+      "arch": "eva02_large_patch14_448",
+      "n_params": 320940057,
+      "load_seconds_wall": 9.53,
+      "load_cpu_seconds": 38.67,
+      "seconds_per_image_wall": 4.4483,
+      "cpu_seconds_per_image": 45.335,
+      "peak_rss_mb": 3146.0,
+      "cpu_seconds_total_probe": 723.55,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": [
+          "x"
+        ]
+      }
+    },
+    "camie-tagger-v2": {
+      "repo": "Camais03/camie-tagger-v2",
+      "arch": "ImageTagger: vit_base_patch16_384 backbone at 512x512 + cross-attention refinement head",
+      "n_params": 143033727,
+      "load_seconds_wall": 1.96,
+      "load_cpu_seconds": 2.67,
+      "seconds_per_image_wall": 0.8774,
+      "cpu_seconds_per_image": 8.64,
+      "peak_rss_mb": 1889.4,
+      "cpu_seconds_total_probe": 94.59,
+      "threads": 12,
+      "shards": {}
+    },
+    "cl-tagger-v2": {
+      "repo": "cella110n/cl_tagger_v2",
+      "arch": "SigLIP2 so400m patch14 384 vision encoder + LoRA (rank 32 / alpha 16 / 108 modules) + linear tag head",
+      "n_params": 552909867,
+      "load_seconds_wall": 2.02,
+      "load_cpu_seconds": 2.82,
+      "seconds_per_image_wall": 2.1598,
+      "cpu_seconds_per_image": 21.72,
+      "peak_rss_mb": 2845.3,
+      "cpu_seconds_total_probe": 243.21,
+      "threads": 12,
+      "shards": {}
+    },
+    "cl-tagger": {
+      "repo": "cella110n/cl_tagger",
+      "arch": "eva02-large-class ViT (24 blocks, dim 1024, patch 14, 448x448, SwiGLU MLP; reported fine-tuned from SmilingWolf/wd-eva02-large-tagger-v3)",
+      "n_params": null,
+      "load_seconds_wall": 3.02,
+      "load_cpu_seconds": 3.6,
+      "seconds_per_image_wall": 2.9306,
+      "cpu_seconds_per_image": 29.36,
+      "peak_rss_mb": 2926.3,
+      "cpu_seconds_total_probe": 347.41,
+      "threads": 12,
+      "shards": {}
+    },
+    "danbooru-tagger-v1": {
+      "repo": "Redstonexs/danbooru-tagger-v1",
+      "arch": "eva02_large_patch14_448 (base SmilingWolf/wd-eva02-large-tagger-v3, encoder unfrozen; no arch field in repo config)",
+      "n_params": 328655232,
+      "load_seconds_wall": 2.28,
+      "load_cpu_seconds": 7.28,
+      "seconds_per_image_wall": 3.9644,
+      "cpu_seconds_per_image": 37.475,
+      "peak_rss_mb": 5550.0,
+      "cpu_seconds_total_probe": 743.12,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": [
+          "x"
+        ]
+      }
+    },
+    "pixai-tagger-v1": {
+      "repo": "pixai-labs/pixai-tagger-v1.0",
+      "arch": "ViTDetCls (SAM3/ViTDet-style ViT, tagger_pipeline.py): patch14, 1008x1008 -> 72x72 tokens + cls, embed_dim 1024, depth 32, 16 heads, window-24 local attention + global attention at blocks [7,15,23,31], no rel-pos/rope, abs pos tiled from 16x16 pretrain grid (pos_embed [1,577,1024]), MHAttnPool (1 query over 5184 tokens, pos_embed [5184,1024]) -> 1024-d -> linear head 30,877",
+      "n_params": 486346909,
+      "load_seconds_wall": 0.98,
+      "load_cpu_seconds": 6.24,
+      "seconds_per_image_wall": 19.0436,
+      "cpu_seconds_per_image": 154.6667,
+      "peak_rss_mb": 3289.8,
+      "cpu_seconds_total_probe": 1861.25,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b",
+          "c"
+        ],
+        "extras": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    "wd-convnext-v3": {
+      "repo": "SmilingWolf/wd-convnext-tagger-v3",
+      "arch": "convnext_base",
+      "n_params": 98698989,
+      "load_seconds_wall": 0.87,
+      "load_cpu_seconds": 1.42,
+      "seconds_per_image_wall": 0.5839,
+      "cpu_seconds_per_image": 6.35,
+      "peak_rss_mb": 2294.8,
+      "cpu_seconds_total_probe": 143.35,
+      "threads": 12,
+      "shards": {}
+    },
+    "wd-eva02-large-v3": {
+      "repo": "SmilingWolf/wd-eva02-large-tagger-v3",
+      "arch": "eva02_large_patch14_448",
+      "n_params": 315187757,
+      "load_seconds_wall": 2.5,
+      "load_cpu_seconds": 3.06,
+      "seconds_per_image_wall": 2.6711,
+      "cpu_seconds_per_image": 28.625,
+      "peak_rss_mb": 4998.0,
+      "cpu_seconds_total_probe": 711.99,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": [
+          "x"
+        ]
+      }
+    },
+    "wd-swinv2-v3": {
+      "repo": "SmilingWolf/wd-swinv2-tagger-v3",
+      "arch": "swinv2_base_window8_256",
+      "n_params": 98026341,
+      "load_seconds_wall": 1.0,
+      "load_cpu_seconds": 1.57,
+      "seconds_per_image_wall": 0.7339,
+      "cpu_seconds_per_image": 7.98,
+      "peak_rss_mb": 2283.7,
+      "cpu_seconds_total_probe": 221.47,
+      "threads": 12,
+      "shards": {}
+    },
+    "wd-vit-large-v3": {
+      "repo": "SmilingWolf/wd-vit-large-tagger-v3",
+      "arch": "vit_large_patch16_224",
+      "n_params": 315095661,
+      "load_seconds_wall": 3.94,
+      "load_cpu_seconds": 2.9,
+      "seconds_per_image_wall": 2.9519,
+      "cpu_seconds_per_image": 31.385,
+      "peak_rss_mb": 4760.9,
+      "cpu_seconds_total_probe": 673.68,
+      "threads": 12,
+      "shards": {
+        "primary": [
+          "a",
+          "b"
+        ],
+        "extras": [
+          "x"
+        ]
+      }
+    },
+    "wd-vit-v3": {
+      "repo": "SmilingWolf/wd-vit-tagger-v3",
+      "arch": "vit_base_patch16_224",
+      "n_params": 94600813,
+      "load_seconds_wall": 0.8,
+      "load_cpu_seconds": 1.37,
+      "seconds_per_image_wall": 0.5738,
+      "cpu_seconds_per_image": 6.18,
+      "peak_rss_mb": 2072.0,
+      "cpu_seconds_total_probe": 132.88,
+      "threads": 12,
+      "shards": {}
+    }
+  }
+}

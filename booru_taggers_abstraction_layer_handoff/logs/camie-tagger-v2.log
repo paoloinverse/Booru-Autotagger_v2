@@ -1,0 +1,33 @@
+
+=== [2026-12-19T21:22:02Z] attempt 1/4: hf download Camais03/camie-tagger-v2 --local-dir models/camie-tagger-v2 --token ***
+
+=== [2026-12-19T21:22:02Z] attempt 1/4: hf download Camais03/camie-tagger-v2 --local-dir models/camie-tagger-v2 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.onnx.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.safetensors.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/1st_costume_template.png.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/animal_crossing_template.png.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/arknights_template.png.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/azur_lane_template.png.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/blue_archive_template.png.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/boku_no_hero_academia_template.png.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.onnx.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.safetensors.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/1st_costume_template.png.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/animal_crossing_template.png.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/arknights_template.png.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/azur_lane_template.png.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.onnx.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.safetensors.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/1st_costume_template.png.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/animal_crossing_template.png.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/arknights_template.png.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/game/mosaics/templates/azur_lane_template.png.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2/.cache/huggingface/download/camie-tagger-v2.safetensors.lock (elapsed: 40.0 seconds)
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/camie-tagger-v2
+=== [2026-12-19T21:23:00Z] attempt 1 exit code 0 (budget=False stall=False)
+=== [2026-12-19T21:23:00Z] attempt 1 exit code 0

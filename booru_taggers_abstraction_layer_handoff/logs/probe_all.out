@@ -1,0 +1,18 @@
+[2026-12-19 21:51 UTC] wd-vit-v3: ok in 18s framework=onnxruntime load=0.8s gotchas=3
+[2026-12-19 21:52 UTC] animetimm-swinv2-base-256: ok in 42s framework=timm load=2.18s gotchas=5
+[2026-12-19 21:52 UTC] SUMMARY: 2/2 ok
+[2026-12-19 21:56 UTC] animetimm-caformer-b36: ok in 37s framework=timm load=3.19s gotchas=8
+[2026-12-19 21:57 UTC] animetimm-eva02-large-448: exit=-9 in 68s
+[2026-12-19 21:58 UTC] animetimm-convnextv2-huge: exit=-9 in 73s
+[2026-12-19 22:26 UTC] wd-vit-v3: ok in 17s framework=onnxruntime load=0.79s gotchas=4
+[2026-12-19 22:26 UTC] wd-swinv2-v3: ok in 26s framework=onnxruntime load=1.57s gotchas=4
+[2026-12-19 22:27 UTC] wd-convnext-v3: ok in 20s framework=onnxruntime load=1.36s gotchas=4
+[2026-12-19 22:27 UTC] SUMMARY: 3/3 ok
+[2026-12-19 22:27 UTC] wd-vit-v3: ok in 17s framework=onnxruntime load=0.79s gotchas=4
+[2026-12-19 22:28 UTC] wd-swinv2-v3: ok in 25s framework=onnxruntime load=1.01s gotchas=4
+[2026-12-19 22:28 UTC] wd-convnext-v3: ok in 18s framework=onnxruntime load=0.87s gotchas=4
+[2026-12-19 22:28 UTC] SUMMARY: 3/3 ok
+[2026-12-19 22:30 UTC] wd-vit-v3: ok in 17s framework=onnxruntime load=0.8s gotchas=4
+[2026-12-19 22:31 UTC] wd-swinv2-v3: ok in 25s framework=onnxruntime load=1.0s gotchas=4
+[2026-12-19 22:31 UTC] wd-convnext-v3: ok in 18s framework=onnxruntime load=0.87s gotchas=4
+[2026-12-19 22:31 UTC] SUMMARY: 3/3 ok

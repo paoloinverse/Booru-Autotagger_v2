@@ -1,0 +1,17 @@
+
+=== [2026-12-19T21:27:27Z] attempt 1/4: hf download pixai-labs/pixai-tagger-v1.0 --local-dir models/pixai-tagger-v1 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+
+=== [2026-12-19T21:27:28Z] attempt 1/4: hf download pixai-labs/pixai-tagger-v1.0 --local-dir models/pixai-tagger-v1 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1/.cache/huggingface/download/model.safetensors.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1/.cache/huggingface/download/model.safetensors.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1/.cache/huggingface/download/model.safetensors.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1/.cache/huggingface/download/model.safetensors.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1/.cache/huggingface/download/model.safetensors.lock (elapsed: 50.0 seconds)
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/pixai-tagger-v1
+=== [2026-12-19T21:28:25Z] attempt 1 exit code 0 (budget=False stall=False)
+=== [2026-12-19T21:28:25Z] attempt 1 exit code 0

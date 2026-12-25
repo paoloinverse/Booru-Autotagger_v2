@@ -1,0 +1,1331 @@
+{
+  "schema": "tagger_outputs/v1",
+  "slug": "cl-tagger-v2",
+  "repo": "cella110n/cl_tagger_v2",
+  "generated": "2026-12-20 01:05 UTC",
+  "postprocess": "sigmoid applied to raw logits",
+  "fixtures": {
+    "01_portrait.png": {
+      "top50": [
+        [
+          "wikipe-tan",
+          0.937801
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.898429
+        ],
+        [
+          "solo",
+          0.886646
+        ],
+        [
+          "wikipedia",
+          0.878093
+        ],
+        [
+          "1girl",
+          0.873637
+        ],
+        [
+          "normal quality",
+          0.820358
+        ],
+        [
+          "blue hair",
+          0.814832
+        ],
+        [
+          "general",
+          0.790017
+        ],
+        [
+          "maid",
+          0.786128
+        ],
+        [
+          "blue eyes",
+          0.785977
+        ],
+        [
+          "open mouth",
+          0.778527
+        ],
+        [
+          "transparent background",
+          0.75753
+        ],
+        [
+          "smile",
+          0.754825
+        ],
+        [
+          "apron",
+          0.729735
+        ],
+        [
+          "simple background",
+          0.714846
+        ],
+        [
+          ":d",
+          0.677772
+        ],
+        [
+          "pantyhose",
+          0.670925
+        ],
+        [
+          "twintails",
+          0.670214
+        ],
+        [
+          "blush",
+          0.65185
+        ],
+        [
+          "maid headdress",
+          0.64358
+        ],
+        [
+          "dress",
+          0.631233
+        ],
+        [
+          "white apron",
+          0.625959
+        ],
+        [
+          "official art",
+          0.624918
+        ],
+        [
+          "white background",
+          0.624142
+        ],
+        [
+          "puzzle piece",
+          0.609726
+        ],
+        [
+          "long sleeves",
+          0.604545
+        ],
+        [
+          "short twintails",
+          0.586167
+        ],
+        [
+          "puffy sleeves",
+          0.583166
+        ],
+        [
+          "standing",
+          0.582454
+        ],
+        [
+          "frilled apron",
+          0.582393
+        ],
+        [
+          "feet out of frame",
+          0.579149
+        ],
+        [
+          "looking at viewer",
+          0.578062
+        ],
+        [
+          "sensitive",
+          0.553765
+        ],
+        [
+          "os-tan",
+          0.542443
+        ],
+        [
+          "frills",
+          0.536733
+        ],
+        [
+          "juliet sleeves",
+          0.533671
+        ],
+        [
+          "futaba channel",
+          0.531528
+        ],
+        [
+          "maid apron",
+          0.530027
+        ],
+        [
+          "blue dress",
+          0.529838
+        ],
+        [
+          "blue pantyhose",
+          0.526302
+        ],
+        [
+          "name tag",
+          0.525491
+        ],
+        [
+          "two side up",
+          0.509916
+        ],
+        [
+          "white bow",
+          0.507199
+        ],
+        [
+          "nijiura maids",
+          0.507137
+        ],
+        [
+          "short hair",
+          0.506616
+        ],
+        [
+          "black pantyhose",
+          0.504492
+        ],
+        [
+          "non-web source",
+          0.503774
+        ],
+        [
+          "sleeve cuffs",
+          0.499049
+        ],
+        [
+          "omega symbol",
+          0.49703
+        ],
+        [
+          "medium hair",
+          0.496791
+        ]
+      ],
+      "top1": [
+        "wikipe-tan",
+        0.937801
+      ],
+      "ratings": {
+        "explicit": 0.150786,
+        "general": 0.790017,
+        "questionable": 0.218428,
+        "sensitive": 0.553765
+      },
+      "n_above_0.5": 47,
+      "n_above_0.3": 198,
+      "max_prob": 0.937801,
+      "mean_prob": 0.053609
+    },
+    "02_landscape.png": {
+      "top50": [
+        [
+          "1girl",
+          0.908336
+        ],
+        [
+          "wikipe-tan",
+          0.869645
+        ],
+        [
+          "solo",
+          0.869488
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.862081
+        ],
+        [
+          "wikipedia",
+          0.854652
+        ],
+        [
+          "blue hair",
+          0.818698
+        ],
+        [
+          "twintails",
+          0.793596
+        ],
+        [
+          "puzzle piece",
+          0.732467
+        ],
+        [
+          "thighhighs",
+          0.713454
+        ],
+        [
+          "general",
+          0.708359
+        ],
+        [
+          "english text",
+          0.707479
+        ],
+        [
+          "maid",
+          0.699196
+        ],
+        [
+          "normal quality",
+          0.667822
+        ],
+        [
+          "worst quality",
+          0.667774
+        ],
+        [
+          "dress",
+          0.651395
+        ],
+        [
+          "smile",
+          0.644674
+        ],
+        [
+          "apron",
+          0.639255
+        ],
+        [
+          "holding",
+          0.631175
+        ],
+        [
+          "black eyes",
+          0.627457
+        ],
+        [
+          "tongue",
+          0.620625
+        ],
+        [
+          "sitting",
+          0.618028
+        ],
+        [
+          "full body",
+          0.61685
+        ],
+        [
+          "long sleeves",
+          0.614479
+        ],
+        [
+          "sensitive",
+          0.606906
+        ],
+        [
+          "open mouth",
+          0.605789
+        ],
+        [
+          "puzzle",
+          0.587127
+        ],
+        [
+          "tongue out",
+          0.583789
+        ],
+        [
+          "blue eyes",
+          0.582604
+        ],
+        [
+          "photoshop (medium)",
+          0.577743
+        ],
+        [
+          "blue thighhighs",
+          0.576618
+        ],
+        [
+          ":p",
+          0.572536
+        ],
+        [
+          "white apron",
+          0.567224
+        ],
+        [
+          "looking at viewer",
+          0.562109
+        ],
+        [
+          "simple background",
+          0.560199
+        ],
+        [
+          "white background",
+          0.559279
+        ],
+        [
+          "short twintails",
+          0.55685
+        ],
+        [
+          "os-tan",
+          0.55227
+        ],
+        [
+          ":3",
+          0.546371
+        ],
+        [
+          "jigsaw puzzle",
+          0.545186
+        ],
+        [
+          "maid headdress",
+          0.542498
+        ],
+        [
+          "bad quality",
+          0.542313
+        ],
+        [
+          "juliet sleeves",
+          0.535032
+        ],
+        [
+          "zettai ryouiki",
+          0.530227
+        ],
+        [
+          "flat color",
+          0.525192
+        ],
+        [
+          "blue dress",
+          0.523031
+        ],
+        [
+          "female focus",
+          0.521307
+        ],
+        [
+          "hair ornament",
+          0.521091
+        ],
+        [
+          "microsoft windows",
+          0.517061
+        ],
+        [
+          "third-party edit",
+          0.514229
+        ],
+        [
+          "translated",
+          0.513594
+        ]
+      ],
+      "top1": [
+        "1girl",
+        0.908336
+      ],
+      "ratings": {
+        "explicit": 0.313194,
+        "general": 0.708359,
+        "questionable": 0.359161,
+        "sensitive": 0.606906
+      },
+      "n_above_0.5": 55,
+      "n_above_0.3": 337,
+      "max_prob": 0.908336,
+      "mean_prob": 0.057136
+    },
+    "03_square.png": {
+      "top50": [
+        [
+          "wikipe-tan",
+          0.916949
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.889535
+        ],
+        [
+          "wikipedia",
+          0.86001
+        ],
+        [
+          "normal quality",
+          0.804136
+        ],
+        [
+          "smile",
+          0.792546
+        ],
+        [
+          "1girl",
+          0.782459
+        ],
+        [
+          "twintails",
+          0.778253
+        ],
+        [
+          "blue eyes",
+          0.759316
+        ],
+        [
+          "open mouth",
+          0.751368
+        ],
+        [
+          "general",
+          0.733653
+        ],
+        [
+          "blue hair",
+          0.717574
+        ],
+        [
+          "puzzle piece",
+          0.692785
+        ],
+        [
+          "hair ornament",
+          0.661664
+        ],
+        [
+          "white background",
+          0.659316
+        ],
+        [
+          "multiple expressions",
+          0.650348
+        ],
+        [
+          "simple background",
+          0.646174
+        ],
+        [
+          "apron",
+          0.643887
+        ],
+        [
+          "maid",
+          0.626632
+        ],
+        [
+          ":d",
+          0.624629
+        ],
+        [
+          "sensitive",
+          0.604185
+        ],
+        [
+          "multiple views",
+          0.596084
+        ],
+        [
+          "short twintails",
+          0.594682
+        ],
+        [
+          "short hair",
+          0.592535
+        ],
+        [
+          "bad quality",
+          0.592324
+        ],
+        [
+          "lowres",
+          0.584032
+        ],
+        [
+          "aqua hair",
+          0.578865
+        ],
+        [
+          "tongue",
+          0.573884
+        ],
+        [
+          "aqua eyes",
+          0.569337
+        ],
+        [
+          "blush",
+          0.568255
+        ],
+        [
+          "official art",
+          0.566483
+        ],
+        [
+          "child",
+          0.55998
+        ],
+        [
+          "worst quality",
+          0.55033
+        ],
+        [
+          "^ ^",
+          0.533326
+        ],
+        [
+          "aged down",
+          0.53257
+        ],
+        [
+          "closed mouth",
+          0.52766
+        ],
+        [
+          "happy",
+          0.526515
+        ],
+        [
+          "dress",
+          0.524555
+        ],
+        [
+          "photoshop (medium)",
+          0.522547
+        ],
+        [
+          "long hair",
+          0.522429
+        ],
+        [
+          "two side up",
+          0.521097
+        ],
+        [
+          "looking at viewer",
+          0.519381
+        ],
+        [
+          "upper teeth only",
+          0.51497
+        ],
+        [
+          "teeth",
+          0.51447
+        ],
+        [
+          "solo",
+          0.514287
+        ],
+        [
+          "os-tan",
+          0.500765
+        ],
+        [
+          "tareme",
+          0.499294
+        ],
+        [
+          "closed eyes",
+          0.495808
+        ],
+        [
+          "parody",
+          0.491362
+        ],
+        [
+          "oekaki",
+          0.487694
+        ],
+        [
+          "medium hair",
+          0.48708
+        ]
+      ],
+      "top1": [
+        "wikipe-tan",
+        0.916949
+      ],
+      "ratings": {
+        "explicit": 0.238828,
+        "general": 0.733653,
+        "questionable": 0.223039,
+        "sensitive": 0.604185
+      },
+      "n_above_0.5": 45,
+      "n_above_0.3": 278,
+      "max_prob": 0.916949,
+      "mean_prob": 0.058969
+    },
+    "04_rgba.png": {
+      "top50": [
+        [
+          "1girl",
+          0.903774
+        ],
+        [
+          "normal quality",
+          0.861036
+        ],
+        [
+          "wikipe-tan",
+          0.860308
+        ],
+        [
+          "solo",
+          0.856635
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.850419
+        ],
+        [
+          "monochrome",
+          0.847354
+        ],
+        [
+          "general",
+          0.823794
+        ],
+        [
+          "greyscale",
+          0.798588
+        ],
+        [
+          "wikipedia",
+          0.792355
+        ],
+        [
+          "twintails",
+          0.764334
+        ],
+        [
+          "open mouth",
+          0.76357
+        ],
+        [
+          "maid",
+          0.760874
+        ],
+        [
+          "smile",
+          0.746782
+        ],
+        [
+          "apron",
+          0.699743
+        ],
+        [
+          "transparent background",
+          0.698937
+        ],
+        [
+          "full body",
+          0.694007
+        ],
+        [
+          "dress",
+          0.678794
+        ],
+        [
+          "puzzle piece",
+          0.667609
+        ],
+        [
+          "maid headdress",
+          0.659652
+        ],
+        [
+          ":d",
+          0.653933
+        ],
+        [
+          "looking at viewer",
+          0.652532
+        ],
+        [
+          "standing",
+          0.626372
+        ],
+        [
+          "lowres",
+          0.626362
+        ],
+        [
+          "simple background",
+          0.620819
+        ],
+        [
+          "pantyhose",
+          0.600511
+        ],
+        [
+          "v arms",
+          0.600232
+        ],
+        [
+          "official art",
+          0.598651
+        ],
+        [
+          "maid apron",
+          0.593917
+        ],
+        [
+          "frilled apron",
+          0.587439
+        ],
+        [
+          "short twintails",
+          0.583204
+        ],
+        [
+          "jaggy lines",
+          0.576723
+        ],
+        [
+          "hair ornament",
+          0.573242
+        ],
+        [
+          "puffy sleeves",
+          0.572385
+        ],
+        [
+          "long sleeves",
+          0.560311
+        ],
+        [
+          "short hair",
+          0.552252
+        ],
+        [
+          "dot nose",
+          0.537529
+        ],
+        [
+          "own hands together",
+          0.526547
+        ],
+        [
+          "frills",
+          0.523934
+        ],
+        [
+          "oekaki",
+          0.509395
+        ],
+        [
+          "tareme",
+          0.499556
+        ],
+        [
+          "frilled dress",
+          0.496144
+        ],
+        [
+          "bow",
+          0.492719
+        ],
+        [
+          "medium hair",
+          0.486697
+        ],
+        [
+          "white apron",
+          0.486362
+        ],
+        [
+          "straight-on",
+          0.486285
+        ],
+        [
+          "juliet sleeves",
+          0.484723
+        ],
+        [
+          "no shoes",
+          0.482689
+        ],
+        [
+          "original",
+          0.482575
+        ],
+        [
+          "female focus",
+          0.476806
+        ],
+        [
+          "pixel art",
+          0.469199
+        ]
+      ],
+      "top1": [
+        "1girl",
+        0.903774
+      ],
+      "ratings": {
+        "explicit": 0.194938,
+        "general": 0.823794,
+        "questionable": 0.208389,
+        "sensitive": 0.393163
+      },
+      "n_above_0.5": 39,
+      "n_above_0.3": 189,
+      "max_prob": 0.903774,
+      "mean_prob": 0.063524
+    },
+    "05_tiny.png": {
+      "top50": [
+        [
+          "wikipe-tan",
+          0.878145
+        ],
+        [
+          "lowres",
+          0.868425
+        ],
+        [
+          "wikipedia",
+          0.827883
+        ],
+        [
+          "worst quality",
+          0.814803
+        ],
+        [
+          "general",
+          0.801294
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.749621
+        ],
+        [
+          "solo",
+          0.711577
+        ],
+        [
+          "blue eyes",
+          0.697498
+        ],
+        [
+          "blue hair",
+          0.685607
+        ],
+        [
+          "open mouth",
+          0.66225
+        ],
+        [
+          "1girl",
+          0.654091
+        ],
+        [
+          "magazine (object)",
+          0.627587
+        ],
+        [
+          "twintails",
+          0.607721
+        ],
+        [
+          "manga (object)",
+          0.581805
+        ],
+        [
+          "off-topic",
+          0.550671
+        ],
+        [
+          "pornography",
+          0.540717
+        ],
+        [
+          "simple background",
+          0.528171
+        ],
+        [
+          "book",
+          0.518603
+        ],
+        [
+          "non-web source",
+          0.514595
+        ],
+        [
+          "hair ornament",
+          0.513908
+        ],
+        [
+          "book focus",
+          0.513691
+        ],
+        [
+          "chibi",
+          0.503489
+        ],
+        [
+          "transparent background",
+          0.503064
+        ],
+        [
+          "cover",
+          0.498822
+        ],
+        [
+          "normal quality",
+          0.489379
+        ],
+        [
+          "official art",
+          0.482988
+        ],
+        [
+          "naganohara mio",
+          0.47176
+        ],
+        [
+          "windows 95",
+          0.467204
+        ],
+        [
+          "touhou",
+          0.462764
+        ],
+        [
+          "1boy",
+          0.462713
+        ],
+        [
+          "magazine cover",
+          0.459576
+        ],
+        [
+          "head only",
+          0.458998
+        ],
+        [
+          "two side up",
+          0.452832
+        ],
+        [
+          ":d",
+          0.45132
+        ],
+        [
+          "official art inset",
+          0.450937
+        ],
+        [
+          "yukkuri shiteitte ne",
+          0.447071
+        ],
+        [
+          "internet explorer",
+          0.445179
+        ],
+        [
+          "smile",
+          0.437689
+        ],
+        [
+          "bad quality",
+          0.424642
+        ],
+        [
+          "sensitive",
+          0.418325
+        ],
+        [
+          "third-party source",
+          0.417978
+        ],
+        [
+          "windows classic",
+          0.415254
+        ],
+        [
+          "questionable",
+          0.414109
+        ],
+        [
+          "no humans",
+          0.412793
+        ],
+        [
+          "holding magazine",
+          0.411839
+        ],
+        [
+          "female focus",
+          0.41163
+        ],
+        [
+          "ukagaka",
+          0.407394
+        ],
+        [
+          "microsoft windows",
+          0.407089
+        ],
+        [
+          "icon (computing)",
+          0.406822
+        ],
+        [
+          "yaoi (object)",
+          0.397001
+        ]
+      ],
+      "top1": [
+        "wikipe-tan",
+        0.878145
+      ],
+      "ratings": {
+        "explicit": 0.139482,
+        "general": 0.801294,
+        "questionable": 0.414109,
+        "sensitive": 0.418325
+      },
+      "n_above_0.5": 23,
+      "n_above_0.3": 121,
+      "max_prob": 0.878145,
+      "mean_prob": 0.059679
+    },
+    "06_grayscale.png": {
+      "top50": [
+        [
+          "monochrome",
+          0.897142
+        ],
+        [
+          "1girl",
+          0.842231
+        ],
+        [
+          "twintails",
+          0.833699
+        ],
+        [
+          "open mouth",
+          0.79231
+        ],
+        [
+          "greyscale",
+          0.777121
+        ],
+        [
+          "smile",
+          0.772555
+        ],
+        [
+          "lowres",
+          0.746283
+        ],
+        [
+          "solo",
+          0.701743
+        ],
+        [
+          "general",
+          0.697674
+        ],
+        [
+          "long hair",
+          0.693743
+        ],
+        [
+          "looking at viewer",
+          0.682914
+        ],
+        [
+          "non-web source",
+          0.658126
+        ],
+        [
+          ":d",
+          0.655557
+        ],
+        [
+          "normal quality",
+          0.627952
+        ],
+        [
+          "sensitive",
+          0.616271
+        ],
+        [
+          "self-upload",
+          0.611017
+        ],
+        [
+          "idolmaster",
+          0.608948
+        ],
+        [
+          "bikini",
+          0.598271
+        ],
+        [
+          "ai-generated",
+          0.596595
+        ],
+        [
+          "swimsuit",
+          0.591761
+        ],
+        [
+          "upper body",
+          0.577515
+        ],
+        [
+          "collarbone",
+          0.570966
+        ],
+        [
+          "hair between eyes",
+          0.55729
+        ],
+        [
+          "happy",
+          0.552724
+        ],
+        [
+          "idolmaster cinderella girls",
+          0.548705
+        ],
+        [
+          "portrait",
+          0.540003
+        ],
+        [
+          "upscaled",
+          0.536193
+        ],
+        [
+          "solo focus",
+          0.518497
+        ],
+        [
+          "ribbon",
+          0.517818
+        ],
+        [
+          "dot nose",
+          0.517602
+        ],
+        [
+          "blush",
+          0.514704
+        ],
+        [
+          "cropped",
+          0.508979
+        ],
+        [
+          "bare shoulders",
+          0.504364
+        ],
+        [
+          "best quality",
+          0.502454
+        ],
+        [
+          "double bun",
+          0.500155
+        ],
+        [
+          "hair bun",
+          0.497883
+        ],
+        [
+          "hair ribbon",
+          0.497556
+        ],
+        [
+          "date a live",
+          0.478037
+        ],
+        [
+          "bangs",
+          0.477249
+        ],
+        [
+          "tareme",
+          0.469458
+        ],
+        [
+          "jewelry",
+          0.464578
+        ],
+        [
+          "close-up",
+          0.463329
+        ],
+        [
+          "lying",
+          0.456349
+        ],
+        [
+          "resized",
+          0.455703
+        ],
+        [
+          "light blush",
+          0.436915
+        ],
+        [
+          "short twintails",
+          0.431878
+        ],
+        [
+          "photoshop (medium)",
+          0.4226
+        ],
+        [
+          "halterneck",
+          0.420635
+        ],
+        [
+          "official art",
+          0.41358
+        ],
+        [
+          "sidelocks",
+          0.412462
+        ]
+      ],
+      "top1": [
+        "monochrome",
+        0.897142
+      ],
+      "ratings": {
+        "explicit": 0.172013,
+        "general": 0.697674,
+        "questionable": 0.320489,
+        "sensitive": 0.616271
+      },
+      "n_above_0.5": 35,
+      "n_above_0.3": 153,
+      "max_prob": 0.897142,
+      "mean_prob": 0.056622
+    }
+  },
+  "array_file": "reports/outputs/cl-tagger-v2.npy",
+  "array_shape": [
+    6,
+    108139
+  ],
+  "array_dtype": "float32",
+  "array_note": "full probability matrix; rows follow fixtures.json order, cols follow tag order (selected_tags.csv row order)",
+  "stats": {
+    "n_fixtures": 6,
+    "n_classes": 108139,
+    "seconds_per_image": 2.1598,
+    "preprocess_seconds_per_image": 0.0279,
+    "model_seconds_per_image": 2.1598
+  }
+}

@@ -1,0 +1,1 @@
+[('1girl', 0.998618), ('solo', 0.991876), ('apron', 0.979459), ('twintails', 0.953315), ('long_sleeves', 0.948237), ('open_mouth', 0.937002), ('smile', 0.935082), ('maid', 0.907752), ('pantyhose', 0.904416), ('white_apron', 0.895542)]

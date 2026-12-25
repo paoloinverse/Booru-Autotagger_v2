@@ -1,0 +1,589 @@
+{
+  "schema": "tagger_spec/v1",
+  "slug": "cl-tagger-v2",
+  "repo": "cella110n/cl_tagger_v2",
+  "group_guide": "C",
+  "license": "other",
+  "gated": true,
+  "revision": "b57909b8e9c63f71e208a26473e7aabdf45ed6b6",
+  "local_dir": "models/cl-tagger-v2",
+  "size_gb": 8.97,
+  "files": {
+    "weights": [
+      "v2_00/model.onnx",
+      "v2_00/model.onnx.data",
+      "v2_00/model_split_files/part0.onnx",
+      "v2_00/model_split_files/part0.onnx.data",
+      "v2_00/model_split_files/part1.onnx",
+      "v2_00/model_split_files/part1.onnx.data",
+      "v2_01a/model.onnx",
+      "v2_01a/model.onnx.data",
+      "v2_01a/model_split_files/part0.onnx",
+      "v2_01a/model_split_files/part0.onnx.data",
+      "v2_01a/model_split_files/part1.onnx",
+      "v2_01a/model_split_files/part1.onnx.data"
+    ],
+    "config": [
+      "v2_00/model_metadata.json",
+      "v2_01a/model_metadata.json"
+    ],
+    "preprocess": [],
+    "tags": [
+      "v2_00/model_vocabulary.json",
+      "v2_01a/model_vocabulary.json"
+    ],
+    "readme": "README.md",
+    "code": [],
+    "extra": [
+      ".gitattributes",
+      "LICENSE.md",
+      "v2_00/model_ood_ref.npz",
+      "v2_00/model_split_files/manifest.json",
+      "v2_00/model_tag_metrics.npz",
+      "v2_01a/model_ood_ref.npz",
+      "v2_01a/model_split_files/manifest.json",
+      "v2_01a/model_tag_metrics.npz"
+    ]
+  },
+  "loader": {
+    "framework": "onnxruntime",
+    "strategy": "ort.InferenceSession(v2_01a/model.onnx, CPUExecutionProvider) with external data v2_01a/model.onnx.data resolved from the local dir (no network); single logits output; input NCHW float32 RGB SigLIP2-normalized 384x384",
+    "arch": "SigLIP2 so400m patch14 384 vision encoder + LoRA (rank 32 / alpha 16 / 108 modules) + linear tag head",
+    "weights_file": "v2_01a/model.onnx (+ model.onnx.data)",
+    "custom_code": false,
+    "load_seconds": 2.02,
+    "n_params": 552909867,
+    "dtype": "float32",
+    "peak_rss_mb": 2640.2
+  },
+  "preprocess": {
+    "source_of_truth": "models/cl-tagger-v2/README.md 'Inference' code snippet + model specifications table (SigLIP2 384, mean=std=0.5, pixel_values [batch,3,384,384])",
+    "resize_mode": "stretch",
+    "target_size": [
+      384,
+      384
+    ],
+    "interpolation": "bicubic",
+    "pad_color": null,
+    "alpha": "dropped (PIL convert('RGB') on RGBA; README snippet)",
+    "channel_order": "RGB",
+    "scale": "[0,1]",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "notes": "PIL open -> convert('RGB') -> resize 384x384 bicubic (direct stretch, no pad/letterbox) -> /255 -> (x-0.5)/0.5 -> NCHW [1,3,384,384] float32; sanity(01_portrait.png): documented RGB/mean=std=0.5 top1=0.937801 (n>=0.5=47), BGR top1=0.858278 (top10 overlap 5/10), [0,255 no /255] top1=0.999685 (top10 overlap 0/10)"
+  },
+  "input_tensor": {
+    "name": "pixel_values",
+    "layout": "NCHW",
+    "shape": [
+      null,
+      3,
+      384,
+      384
+    ],
+    "dtype": "float32",
+    "shape_raw": [
+      "batch_size",
+      "3",
+      "384",
+      "384"
+    ]
+  },
+  "output": {
+    "names": [
+      "logits"
+    ],
+    "shape": [
+      null,
+      108139
+    ],
+    "sigmoid_included": false,
+    "n_classes": 108139,
+    "n_tags_metadata": 108139,
+    "observed_range": [
+      -8.388556,
+      2.713201
+    ],
+    "postprocess": "sigmoid applied to raw logits"
+  },
+  "tags": {
+    "file": "v2_01a/model_vocabulary.json",
+    "format": "json (idx_to_tag + tag_to_category; tag_to_idx inverse)",
+    "columns": [
+      "tag",
+      "category"
+    ],
+    "n_tags": 108139,
+    "categories": {
+      "General": 48993,
+      "Quality": 4,
+      "Rating": 4,
+      "Character": 49652,
+      "Copyright": 9152,
+      "Meta": 334
+    },
+    "rating_tags": [
+      {
+        "index": 12672,
+        "name": "explicit"
+      },
+      {
+        "index": 15632,
+        "name": "general"
+      },
+      {
+        "index": 34491,
+        "name": "questionable"
+      },
+      {
+        "index": 37462,
+        "name": "sensitive"
+      }
+    ],
+    "thresholds": {
+      "file": "v2_01a/model_tag_metrics.npz",
+      "keys": [
+        "pos_hist",
+        "total_hist",
+        "calibration_table",
+        "calib_method",
+        "calib_eps",
+        "calib_prior_strength",
+        "tag_count",
+        "tag_count_epoch_start",
+        "last_epoch_delta",
+        "epochs_elapsed",
+        "total_images",
+        "total_images_all",
+        "n_bins",
+        "hard_lo",
+        "hard_hi",
+        "total_images_cur",
+        "total_images_prev",
+        "total_images_pp",
+        "n_pos",
+        "n_neg",
+        "global_freq",
+        "hard_rate",
+        "fp_rate_50",
+        "fn_rate_50",
+        "best_f1",
+        "best_thr",
+        "tag_names"
+      ],
+      "per_tag_threshold_column": "best_thr",
+      "per_tag_threshold_range": [
+        0.12,
+        0.72
+      ],
+      "per_tag_threshold_mean": 0.5218,
+      "per_tag_best_f1_max": 1.0,
+      "calibration_table": {
+        "shape": [
+          108139,
+          100
+        ],
+        "dtype": "float16"
+      },
+      "tag_names_match_vocab": true,
+      "recommended_single_threshold": 0.55,
+      "usage": "best_thr maximizes per-tag F1 (over-tags in practice); README recommends a single threshold of 0.55; calibration_table (Jeffreys prior, 100 bins, hard range 0.25-0.75) maps raw probability bins to calibrated probabilities"
+    }
+  },
+  "embeddings": {
+    "available": false,
+    "method": "ONNX outputs only logits (no feature output); model_ood_ref.npz indicates 1152-d vision embeddings but the graph does not expose them",
+    "dim": 0,
+    "verified": true
+  },
+  "batching": {
+    "supported": true,
+    "dynamic_batch": true,
+    "max_abs_diff_batch2_vs_single": 1.9073486328125e-06
+  },
+  "runtime": {
+    "device": "cpu",
+    "threads": 12,
+    "dtype": "float32",
+    "seconds_per_image": 2.1598,
+    "peak_rss_mb": 2845.3,
+    "preprocess_seconds_per_image": 0.0279,
+    "load_cpu_seconds": 2.82,
+    "cpu_seconds_per_image": 21.72,
+    "cpu_seconds_total": 243.21,
+    "total_probe_seconds": 27.9
+  },
+  "outputs": {
+    "01_portrait.png": {
+      "top": [
+        [
+          "wikipe-tan",
+          0.937801
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.898429
+        ],
+        [
+          "solo",
+          0.886646
+        ],
+        [
+          "wikipedia",
+          0.878093
+        ],
+        [
+          "1girl",
+          0.873637
+        ],
+        [
+          "normal quality",
+          0.820358
+        ],
+        [
+          "blue hair",
+          0.814832
+        ],
+        [
+          "general",
+          0.790017
+        ],
+        [
+          "maid",
+          0.786128
+        ],
+        [
+          "blue eyes",
+          0.785977
+        ]
+      ],
+      "ratings": {
+        "explicit": 0.150786,
+        "general": 0.790017,
+        "questionable": 0.218428,
+        "sensitive": 0.553765
+      },
+      "n_above_0.5": 47
+    },
+    "02_landscape.png": {
+      "top": [
+        [
+          "1girl",
+          0.908336
+        ],
+        [
+          "wikipe-tan",
+          0.869645
+        ],
+        [
+          "solo",
+          0.869488
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.862081
+        ],
+        [
+          "wikipedia",
+          0.854652
+        ],
+        [
+          "blue hair",
+          0.818698
+        ],
+        [
+          "twintails",
+          0.793596
+        ],
+        [
+          "puzzle piece",
+          0.732467
+        ],
+        [
+          "thighhighs",
+          0.713454
+        ],
+        [
+          "general",
+          0.708359
+        ]
+      ],
+      "ratings": {
+        "explicit": 0.313194,
+        "general": 0.708359,
+        "questionable": 0.359161,
+        "sensitive": 0.606906
+      },
+      "n_above_0.5": 55
+    },
+    "03_square.png": {
+      "top": [
+        [
+          "wikipe-tan",
+          0.916949
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.889535
+        ],
+        [
+          "wikipedia",
+          0.86001
+        ],
+        [
+          "normal quality",
+          0.804136
+        ],
+        [
+          "smile",
+          0.792546
+        ],
+        [
+          "1girl",
+          0.782459
+        ],
+        [
+          "twintails",
+          0.778253
+        ],
+        [
+          "blue eyes",
+          0.759316
+        ],
+        [
+          "open mouth",
+          0.751368
+        ],
+        [
+          "general",
+          0.733653
+        ]
+      ],
+      "ratings": {
+        "explicit": 0.238828,
+        "general": 0.733653,
+        "questionable": 0.223039,
+        "sensitive": 0.604185
+      },
+      "n_above_0.5": 45
+    },
+    "04_rgba.png": {
+      "top": [
+        [
+          "1girl",
+          0.903774
+        ],
+        [
+          "normal quality",
+          0.861036
+        ],
+        [
+          "wikipe-tan",
+          0.860308
+        ],
+        [
+          "solo",
+          0.856635
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.850419
+        ],
+        [
+          "monochrome",
+          0.847354
+        ],
+        [
+          "general",
+          0.823794
+        ],
+        [
+          "greyscale",
+          0.798588
+        ],
+        [
+          "wikipedia",
+          0.792355
+        ],
+        [
+          "twintails",
+          0.764334
+        ]
+      ],
+      "ratings": {
+        "explicit": 0.194938,
+        "general": 0.823794,
+        "questionable": 0.208389,
+        "sensitive": 0.393163
+      },
+      "n_above_0.5": 39
+    },
+    "05_tiny.png": {
+      "top": [
+        [
+          "wikipe-tan",
+          0.878145
+        ],
+        [
+          "lowres",
+          0.868425
+        ],
+        [
+          "wikipedia",
+          0.827883
+        ],
+        [
+          "worst quality",
+          0.814803
+        ],
+        [
+          "general",
+          0.801294
+        ],
+        [
+          "puzzle piece hair ornament",
+          0.749621
+        ],
+        [
+          "solo",
+          0.711577
+        ],
+        [
+          "blue eyes",
+          0.697498
+        ],
+        [
+          "blue hair",
+          0.685607
+        ],
+        [
+          "open mouth",
+          0.66225
+        ]
+      ],
+      "ratings": {
+        "explicit": 0.139482,
+        "general": 0.801294,
+        "questionable": 0.414109,
+        "sensitive": 0.418325
+      },
+      "n_above_0.5": 23
+    },
+    "06_grayscale.png": {
+      "top": [
+        [
+          "monochrome",
+          0.897142
+        ],
+        [
+          "1girl",
+          0.842231
+        ],
+        [
+          "twintails",
+          0.833699
+        ],
+        [
+          "open mouth",
+          0.79231
+        ],
+        [
+          "greyscale",
+          0.777121
+        ],
+        [
+          "smile",
+          0.772555
+        ],
+        [
+          "lowres",
+          0.746283
+        ],
+        [
+          "solo",
+          0.701743
+        ],
+        [
+          "general",
+          0.697674
+        ],
+        [
+          "long hair",
+          0.693743
+        ]
+      ],
+      "ratings": {
+        "explicit": 0.172013,
+        "general": 0.697674,
+        "questionable": 0.320489,
+        "sensitive": 0.616271
+      },
+      "n_above_0.5": 35
+    }
+  },
+  "parity": {
+    "channel_scale_sanity": {
+      "fixture": "01_portrait.png",
+      "documented": {
+        "channel_order": "RGB",
+        "scale": "[0,1]",
+        "mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "std": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "top1_conf": 0.937801,
+        "n_above_0.5": 47
+      },
+      "variants": {
+        "BGR": {
+          "top1_conf": 0.858278,
+          "top10_overlap_vs_documented": 5,
+          "n_above_0.5": 52
+        },
+        "[0,255] (no /255)": {
+          "top1_conf": 0.999685,
+          "top10_overlap_vs_documented": 0,
+          "n_above_0.5": 14691
+        }
+      }
+    }
+  },
+  "gotchas": [
+    "v2_01a/model.onnx is a 791,773 B graph; 450/450 initializers are stored externally in model.onnx.data (2,211,645,300 B) with relative location strings; onnxruntime loads them from the local dir automatically (no network access needed); sum of initializer dims = 552,909,867 params (fp32)",
+    "model_tag_metrics.npz: 27 arrays (pos_hist, total_hist, calibration_table, calib_method, calib_eps, calib_prior_strength, tag_count, tag_count_epoch_start, ...); best_thr range 0.12..0.72 (mean 0.5218) per tag; calibration_table [108139, 100] float16 (Jeffreys prior); tag_names == model_vocabulary order: True; README recommends single threshold 0.55 (best_thr over-tags)",
+    "model_ood_ref.npz: keys mu, cov_inv, p50, p95 \u2014 mu (1152,), cov_inv (1152, 1152), p50=24.79482650756836, p95=28.014362335205078; Mahalanobis OOD reference statistics over 1152-d vision embeddings ((z-mu)^T cov_inv (z-mu) vs p50/p95); needs features not exposed by the ONNX logits output",
+    "model_split_files/: manifest format=split-onnx-sequential, model_inputs=['pixel_values'], final_outputs=['logits']; 2 sequential parts (part0.onnx: ['pixel_values'] -> ['/vision_encoder/head/Gather_1_output_0']; part1.onnx: ['/vision_encoder/head/Gather_1_output_0'] -> ['logits']); sizes part0.onnx=731,690 B, part0.onnx.data=1,714,397,184 B, part1.onnx=511 B, part1.onnx.data=498,763,264 B \u2014 alternative packaging of the same weights (run parts in order, feed each part's named outputs as inputs to the next); documented, not loaded",
+    "v2_01a/model_metadata.json: is_naflex=False, num_tags=108139, vision_encoder_repo=google/siglip2-so400m-patch14-384; v2_00/model_metadata.json num_tags=106536",
+    "GROUP CHANGE C->B CONFIRMED (recon finding #1): cl-tagger-v2 is ONNX (repo library=onnxruntime), not a torch/SigLIP2 pipeline; v2_01a/model.onnx + external model.onnx.data load in onnxruntime 1.32.0 CPU from the local dir with no network access -> treat as Group B",
+    "README table says v2_01a has 108,036 tags (Character 49,654 / General 48,888 / Copyright 9,152 / Meta 334 / Rating 4 / Quality 4) but model_vocabulary.json + model_metadata.json have 108,139 (Character 49,652 / General 48,993 / Copyright 9,152 / Meta 334 / Quality 4 / Rating 4) \u2014 trust the vocabulary file (108,139 = output logits dim)",
+    "rating tags are NOT indices 0-3: vocabulary is alphabetical by tag; indices explicit=12672, general=15632, questionable=34491, sensitive=37462 (category 'Rating', 4 tags)",
+    "canonical = v2_01a/model.onnx (provisional; README: v2_01a is latest and may be overwritten in place); v2_00 also present (106,536 tags); v2_01a vocabulary 108,139 tags",
+    "preprocess source of truth = README.md inference snippet: convert('RGB') -> resize 384x384 bicubic (direct stretch, no pad) -> /255 -> (x-0.5)/0.5 (SigLIP2 mean=std=0.5) -> NCHW; input pixel_values [batch_size,3,384,384]; output logits [batch,108139] (no sigmoid; apply sigmoid)",
+    "LICENSE.md = custom CL Tagger v2 Model License v1.0 (HF license tag 'other'): self-use, serving and use of outputs allowed; redistribution/public transmission prohibited; provisional versions may be updated in place",
+    "gated=auto on HF (local copy complete); model_tag_metrics.npz and model_ood_ref.npz are metadata only (not needed for basic inference)"
+  ],
+  "open_questions": [],
+  "probe_fixtures": [
+    "01_portrait.png",
+    "02_landscape.png",
+    "03_square.png",
+    "04_rgba.png",
+    "05_tiny.png",
+    "06_grayscale.png"
+  ],
+  "generated": "2026-12-20 01:05 UTC"
+}

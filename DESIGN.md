@@ -1,0 +1,474 @@
+# DESIGN.md — how the Booru Dataset Tagger is built
+
+**Status (2026-12-25): design written from `SPEC.md` §1.2, before any code.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+
+Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
+
+## 1. Architecture at a glance
+
+```
+                 +------------------------------------------------------------+
+                 |  gui/  (PySide6, main thread)                              |
+                 |  MainWindow · DatasetTree · TagView + UndoStack · panels   |
+                 +-------------------------------+----------------------------+
+                                                 | signals / slots (queued)
+                 +-------------------------------v----------------------------+
+                 |  core/engine.py  InferenceEngine                           |
+                 |  load/unload models · predict(image) · predict_batch(...)  |
+                 |  one lock per device (D-027)                              |
+                 +----+---------------------+--------------------+------------+
+                      |                     |                    |
+   +------------------v------+  +-----------v---------+  +-------v--------------+
+   | core/pipeline.py        |  | core/backends/*     |  | core/exports.py      |
+   | pure decision pipeline  |  | OnnxBackend         |  | captions .txt        |
+   | thresholds · MCut ·     |  | TimmBackend         |  | embeddings .json     |
+   | ensemble · promotion ·  |  | TransformersBackend |  | raw .npz             |
+   | negatives · bins        |  +-----------+---------+  +----------------------+
+   +-------------------------+              |
+                                +-----------v------------+
+                                | core/preprocess.py     |
+                                | core/layout.py         |
+                                | core/decoders.py       |
+                                | core/embeddings.py     |
+                                | core/adapters.py       |
+                                +------------------------+
+   +------------------------+   +------------------------+   +--------------------+
+   | core/model_store.py    |   | core/download.py       |   | mcp/server.py      |
+   | inspection/validation  |   | HF download + token    |   | HTTP + JSON-RPC    |
+   +------------------------+   +------------------------+   +--------------------+
+   +------------------------+   +------------------------+   +--------------------+
+   | core/devices.py        |   | core/config.py         |   | core/model_specs.py|
+   | detection/placement    |   | versioned JSON         |   | registry           |
+   +------------------------+   +------------------------+   +--------------------+
+```
+
+**Dependency rule:** `core/pipeline.py`, `core/preprocess.py`, `core/layout.py`, `core/decoders.py` are pure (numpy/PIL, no Qt, no I/O beyond reading model metadata); `gui/` and `mcp/` are thin adapters over `core/engine.py`. Nothing in `core/` imports `PySide6` except `core/worker.py` (the `QThread` worker).
+
+## 2. Package layout (D-013)
+
+```
+src/booru_dataset_tagger/
+  __init__.py            __version__
+  __main__.py            python -m entry -> app.main()
+  app.py                 QApplication bootstrap, config load, MainWindow
+  paths.py               app config/log dirs, default model dir
+  logsetup.py            logging config + secret redaction filter
+  core/
+    model_specs.py       ModelSpec dataclasses + loader from data/specs/
+    registry.py          MODEL_REGISTRY (17) · capability flags · placement rule
+    categories.py        canonical category map + order (D-016)
+    interfaces.py        TaggerBackend / Preprocessor / LayoutAdapter protocols
+    preprocess.py        Unicode-safe load + the 7 recipes
+    layout.py            LayoutAdapter.apply()
+    backends/
+      onnx_backend.py    ort.InferenceSession (external-data aware)
+      timm_backend.py    timm.create_model + safetensors
+      transformers_backend.py  pixai trust_remote_code pipeline
+      factory.py         spec.loader.framework -> backend instance
+    decoders.py          5 TagDecoder implementations, sigmoid policy
+    thresholds.py        artifact parsing + resolution (D-005, D-030)
+    embeddings.py        EmbeddingCapability implementations (D-019)
+    adapters.py          slug -> AdapterBundle(backend, preprocessor, layout, decoder, embedding)
+    model_store.py       ModelStore.inspect(): ready/incomplete/unknown/invalid
+    download.py          snapshot_download + token resolution + manifest verify
+    devices.py           DeviceProbe, DeviceList, placement, budgets, schedule
+    pipeline.py          pure decision pipeline (Section 4)
+    engine.py            InferenceEngine
+    worker.py            TaggerWorker(QThread)
+    config.py            AppConfig schema, load/save/validate
+    exports.py           captions, embeddings JSON, raw npz
+  mcp/
+    server.py            ThreadingHTTPServer + bind list
+    protocol.py          request/response schema + JSON-RPC framing
+  gui/
+    main_window.py       MainWindow, menus, status bar
+    dataset_model.py     QAbstractItemModel + proxy + 3 checkboxes
+    tag_model.py         per-image element model, undo commands, pinning
+    preview.py           PreviewWindow (aspect-preserving QPixmap)
+    controller.py        InferenceController: worker lifetime, coalesced updates
+    panels/              thresholds, categories, positives, negatives,
+                         models, devices, mcp, run
+  data/
+    specs/*.json         17 spec cards (D-015)
+    models.yaml  cpu_profile.json  download_manifest.json  batching_check.json
+    INDEX.json           sha256 per bundled file
+scripts/                 sync_model_specs.py  check_env.py  download_models.py
+                         load_check.py  pipeline_check.py
+```
+
+## 3. The abstraction layer (five parts)
+
+### 3.1 Model facts — `core/model_specs.py`, `core/registry.py`
+
+`ModelSpec` is a typed view of one spec card (`tagger_spec/v1`):
+
+```python
+@dataclass(frozen=True)
+class ModelSpec:
+    slug: str; repo: str; group: Literal["A","B","C"]; gated: bool; license: str
+    n_classes: int
+    loader: LoaderSpec          # framework, arch, weights_file, custom_code, ...
+    preprocess: PreprocessSpec  # resize_mode, target_size, interpolation, pad_color,
+                                # alpha, channel_order, scale, mean, std
+    input_layout: Literal["NCHW","NHWC"]
+    output_kind: Literal["logits","probs"]   # sigmoid_included from the card
+    tags: TagSpec               # file, format, n_tags, categories, rating_indices, thresholds
+    embeddings: EmbeddingSpec   # available, dim, method
+    batching: BatchingSpec      # dynamic_batch, max_abs_diff
+    runtime: RuntimeSpec        # cpu_seconds_per_image, peak_rss_mb, ...
+```
+
+`MODEL_REGISTRY: dict[str, ModelSpec]` is built once from `data/specs/` + `data/models.yaml`. `registry.py` also owns the capability flags used by the UI (`has_embeddings`, `has_threshold_artifacts`, `is_gated`, `suggested_device`) and the placement rule (<20 CPU-s/img → CPU; 20–30 → either; ≥30 → GPU first).
+
+### 3.2 `TaggerBackend` — `core/interfaces.py`, `core/backends/`
+
+```python
+class TaggerBackend(Protocol):
+    slug: str
+    output_kind: Literal["logits", "probs"]
+    n_classes: int
+    def load(self, local_dir: Path, spec: ModelSpec) -> None: ...
+    def predict_batch(self, batch: np.ndarray) -> np.ndarray: ...   # [B, n_classes] float32
+    def close(self) -> None: ...
+```
+
+| backend | used by | notes |
+|---|---|---|
+| `OnnxBackend` | 5 WD v3, danbooru, cl-tagger, camie, cl-tagger-v2 | provider list from `core/devices.py` ending in `CPUExecutionProvider`; `ort.InferenceSession(<local_dir>/<weights_file>)` so external data (`cl-tagger-v2`) resolves from the local dir; `intra_op_num_threads` = CPU threads; output index chosen per spec (camie: `refined_predictions` = outputs[1]) |
+| `TimmBackend` | 6 animetimm, ashen | `timm.create_model(arch, pretrained=False, num_classes=n, **model_args)` + `safetensors.torch.load_file` + `load_state_dict(strict=True)`; `torch.inference_mode()`; `forward_head(forward_features(x), pre_logits=True)` for embeddings |
+| `TransformersTrustRemoteCodeBackend` | pixai | `AutoModel.from_pretrained(local_dir, trust_remote_code=True)` + `AutoImageProcessor`; the repo's `tagger_pipeline.py`; a forward hook on `model.head` input gives the 1024-d embedding |
+
+`factory.py` maps `spec.loader.framework` → backend class; `adapters.py` maps slug → `AdapterBundle` (backend, preprocessor, layout, decoder, embedding capability) exactly as in `docs/abstraction_layer_findings.md` §4.
+
+### 3.3 `Preprocessor` + `LayoutAdapter` — `core/preprocess.py`, `core/layout.py`
+
+```python
+class Preprocessor(Protocol):
+    target_size: tuple[int, int]
+    def __call__(self, image: Image.Image) -> np.ndarray: ...   # float32, CHW or HWC
+
+@dataclass(frozen=True)
+class LayoutAdapter:
+    layout: Literal["NCHW", "NHWC"]
+    channel_order: Literal["RGB", "BGR"]
+    scale: Literal["[0,255]", "[0,1]", "[-1,1]"]
+    mean: tuple[float, float, float] | None
+    std: tuple[float, float, float] | None
+    def apply(self, tensor: np.ndarray) -> np.ndarray: ...
+```
+
+* **Image loading is Unicode-safe**: `path.read_bytes()` → `PIL.Image.open(io.BytesIO(...))` (the legacy `np.fromfile` + `cv2.imdecode` trick is replaced by the PIL equivalent, same guarantee).
+* **Alpha** is decided by the recipe, not globally: `composite_on_white` (15 recipes) or `drop` (camie, cl-tagger-v2 — `convert('RGB')`).
+* **Recipes** (one per family, parameterised by the spec card): `letterbox_pad_to_size` (animetimm, from the repo's `preprocess.json` via `PreprocessJsonAdapter`), `pad_to_square_white` (WD v3, danbooru, cl-tagger), `letterbox_aspect_preserve` with pad (124,116,104) (camie), `stretch` (cl-tagger-v2), `resize_then_center_pad` (pixai). Interpolation per spec card (bicubic / LANCZOS / bilinear).
+* **`LayoutAdapter` is separate from resizing**: channel order, scale, mean/std and the NCHW/NHWC transpose happen after the recipe; only WD v3 is NHWC.
+* The reference implementation is the handoff's `scripts/preprocess_lib.py` (PIL+numpy, no imgutils, no OpenCV — D-014).
+
+### 3.4 `TagDecoder` — `core/decoders.py`
+
+```python
+class TagDecoder(Protocol):
+    names: list[str]                  # index -> tag
+    categories: np.ndarray            # index -> canonical category id (D-016)
+    rating_indices: dict[str, int]    # rating name -> index (may be empty)
+    def decode(self, raw: np.ndarray, *, apply_sigmoid: bool) -> np.ndarray: ...
+    def threshold_artifacts(self) -> ThresholdArtifacts: ...
+```
+
+Five implementations: `SelectedTagsCsvDecoder` (WD v3, animetimm, ashen, danbooru), `TagMappingJsonDecoder` (cl-tagger), `CamieMetadataDecoder` (camie), `PixaiConfigDecoder` (pixai), `ModelVocabularyJsonDecoder` (cl-tagger-v2). Each reads its metadata file from the model's local dir and the expected `n_tags` from the spec; a count mismatch is an `invalid` model (not a crash).
+
+`decode()` applies the sigmoid policy: `apply_sigmoid = (spec.output_kind == "logits")`. WD v3 ONNX and danbooru `model_prob.onnx` are `probs` and must **not** be sigmoided.
+
+### 3.5 `EmbeddingCapability` — `core/embeddings.py`
+
+```python
+class EmbeddingCapability(Protocol):
+    dim: int
+    def extract(self, batch: np.ndarray) -> np.ndarray: ...   # [B, dim] float32
+```
+
+| models | path |
+|---|---|
+| 6 animetimm, ashen | timm `forward_head(forward_features(x), pre_logits=True)`; for the 3 animetimm models with an ONNX graph the graph's `embedding` output is used when ONNX is the active backend |
+| 5 WD v3 | torch weights (`model.safetensors` + timm), loaded lazily only when an embedding export is requested (D-019) |
+| pixai | forward hook on `model.head` input (1024-d) |
+| danbooru, cl-tagger, camie, cl-tagger-v2 | none — reported as *no embeddings* |
+
+## 4. The inference pipeline — `core/pipeline.py`
+
+Pure functions over numpy arrays; no Qt, no model objects. One `ImageResult` per image.
+
+### 4.1 Per-model scoring
+
+1. preprocess (PIL → float32 tensor) → layout (channel order, scale, mean/std, NCHW/NHWC) → `backend.predict_batch(batch)` → `[B, n_classes]` float32.
+2. `decoder.decode(raw, apply_sigmoid=output_kind == "logits")` → dense probabilities in `[0,1]`.
+
+### 4.2 Ensemble average
+
+For every tag name `t` in the union of the active models' vocabularies:
+`score(t) = mean over the active models whose vocabulary contains t of p_m(t)` (D-017). Single-model runs reduce to that model's vector. The merge is order-independent (the mean), so the schedule (concurrent / serial) never changes the result.
+
+### 4.3 Threshold resolution (D-005, D-030)
+
+Per model `m`, canonical category `c`, tag index `i` — first match wins:
+
+1. **per-tag layer**, if enabled for `m` and `i` has a `best_threshold` (animetimm, cl-tagger-v2);
+2. **user value** for `(m, c)` (the control in the threshold panel);
+3. **artifact per-category** value (animetimm `thresholds.csv`, pixai `config.json`);
+4. **artifact operating point** (danbooru 0.38 macro / 0.73 micro; camie 0.4918 macro / 0.6143 micro — the macro value is the default, the other is offered as a preset);
+5. **0.5** (models with no artifact: WD v3 ×5, ashen, cl-tagger).
+
+`thresholds.resolve(model, tag_index, user_values, per_tag_layer) -> float` is a pure function; the panel calls it to show effective values.
+
+### 4.4 MCut (dynamic threshold)
+
+When enabled it replaces the threshold comparison for the image and overrides the per-model values (which are left untouched and come back when MCut is off). Computed on the **un-promoted** ensemble scores:
+
+```
+p = [s for s in scores if s >= 0.05], sorted descending
+if len(p) >= 2:  k = argmax(p[i] - p[i+1]);  dynamic_thresh = (p[k] + p[k+1]) / 2
+else:            dynamic_thresh = 0.5 (documented fallback)
+```
+
+### 4.5 Positive promotion (D-003)
+
+Applied after the ensemble average and before the threshold comparison; once per tag per image regardless of how many models produced it; skipped for images with `immune_positives`.
+
+```
+s = p * (1 + c)
+promoted = s                                  if s <= 0.9
+promoted = 0.9 + 0.1 * (1 - exp(-(s-0.9)/0.1)) if s > 0.9
+```
+
+A promoted tag is kept even when it would miss the threshold; its reported score is the promoted score and it is flagged `promoted`. Entry validation: the tag must exist in the vocabulary of at least one loaded model (exact name, case-insensitive) or the entry is rejected with a warning.
+
+### 4.6 Negatives and immunity
+
+`immune_negatives` on the image (nearest ancestor-or-self in the dataset tree, D-001) skips the negative substring filter for that image. The filter drops any tag whose name **contains** a negative substring, case-insensitive. `immune_positives` skips §4.5 for that image. The lists themselves are global.
+
+### 4.7 Categories, ordering, max tag count (D-016)
+
+1. category toggles drop disabled categories (canonical id, plus per-model extras);
+2. bins in canonical order: `general → quality → character → copyright → rating → meta → model → extras (alphabetical)`;
+3. within a bin, descending score;
+4. truncate to `max_tags` (10–300, default 75).
+
+The caption text is the same list joined with `", "`.
+
+### 4.8 Result objects
+
+```python
+@dataclass
+class ModelOutput:
+    slug: str; probs: np.ndarray; names: list[str]; categories: np.ndarray
+    embedding: np.ndarray | None
+
+@dataclass
+class TagResult:
+    tag: str; score: float; category: str; promoted: bool; sources: tuple[str, ...]
+
+@dataclass
+class ImageResult:
+    path: Path
+    tags: list[TagResult]
+    per_model: dict[str, ModelOutput]
+    mcut_threshold: float | None
+    errors: list[str]
+```
+
+`ImageResult.per_model` keeps the dense vectors so the raw export and a threshold change never need a second inference run.
+
+## 5. `InferenceEngine` and `TaggerWorker`
+
+```python
+class InferenceEngine:
+    def load_model(self, slug: str, device: str, batch_size: int = 1) -> None: ...
+    def unload_model(self, slug: str) -> None: ...
+    def loaded(self) -> list[LoadedModel]: ...
+    def predict(self, image: Path, *, request: PredictOptions) -> ImageResult: ...
+    def predict_batch(self, images: Sequence[Path], *, request: PredictOptions,
+                      progress: Callable[[int, int], None] | None = None,
+                      cancel: Callable[[], bool] | None = None) -> Iterator[ImageResult]: ...
+```
+
+* Owns the loaded models, the per-device locks (D-027), the device placement map and the batch size per model.
+* `predict_batch` chunks the image list by the model's batch size, runs each active model under its device lock, merges with §4.
+* Models stay loaded across runs and across MCP requests.
+
+`TaggerWorker(QThread)` (`core/worker.py`):
+
+```python
+class TaggerWorker(QThread):
+    progress = Signal(int, int)      # done, total
+    diag = Signal(str)               # warnings, per-image errors
+    finished = Signal()              # after the last result
+    def __init__(self, engine, images, request): ...
+    def run(self): ...               # loops predict_batch, emits imageResult via callback
+    def request_cancel(self): self._is_running = False   # SPEC names this attribute
+```
+
+Cancellation is graceful: the in-flight image finishes, the loop exits between images, no partial result is committed. The GUI's `InferenceController` coalesces `imageResult` signals on a timer (~50 ms) so a finished batch does not flood the event loop; only visible rows are refreshed.
+
+## 6. Devices, placement, batching, scheduling — `core/devices.py`
+
+* **Probe interface (D-025):** `DeviceProbe` returns GPUs (`index, name, vram_total, vram_free` via torch / pynvml / nvidia-smi fallback), CPU cores, RAM (`psutil`), and the ORT providers (`get_available_providers()`). Tests inject fakes (`cuda` present, `rocm` present, CPU only).
+* **Device list:** ordered entries `{id, kind, name, vram_mb, enabled, priority}`; `cpu` plus one entry per GPU; AMD entries only with `experimental_amd` on and labelled *experimental*.
+* **Placement:** per model an ordered preference list (e.g. `["cuda:0", "cpu"]`); torch backends `.to(device)`; ORT provider lists end in `CPUExecutionProvider` with a `device_id` per provider.
+* **Budgets:** estimated peak = measured `peak_rss_mb` × batch multiplier; a load is warned about or refused when it exceeds the RAM budget or the selected GPU's free VRAM.
+* **Batch size:** default 1, per model, clamped to the budget; `predict_batch` uses the model's value.
+* **Scheduling:** concurrent = one worker per device with its models pinned; serial = one queue. Same result either way (the merge is a mean).
+
+## 7. Model library: storage, inspection, downloads
+
+### 7.1 `ModelStore` (`core/model_store.py`)
+
+`ModelStore(root).inspect()` → `dict[slug, ModelState]` with `status ∈ {ready, incomplete, unknown, invalid}` and a reason. Signature detection per family (SPEC §1.2 *Smart inspection*): animetimm `model.safetensors` + `preprocess.json` + `selected_tags.csv`; WD v3 `model.onnx` + `selected_tags.csv`; cl-tagger `cl_tagger_1_02/tag_mapping.json`; camie `camie-tagger-v2-metadata.json`; pixai `config.json` + `tagger_pipeline.py`; danbooru `onnx/model_prob.onnx`; cl-tagger-v2 `v2_01a/model_vocabulary.json` + `model.onnx.data`.
+
+Validation = primary weights present + file sizes within tolerance of the bundled `download_manifest.json` + tag metadata parses to the expected `n_tags`. **Read-only**: it never moves or deletes files. An HF cache layout (`models--<org>--<repo>/snapshots/<rev>/`) is recognised and used in place.
+
+`unknown` folders that contain a weights file are offered as a **custom model** (D-028): the user picks a backend family, a preprocessing recipe (with editable controls), a tag file + column format, rating indices and category map; stored as `custom:<folder>` in the config.
+
+### 7.2 `core/download.py` (D-022, D-023)
+
+* Token order: GUI field (session only) → `HF_TOKEN` → `HF_token.txt` (workspace root or next to the config). Registered with the log redaction filter; never in logs/config/dialogs.
+* `snapshot_download(repo_id, local_dir=<root>/<slug>, allow_patterns=…, token=…)` in a worker thread; cache under `<root>/.hf_cache`; progress callback `(bytes_done, bytes_total)`; cancel.
+* Verification after download: per-file sizes vs `download_manifest.json` → `ok` / `incomplete` / `error` with `missing`, `size_mismatches`, `extra` (same model as `reports/download_manifest.json`). Gated denial (401/403) → `gated_denied` with an actionable message.
+
+## 8. Configuration persistence — `core/config.py` (D-021)
+
+One JSON document, `"config_version": 1`. Schema (field names are the contract):
+
+```json
+{
+  "config_version": 1,
+  "dataset": {"root": "/abs/path", "recursive": true, "filter": ""},
+  "engine": {
+    "model_storage_dir": "/abs/models",
+    "active_models": ["wd-vit-v3"],
+    "thresholds": {"wd-vit-v3": {"general": 0.35, "character": 0.47, "rating": 0.39}},
+    "per_tag_layer": {"cl-tagger-v2": true},
+    "mcut": false,
+    "categories": {"general": true, "quality": true, "character": true,
+                   "copyright": true, "rating": true, "meta": true, "model": true},
+    "max_tags": 75,
+    "negatives_file": "/abs/negatives.txt",
+    "positives": [{"tag": "1girl", "coefficient": 1.0}],
+    "immunity": {"sub/dir": {"immune_negatives": true, "immune_positives": false}},
+    "preprocessing": {"wd-vit-v3": {}}
+  },
+  "hardware": {
+    "devices": [{"id": "cpu", "enabled": true, "priority": 0}],
+    "cpu_threads": 12,
+    "ram_budget_mb": 60000,
+    "placement": {"wd-vit-v3": ["cpu"]},
+    "batch_size": {"wd-vit-v3": 1},
+    "experimental_amd": false
+  },
+  "exports": {
+    "captions": {"enabled": true, "folder": null},
+    "embeddings": {"enabled": false, "folder": null, "name_template": "{stem}.embeddings.json", "float16_b64": false},
+    "raw": {"enabled": false, "container": "npz", "folder": null}
+  },
+  "mcp": {
+    "binds": [{"address": "127.0.0.1", "port": 8765, "enabled": true}],
+    "default_return": ["tags_csv", "tags"]
+  }
+}
+```
+
+* `immunity` stores only nodes that differ from the inherited default, relative to the dataset root (D-001).
+* On load: unknown `config_version` → explicit error; missing fields → defaults; a device that does not exist on this machine is reported and marked unavailable, never silently dropped.
+* The negative list is a separate `.txt` (one substring per line), path in `engine.negatives_file`.
+* Last-used config path is remembered in `QSettings`; the default location is the Qt app-config dir (`config.json`).
+
+## 9. File formats
+
+### 9.1 Captions — `<image_stem>.txt`
+
+UTF-8, one line: the tag list in §4.7 order, joined with `", "`. Written next to the image or into the configured export folder.
+
+### 9.2 Embeddings — `<image_stem>.embeddings.json` (SPEC §1.2)
+
+```json
+{"image": "01_portrait.png",
+ "embeddings": [{"model": "wd-vit-v3", "dim": 768, "vector": [0.0137, -0.0421]}]}
+```
+
+Only ticked models; values rounded to 6 decimals; optional float16 base64 form (`"vector_f16_b64": "..."`, ~4× smaller).
+
+### 9.3 Raw scores — `<image_stem>.raw.npz` (D-020)
+
+One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug>` (unicode `[n_classes]`), one pair per model in the run; pre-filter (no thresholds, no category filter, no negatives). JSON variant `<image_stem>.raw.json` with `{"model", "n_classes", "scores"}` when the container is JSON.
+
+### 9.4 Positives and negatives
+
+`positives` in the config (`[{"tag": …, "coefficient": …}]`); negatives in the `.txt` file; immunity in `engine.immunity`.
+
+## 10. MCP server — `mcp/server.py`, `mcp/protocol.py`
+
+* **Bind list** (D-009): `[{"address", "port", "enabled"}]`; candidates from the host — loopback `127.0.0.1` / `::1`, the localnet address of every physical interface (name, IPv4, IPv6, up/down), wildcards `0.0.0.0` / `::`. Default loopback only, shared port 8765. `0.0.0.0` / `::` together with a specific address of the same family on the same port is refused. Entries matched by interface name; **Apply** rebinds the listener without reloading models; **Refresh** re-enumerates.
+* **Exposed** marking + warning for any non-loopback entry; **no authentication** (D-010).
+* **Request** (SPEC §1.2): `image {path|b64}`, `return` ⊆ `tags_csv, tags, embeddings, raw` (default `tags_csv` + `tags`), `positives`, `negatives`, `threshold {mode: mcut|static, value}`, `models` (default all loaded).
+* **Response**: `tags_csv`, `tags [{tag, score, category, promoted}]`, `embeddings [{model, dim, vector}]`, `raw` = file paths only.
+* **Framing** (D-018): MCP Streamable HTTP — JSON-RPC 2.0 `initialize` / `tools/list` / `tools/call` with one tool `tag_image` whose arguments are the request object; the same handler is reachable as `POST /tag` with the bare body.
+* **Concurrency**: stdlib `ThreadingHTTPServer`; handlers call `engine.predict` and queue on the per-device locks (D-027). Model initialisation is non-blocking (background); the server answers `tools/list` while models load.
+* **Exports in MCP mode** go to the configured export folder; the response carries their paths.
+
+## 11. GUI — PySide6
+
+* **`MainWindow`** — menus (File, Run, Models, Tools, Help), status bar (last message, exposure warning), docks: models, thresholds, categories, positives/negatives, devices, MCP, run.
+* **Dataset tree** — `DatasetTreeModel(QAbstractItemModel)` with lazy children (`canFetchMore`/`fetchMore` read the folder on expand), three checkboxes per node: *process* (tri-state), *immune to negatives*, *immune to positives* (tri-state, inherited). `DatasetFilterProxy(QSortFilterProxyModel)` filters by extension/name. Selection resolves to `set[Path]`; folders expand at run time.
+* **Per-image tag view** — `TagTableModel(QAbstractTableModel)`: columns *tag · score · source model · origin (auto/manual)*; `QTableView` + `WordWrapDelegate`; only rows above threshold are materialised (bounded by `max_tags`). A `TagListController` holds the element list (D-007); `pinned: set[str]`; an inference update rewrites every non-pinned tag and leaves pinned ones alone.
+* **Undo/redo** — one `QUndoStack` per image, one `QUndoCommand` per tag edit (`AddTag`, `RemoveTag`, `RenameTag`, `ChangeScore`); `createUndoAction()` / `createRedoAction()` bound to `Ctrl+Z` / `Ctrl+Y`; undoing the last applied command of a tag releases its pin. The comma-separated text box is a view: a commit parses the text, diffs against the element list and pushes per-tag commands (reorder/whitespace → no command).
+* **Threshold panel** — per model × per category precision spinboxes (4 decimals) + non-linear sliders + a master control; editing a value re-filters the displayed results immediately from the in-memory `ImageResult.per_model` (no re-inference); per-tag layer toggle for the two models that ship it (on by default for cl-tagger-v2); MCut toggle.
+* **Categories / max count** — 7 canonical toggles + per-model extras; `QSpinBox` 10–300, default 75.
+* **Positives** — `+ Add` accepts comma-separated tags, one coefficient per line; validation against the loaded vocabularies; collision with the negative list removes the negative entry (announced, undoable). **Negatives** — list editor over the `.txt`.
+* **Models panel** — 17 rows with state (`ready` / `incomplete` / `unknown` / `invalid`), load/unload, storage-dir chooser, download progress, gated token field (masked, session only), custom-model registration.
+* **Devices panel** — GPU rows (enable, order, priority), CPU threads, RAM budget, per-model placement + batch size, experimental AMD.
+* **Run panel** — dataset root, recursive toggle, Run, progress bar, **Cancel Batch**.
+* **MCP panel** — bind list editor (address, port, enabled), Apply, Refresh, exposed warning, status.
+* **Preview** — `PreviewWindow` with aspect-preserving `QPixmap` scaling.
+
+## 12. Error handling
+
+| failure | behaviour |
+|---|---|
+| config unreadable / bad version | dialog with the reason, start from defaults, never overwrite the file until the user saves |
+| model fails to load | row goes to *error* with the message; other models keep working; AMD failure → bug-report dialog (D-004) |
+| budget exceeded | warn before load; refuse if the user does not confirm |
+| gated repo, no token | `gated_denied` state + message pointing at the token field / `HF_token.txt` |
+| image decode error | per-image error in `diag`, batch continues |
+| invalid tag metadata (count mismatch) | model state `invalid` with the expected vs found count; not loadable |
+| MCP request error | JSON error response (`code`, `message`); the server never dies |
+| MCP bind conflict | refused in the panel before Apply (D-009) |
+| cancellation | in-flight image completes, no partial result committed, `finished` still emitted |
+
+## 13. Testing and verification
+
+* **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas).
+* **Fake providers** for devices (D-025) and for backends (a deterministic fake backend returns a known probability matrix).
+* **Regression baseline** (D-024): `tests/test_parity.py` runs the 6 handoff fixtures through the app pipeline for every model whose weights are present and compares against `reports/outputs/<slug>.json` + `.npy` — top-50 set identical, `max |Δp| ≤ 1e-4`.
+* **End-to-end**: batch run on the fixtures → captions / embeddings / raw files validate against the schemas; an MCP request returns the same `tags_csv` as the batch caption; a config save/load round-trip.
+* **Offscreen Qt**: `QT_QPA_PLATFORM=offscreen` for every GUI test.
+
+## 14. Implementation status
+
+Nothing is implemented yet (phase 2 is documents only). When a subplan lands, its rows here and its `Status:` line change in the same session.
+
+| area | module | subplan | state |
+|---|---|---|---|
+| skeleton, entry point, logging | `app.py`, `paths.py`, `logsetup.py` | 01 | TODO |
+| model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | TODO |
+| model library inspection | `core/model_store.py` | 03 | TODO |
+| downloads | `core/download.py` | 04 | TODO |
+| preprocessing, layout, backends | `core/preprocess.py`, `core/layout.py`, `core/backends/` | 05 | TODO |
+| decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py` | 06 | TODO |
+| decision pipeline | `core/pipeline.py` | 07 | TODO |
+| devices, placement, budgets | `core/devices.py` | 08 | TODO |
+| engine, worker | `core/engine.py`, `core/worker.py` | 09 | TODO |
+| config | `core/config.py` | 10 | TODO |
+| exports | `core/exports.py` | 11 | TODO |
+| MCP server | `mcp/server.py`, `mcp/protocol.py` | 12 | TODO |
+| GUI shell, dataset tree | `gui/main_window.py`, `gui/dataset_model.py`, `gui/preview.py` | 13 | TODO |
+| GUI tag view, undo | `gui/tag_model.py` | 14 | TODO |
+| GUI panels | `gui/panels/`, `gui/controller.py` | 15 | TODO |
+| verification, packaging | `tests/test_parity.py`, packaging | 16 | TODO |

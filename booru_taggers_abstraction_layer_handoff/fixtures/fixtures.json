@@ -1,0 +1,122 @@
+[
+  {
+    "name": "01_portrait.png",
+    "path": "fixtures/images/01_portrait.png",
+    "sha256": "73440abe602dd11a1f3a01acb3f70e23f2ea1bfbb126610305a883817252fdb2",
+    "width": 768,
+    "height": 1024,
+    "mode": "RGB",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikipe-tan_full_length.png",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Kasuga~commonswiki",
+    "source_file": "fixtures/sources/Wikipe-tan_full_length.png",
+    "source_sha256": "5dbe4625375f49fb40a90c71834608c87d6eb75047be4a3a29d55ea29c9ff522",
+    "source_dims": [
+      1110,
+      2100
+    ],
+    "transform": "center-crop to 3:4, LANCZOS resize to 768x1024, flatten alpha on white",
+    "purpose": "main anime-ish portrait; top-tag sanity (e.g. 1girl)"
+  },
+  {
+    "name": "02_landscape.png",
+    "path": "fixtures/images/02_landscape.png",
+    "sha256": "c5cdb29a5d92deb5b27d7fb1ca587f54dbd243a657dcd3bcecd3c8c02a2f41e0",
+    "width": 1024,
+    "height": 768,
+    "mode": "RGB",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikipe-tan_by_Dontluigi.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Dontluigi",
+    "source_file": "fixtures/sources/Wikipe-tan_by_Dontluigi.webp",
+    "source_sha256": "9d4c61b3cd1d5eb8654358a653bef0881f37905b21ee5d089abb74737933edb8",
+    "source_dims": [
+      1073,
+      859
+    ],
+    "transform": "center-crop to 4:3, LANCZOS resize to 1024x768, flatten alpha on white",
+    "purpose": "non-square landscape; pad/letterbox behaviour"
+  },
+  {
+    "name": "03_square.png",
+    "path": "fixtures/images/03_square.png",
+    "sha256": "48651df889995cd421d5d8d00ec27d9a3dcef391a41047be06d93677a1b081aa",
+    "width": 512,
+    "height": 512,
+    "mode": "RGB",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikipe-tan_in_Different_Anime_Styles.png",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "燃灯",
+    "source_file": "fixtures/sources/Wikipe-tan_in_Different_Anime_Styles.png",
+    "source_sha256": "bdd540d0704a57958aa2b056cb507a273e32cac9717b30dc5429c435d7a47a05",
+    "source_dims": [
+      1325,
+      1352
+    ],
+    "transform": "center-crop to square, LANCZOS resize to 512x512, flatten alpha on white",
+    "purpose": "square baseline"
+  },
+  {
+    "name": "04_rgba.png",
+    "path": "fixtures/images/04_rgba.png",
+    "sha256": "1d7457de30e947ccc363e7703f639fba0f16f0c2cb44274fb90fe5fca9efe297",
+    "width": 640,
+    "height": 640,
+    "mode": "RGBA",
+    "source": "https://commons.wikimedia.org/wiki/File:Wikipe-tan.png",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Kasuga~commonswiki",
+    "source_file": "fixtures/sources/Wikipe-tan.png",
+    "source_sha256": "d2947154def06f76a1a46f118c17503d1875aa45663de12fd18a805251fb49dd",
+    "source_dims": [
+      255,
+      426
+    ],
+    "transform": "contain-fit onto a 640x640 transparent RGBA canvas (alpha preserved, no crop)",
+    "purpose": "alpha compositing on white"
+  },
+  {
+    "name": "05_tiny.png",
+    "path": "fixtures/images/05_tiny.png",
+    "sha256": "1f7fef3742b539d8ab113a7851ec47f0f89a0e08bb0e1bd6b024d5adfee0d96d",
+    "width": 64,
+    "height": 64,
+    "mode": "RGB",
+    "source": "https://commons.wikimedia.org/wiki/File:Simple_Manga.png",
+    "license": "MIT",
+    "license_url": "http://opensource.org/licenses/mit-license.php",
+    "author": "Raoli",
+    "source_file": "fixtures/sources/Simple_Manga.png",
+    "source_sha256": "381234c61031e00ce4298fada826c74c1f7e5d03fb2f6bf48bd229d82fa5981a",
+    "source_dims": [
+      512,
+      512
+    ],
+    "transform": "LANCZOS resize 512x512 -> 64x64, RGB",
+    "purpose": "upscaling / degenerate input"
+  },
+  {
+    "name": "06_grayscale.png",
+    "path": "fixtures/images/06_grayscale.png",
+    "sha256": "f6d2ad89b4277927e8c8dcbb3e64aaaab402ab786a97fbe6be0b00e6adf38138",
+    "width": 512,
+    "height": 512,
+    "mode": "L",
+    "source": "https://commons.wikimedia.org/wiki/File:Anime_girl_portrait.jpg",
+    "license": "Public domain",
+    "license_url": null,
+    "author": "Artbreeder",
+    "source_file": "fixtures/sources/Anime_girl_portrait.jpg",
+    "source_sha256": "781a1610b9c018fb6cce78a7bef946f6493665844de65e94786be6c3da1b3c65",
+    "source_dims": [
+      1014,
+      1017
+    ],
+    "transform": "center-crop to square, LANCZOS resize to 512x512, convert to L",
+    "purpose": "channel expansion"
+  }
+]

@@ -1,0 +1,171 @@
+# models.yaml — authoritative manifest of the 17 candidate booru taggers
+# generated 2026-12-19 20:13 UTC from recon/hf_inventory.json
+# fields: slug, repo, group_guide (as in guide), gated, total_bytes, max_file_bytes,
+#         primary_weights (files to load), notes
+# NOTE: models/<slug>/ is the local-dir download target for each repo.
+models:
+  - slug: animetimm-caformer-b36
+    repo: animetimm/caformer_b36.dbv4-full
+    group_guide: A
+    gated: auto
+    total_bytes: 1613473473
+    max_file_bytes: 536982484
+    primary_weights:
+      - model.safetensors
+      - model.onnx
+    notes: "timm; preprocess.json; selected_tags.csv; thresholds.csv; categories.json; meta.json; also pytorch_model.bin (dup), tfevents (junk)"
+  - slug: animetimm-convnextv2-huge
+    repo: animetimm/convnextv2_huge.dbv4-full
+    group_guide: A
+    gated: auto
+    total_bytes: 5545253658
+    max_file_bytes: 2770612051
+    primary_weights:
+      - model.safetensors
+    notes: "timm; preprocess.json; selected_tags.csv; thresholds.csv; categories.json; no ONNX; pytorch_model.bin dup"
+  - slug: animetimm-eva02-large-448
+    repo: animetimm/eva02_large_patch14_448.dbv4-full
+    group_guide: A
+    gated: auto
+    total_bytes: 3807928796
+    max_file_bytes: 1268832518
+    primary_weights:
+      - model.safetensors
+      - model.onnx
+    notes: "timm; preprocess.json; selected_tags.csv; thresholds.csv; categories.json; pytorch_model.bin dup"
+  - slug: animetimm-swinv2-base-256
+    repo: animetimm/swinv2_base_window8_256.dbv4-full
+    group_guide: A
+    gated: auto
+    total_bytes: 1271729544
+    max_file_bytes: 469933915
+    primary_weights:
+      - model.safetensors
+      - model.onnx
+    notes: "timm; preprocess.json; selected_tags.csv; thresholds.csv; categories.json; pytorch_model.bin dup"
+  - slug: animetimm-vit-giantopt-siglip-384
+    repo: animetimm/vit_giantopt_patch16_siglip_384.dbv4-full
+    group_guide: A
+    gated: auto
+    total_bytes: 9472561806
+    max_file_bytes: 4734284939
+    primary_weights:
+      - model.safetensors
+    notes: "timm; preprocess.json; selected_tags.csv; thresholds.csv; categories.json; no ONNX; 4.73GB max file"
+  - slug: animetimm-eva-giant-560
+    repo: animetimm/eva_giant_patch14_560.dbv4-full
+    group_guide: A
+    gated: auto
+    total_bytes: 8249327246
+    max_file_bytes: 4122663587
+    primary_weights:
+      - model.safetensors
+    notes: "timm; preprocess.json; selected_tags.csv; thresholds.csv; categories.json; no ONNX; 4.12GB max file"
+  - slug: wd-eva02-large-v3
+    repo: SmilingWolf/wd-eva02-large-tagger-v3
+    group_guide: A
+    gated: false
+    total_bytes: 3782465869
+    max_file_bytes: 1260921286
+    primary_weights:
+      - model.onnx
+      - model.safetensors
+    notes: "ONNX NHWC dynamic batch + safetensors; model.msgpack = JAX dup; config.json; sw_jax_cv_config.json"
+  - slug: wd-vit-large-v3
+    repo: SmilingWolf/wd-vit-large-tagger-v3
+    group_guide: A
+    gated: false
+    total_bytes: 3781763573
+    max_file_bytes: 1260645673
+    primary_weights:
+      - model.onnx
+      - model.safetensors
+    notes: "ONNX NHWC dynamic batch + safetensors; model.msgpack = JAX dup; config.json; sw_jax_cv_config.json"
+  - slug: wd-swinv2-v3
+    repo: SmilingWolf/wd-swinv2-tagger-v3
+    group_guide: A
+    gated: false
+    total_bytes: 1273700331
+    max_file_bytes: 467460978
+    primary_weights:
+      - model.onnx
+      - model.safetensors
+    notes: "ONNX NHWC dynamic batch + safetensors; model.msgpack = JAX dup; config.json; sw_jax_cv_config.json"
+  - slug: wd-convnext-v3
+    repo: SmilingWolf/wd-convnext-tagger-v3
+    group_guide: A
+    gated: false
+    total_bytes: 1184942359
+    max_file_bytes: 394990732
+    primary_weights:
+      - model.onnx
+      - model.safetensors
+    notes: "ONNX NHWC dynamic batch + safetensors; model.msgpack = JAX dup; config.json; sw_jax_cv_config.json"
+  - slug: wd-vit-v3
+    repo: SmilingWolf/wd-vit-tagger-v3
+    group_guide: A
+    gated: false
+    total_bytes: 1135674940
+    max_file_bytes: 378536310
+    primary_weights:
+      - model.onnx
+      - model.safetensors
+    notes: "ONNX NHWC dynamic batch + safetensors; model.msgpack = JAX dup; config.json; sw_jax_cv_config.json"
+  - slug: ashen-wd-eva02-2026-canary
+    repo: ashen-sensored/wd-eva02-tagger-2026-canary
+    group_guide: A
+    gated: false
+    total_bytes: 1284287743
+    max_file_bytes: 1283805204
+    primary_weights:
+      - model.safetensors
+    notes: "safetensors only (no ONNX); config.json; export.json; selected_tags.csv; LICENSE; wdv3-timm compatible (verify)"
+  - slug: danbooru-tagger-v1
+    repo: Redstonexs/danbooru-tagger-v1
+    group_guide: B
+    gated: false
+    total_bytes: 1978767205
+    max_file_bytes: 659930609
+    primary_weights:
+      - onnx/model.onnx
+      - onnx/model_prob.onnx
+    notes: "2 ONNX variants (logits vs prob); weights.fp16.pt; predict.py + ensemble.py = preprocess source; onnx/config.json; finetune of wd-eva02-large"
+  - slug: cl-tagger
+    repo: cella110n/cl_tagger
+    group_guide: B
+    gated: false
+    total_bytes: 8430585590
+    max_file_bytes: 1426136126
+    primary_weights:
+      - cl_tagger_1_02/model.onnx
+      - cl_tagger_1_02/model_optimized.onnx
+    notes: "3 versions 1_00/1_01/1_02 x {model.onnx, model_optimized.onnx} + tag_mapping.json each; canonical = 1_02"
+  - slug: camie-tagger-v2
+    repo: Camais03/camie-tagger-v2
+    group_guide: B
+    gated: false
+    total_bytes: 1700330305
+    max_file_bytes: 788983561
+    primary_weights:
+      - camie-tagger-v2.onnx
+      - camie-tagger-v2.safetensors
+    notes: "ONNX NCHW RGB; metadata json; app/utils/{onnx_processing,image_processing,model_loader}.py = preprocess source; 127 files incl game/ + training/ (ignore)"
+  - slug: pixai-tagger-v1
+    repo: pixai-labs/pixai-tagger-v1.0
+    group_guide: C
+    gated: false
+    total_bytes: 1948528029
+    max_file_bytes: 1945425796
+    primary_weights:
+      - model.safetensors
+    notes: "in-repo pipeline: tagger_pipeline.py; config.json (0.7MB); preprocessor_config.json; repo library=transformers; 1008x1008 pad-no-stretch (verify)"
+  - slug: cl-tagger-v2
+    repo: cella110n/cl_tagger_v2
+    group_guide: C
+    gated: auto
+    total_bytes: 8970634109
+    max_file_bytes: 2211645300
+    primary_weights:
+      - v2_01a/model.onnx
+      - v2_00/model.onnx
+    notes: "GATED(auto). ONNX repo (library=onnxruntime): v2_00 & v2_01a, model.onnx + model.onnx.data, model_split_files/, model_vocabulary.json, model_metadata.json, model_tag_metrics.npz, model_ood_ref.npz -> EXPECTED TO MOVE TO GROUP B"

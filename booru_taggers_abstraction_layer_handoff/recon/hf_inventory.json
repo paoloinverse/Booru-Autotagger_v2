@@ -1,0 +1,1760 @@
+{
+ "whoami": {
+  "name": "inverse2k1",
+  "type": "user",
+  "auth": "fineGrained"
+ },
+ "repos": [
+  {
+   "group": "A",
+   "repo": "animetimm/caformer_b36.dbv4-full",
+   "gated": "auto",
+   "private": false,
+   "sha": "aac0699c88553d50eb673b41a81d8222936b22b2",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "pytorch",
+    "onnx",
+    "safetensors",
+    "transformers",
+    "base_model:timm/caformer_b36.sail_in22k_ft_in1k_384",
+    "base_model:quantized:timm/caformer_b36.sail_in22k_ft_in1k_384",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 7600
+    },
+    {
+     "rfilename": "categories.json",
+     "size": 189
+    },
+    {
+     "rfilename": "config.json",
+     "size": 267687
+    },
+    {
+     "rfilename": "events.out.tfevents.1747502629.25e8467be392863b550f6eed2266eb33d9c379c627f640c283bd0b31.269.0",
+     "size": 47608
+    },
+    {
+     "rfilename": "events.out.tfevents.1748084866.d3465b81ab1682322b3a0d908257c72c74a547a2b88eb2a750c1c36b.3307149.0",
+     "size": 43288
+    },
+    {
+     "rfilename": "events.out.tfevents.1748322857.d3465b81ab1682322b3a0d908257c72c74a547a2b88eb2a750c1c36b.2337913.0",
+     "size": 6568
+    },
+    {
+     "rfilename": "meta.json",
+     "size": 318663
+    },
+    {
+     "rfilename": "metrics.json",
+     "size": 833
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 536982484
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 536119416
+    },
+    {
+     "rfilename": "preprocess.json",
+     "size": 2125
+    },
+    {
+     "rfilename": "pytorch_model.bin",
+     "size": 536247951
+    },
+    {
+     "rfilename": "sample.webp",
+     "size": 37538
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 3389712
+    },
+    {
+     "rfilename": "thresholds.csv",
+     "size": 292
+    }
+   ],
+   "total_bytes": 1613473473,
+   "max_file_bytes": 536982484,
+   "has_readme": true,
+   "access_head": {
+    "file": "categories.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "animetimm/convnextv2_huge.dbv4-full",
+   "gated": "auto",
+   "private": false,
+   "sha": "18177355d1448a69bafb0410a0608e144f714e8b",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "pytorch",
+    "safetensors",
+    "transformers",
+    "base_model:timm/convnextv2_huge.fcmae_ft_in22k_in1k_512",
+    "base_model:finetune:timm/convnextv2_huge.fcmae_ft_in22k_in1k_512",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 6161
+    },
+    {
+     "rfilename": "categories.json",
+     "size": 189
+    },
+    {
+     "rfilename": "config.json",
+     "size": 267888
+    },
+    {
+     "rfilename": "events.out.tfevents.1759215870.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.1107619.0",
+     "size": 43288
+    },
+    {
+     "rfilename": "events.out.tfevents.1760061946.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.27315.0",
+     "size": 60568
+    },
+    {
+     "rfilename": "meta.json",
+     "size": 319130
+    },
+    {
+     "rfilename": "metrics.json",
+     "size": 829
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 2770509600
+    },
+    {
+     "rfilename": "preprocess.json",
+     "size": 2231
+    },
+    {
+     "rfilename": "pytorch_model.bin",
+     "size": 2770612051
+    },
+    {
+     "rfilename": "sample.webp",
+     "size": 37538
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 3392375
+    },
+    {
+     "rfilename": "thresholds.csv",
+     "size": 291
+    }
+   ],
+   "total_bytes": 5545253658,
+   "max_file_bytes": 2770612051,
+   "has_readme": true,
+   "access_head": {
+    "file": "categories.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "animetimm/eva02_large_patch14_448.dbv4-full",
+   "gated": "auto",
+   "private": false,
+   "sha": "7f11ec9fdb54dfbfd7cd7fad2ecc452a25b57acb",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "pytorch",
+    "onnx",
+    "safetensors",
+    "transformers",
+    "base_model:timm/eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",
+    "base_model:quantized:timm/eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 7020
+    },
+    {
+     "rfilename": "categories.json",
+     "size": 189
+    },
+    {
+     "rfilename": "config.json",
+     "size": 267753
+    },
+    {
+     "rfilename": "events.out.tfevents.1752470907.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.1846412.0",
+     "size": 9808
+    },
+    {
+     "rfilename": "events.out.tfevents.1753076525.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.2532748.0",
+     "size": 33568
+    },
+    {
+     "rfilename": "events.out.tfevents.1754325086.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.3062874.0",
+     "size": 46528
+    },
+    {
+     "rfilename": "events.out.tfevents.1756345969.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.864610.0",
+     "size": 18448
+    },
+    {
+     "rfilename": "meta.json",
+     "size": 318849
+    },
+    {
+     "rfilename": "metrics.json",
+     "size": 829
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 1268832518
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 1267417504
+    },
+    {
+     "rfilename": "preprocess.json",
+     "size": 2235
+    },
+    {
+     "rfilename": "pytorch_model.bin",
+     "size": 1267535075
+    },
+    {
+     "rfilename": "sample.webp",
+     "size": 37538
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 3399136
+    },
+    {
+     "rfilename": "thresholds.csv",
+     "size": 279
+    }
+   ],
+   "total_bytes": 3807928796,
+   "max_file_bytes": 1268832518,
+   "has_readme": true,
+   "access_head": {
+    "file": "categories.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "animetimm/swinv2_base_window8_256.dbv4-full",
+   "gated": "auto",
+   "private": false,
+   "sha": "e09b265f59b8cec01101f01ec380a7a6dd4db733",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "pytorch",
+    "onnx",
+    "safetensors",
+    "transformers",
+    "base_model:timm/swinv2_base_window8_256.ms_in1k",
+    "base_model:quantized:timm/swinv2_base_window8_256.ms_in1k",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 7867
+    },
+    {
+     "rfilename": "categories.json",
+     "size": 189
+    },
+    {
+     "rfilename": "config.json",
+     "size": 267750
+    },
+    {
+     "rfilename": "events.out.tfevents.1747496109.1718cbd6f105da8ec40e487b2c3c578dbb876bc4db6cd4d00eebf87e.269.0",
+     "size": 2248
+    },
+    {
+     "rfilename": "events.out.tfevents.1747534682.5bb553cb7a9acc22811fddc85843a255c7fc5ce48eac373e8680cf60.153.0",
+     "size": 40048
+    },
+    {
+     "rfilename": "events.out.tfevents.1747842689.d3465b81ab1682322b3a0d908257c72c74a547a2b88eb2a750c1c36b.40147.0",
+     "size": 60568
+    },
+    {
+     "rfilename": "meta.json",
+     "size": 318711
+    },
+    {
+     "rfilename": "metrics.json",
+     "size": 831
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 469933915
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 398770728
+    },
+    {
+     "rfilename": "preprocess.json",
+     "size": 2125
+    },
+    {
+     "rfilename": "pytorch_model.bin",
+     "size": 398889159
+    },
+    {
+     "rfilename": "sample.webp",
+     "size": 37538
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 3396039
+    },
+    {
+     "rfilename": "thresholds.csv",
+     "size": 309
+    }
+   ],
+   "total_bytes": 1271729544,
+   "max_file_bytes": 469933915,
+   "has_readme": true,
+   "access_head": {
+    "file": "categories.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "animetimm/vit_giantopt_patch16_siglip_384.dbv4-full",
+   "gated": "auto",
+   "private": false,
+   "sha": "5f6fdd2604b581ea7e2e5f904b67160c04f355dc",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "pytorch",
+    "safetensors",
+    "transformers",
+    "base_model:timm/vit_giantopt_patch16_siglip_384.v2_webli",
+    "base_model:finetune:timm/vit_giantopt_patch16_siglip_384.v2_webli",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 6598
+    },
+    {
+     "rfilename": "categories.json",
+     "size": 189
+    },
+    {
+     "rfilename": "config.json",
+     "size": 267666
+    },
+    {
+     "rfilename": "events.out.tfevents.1784910468.bbde30df70f81660bc77f14a2ae5af55de42cff6e1fb78bdf0897fff.8827.0",
+     "size": 2248
+    },
+    {
+     "rfilename": "events.out.tfevents.1784947170.bbde30df70f81660bc77f14a2ae5af55de42cff6e1fb78bdf0897fff.55407.0",
+     "size": 43288
+    },
+    {
+     "rfilename": "events.out.tfevents.1786030230.03202aaea253c8ec072ebfe2ee0769343ec60a4529fb2f36548f33b3.642005.0",
+     "size": 6568
+    },
+    {
+     "rfilename": "events.out.tfevents.1786090541.74104ec3fb3c3b2dad05b7ffb697039dc78f961e48abe757eb3b8a92.1169583.0",
+     "size": 56248
+    },
+    {
+     "rfilename": "meta.json",
+     "size": 318220
+    },
+    {
+     "rfilename": "metrics.json",
+     "size": 830
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 4734142376
+    },
+    {
+     "rfilename": "preprocess.json",
+     "size": 1941
+    },
+    {
+     "rfilename": "pytorch_model.bin",
+     "size": 4734284939
+    },
+    {
+     "rfilename": "sample.webp",
+     "size": 37538
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 3391345
+    },
+    {
+     "rfilename": "thresholds.csv",
+     "size": 293
+    }
+   ],
+   "total_bytes": 9472561806,
+   "max_file_bytes": 4734284939,
+   "has_readme": true,
+   "access_head": {
+    "file": "categories.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "animetimm/eva_giant_patch14_560.dbv4-full",
+   "gated": "auto",
+   "private": false,
+   "sha": "40c2fab2fa9251660faefcb971d3aa8a56dc44a8",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "pytorch",
+    "safetensors",
+    "transformers",
+    "base_model:timm/eva_giant_patch14_560.m30m_ft_in22k_in1k",
+    "base_model:finetune:timm/eva_giant_patch14_560.m30m_ft_in22k_in1k",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 6112
+    },
+    {
+     "rfilename": "categories.json",
+     "size": 189
+    },
+    {
+     "rfilename": "config.json",
+     "size": 267588
+    },
+    {
+     "rfilename": "events.out.tfevents.1784841999.69a4986b8e90f4992efa44c7eb9a820fe8908af8e3de0a869ae1e586.2601807.0",
+     "size": 41128
+    },
+    {
+     "rfilename": "events.out.tfevents.1785425794.0ca2d734eb97cf423712e73efca469404f8c9911f6f8c6fd398f9f06.2143988.0",
+     "size": 43288
+    },
+    {
+     "rfilename": "events.out.tfevents.1786019956.39eb3e7c33f6bf1a29824c83e6beb77c04f00085efa5429b18a02936.4111174.0",
+     "size": 23848
+    },
+    {
+     "rfilename": "meta.json",
+     "size": 317999
+    },
+    {
+     "rfilename": "metrics.json",
+     "size": 833
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 4122519384
+    },
+    {
+     "rfilename": "preprocess.json",
+     "size": 2231
+    },
+    {
+     "rfilename": "pytorch_model.bin",
+     "size": 4122663587
+    },
+    {
+     "rfilename": "sample.webp",
+     "size": 37538
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 3401724
+    },
+    {
+     "rfilename": "thresholds.csv",
+     "size": 278
+    }
+   ],
+   "total_bytes": 8249327246,
+   "max_file_bytes": 4122663587,
+   "has_readme": true,
+   "access_head": {
+    "file": "categories.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "SmilingWolf/wd-eva02-large-tagger-v3",
+   "gated": false,
+   "private": false,
+   "sha": "b25b82a03f7282e41aa2f257a52c7583b710bd1c",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "onnx",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1490
+    },
+    {
+     "rfilename": "config.json",
+     "size": 634
+    },
+    {
+     "rfilename": "model.msgpack",
+     "size": 1260921286
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 1260435999
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 1260796004
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 308468
+    },
+    {
+     "rfilename": "sw_jax_cv_config.json",
+     "size": 469
+    }
+   ],
+   "total_bytes": 3782465869,
+   "max_file_bytes": 1260921286,
+   "has_readme": true,
+   "access_head": {
+    "file": "sw_jax_cv_config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "SmilingWolf/wd-vit-large-tagger-v3",
+   "gated": false,
+   "private": false,
+   "sha": "ae469aa2e4706a3af08d3673cf73a11d1add314c",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "onnx",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1488
+    },
+    {
+     "rfilename": "config.json",
+     "size": 708
+    },
+    {
+     "rfilename": "gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "model.msgpack",
+     "size": 1260393134
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 1260645673
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 1260410716
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 308468
+    },
+    {
+     "rfilename": "sw_jax_cv_config.json",
+     "size": 348
+    }
+   ],
+   "total_bytes": 3781763573,
+   "max_file_bytes": 1260645673,
+   "has_readme": true,
+   "access_head": {
+    "file": "sw_jax_cv_config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "SmilingWolf/wd-swinv2-tagger-v3",
+   "gated": false,
+   "private": false,
+   "sha": "627aef95638667ddcaa3ac8ae625e88ea5b02f51",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "onnx",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1769
+    },
+    {
+     "rfilename": "config.json",
+     "size": 637
+    },
+    {
+     "rfilename": "model.msgpack",
+     "size": 413777297
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 467460978
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 392149220
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 308468
+    },
+    {
+     "rfilename": "sw_jax_cv_config.json",
+     "size": 443
+    }
+   ],
+   "total_bytes": 1273700331,
+   "max_file_bytes": 467460978,
+   "has_readme": true,
+   "access_head": {
+    "file": "sw_jax_cv_config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "SmilingWolf/wd-convnext-tagger-v3",
+   "gated": false,
+   "private": false,
+   "sha": "d39e46de298d27340111b64965e20b8185c407e6",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "onnx",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1771
+    },
+    {
+     "rfilename": "config.json",
+     "size": 559
+    },
+    {
+     "rfilename": "model.msgpack",
+     "size": 394808412
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 394990732
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 394830604
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 308468
+    },
+    {
+     "rfilename": "sw_jax_cv_config.json",
+     "size": 294
+    }
+   ],
+   "total_bytes": 1184942359,
+   "max_file_bytes": 394990732,
+   "has_readme": true,
+   "access_head": {
+    "file": "sw_jax_cv_config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "SmilingWolf/wd-vit-tagger-v3",
+   "gated": false,
+   "private": false,
+   "sha": "7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "onnx",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1766
+    },
+    {
+     "rfilename": "config.json",
+     "size": 684
+    },
+    {
+     "rfilename": "model.msgpack",
+     "size": 378408630
+    },
+    {
+     "rfilename": "model.onnx",
+     "size": 378536310
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 378417260
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 308468
+    },
+    {
+     "rfilename": "sw_jax_cv_config.json",
+     "size": 303
+    }
+   ],
+   "total_bytes": 1135674940,
+   "max_file_bytes": 378536310,
+   "has_readme": true,
+   "access_head": {
+    "file": "sw_jax_cv_config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "A",
+   "repo": "ashen-sensored/wd-eva02-tagger-2026-canary",
+   "gated": false,
+   "private": false,
+   "sha": "c45a59a3f17c0ca6066072b1c213e0c12a90e242",
+   "library": "timm",
+   "tags": [
+    "timm",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "LICENSE",
+     "size": 11358
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1025
+    },
+    {
+     "rfilename": "config.json",
+     "size": 635
+    },
+    {
+     "rfilename": "export.json",
+     "size": 220
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 1283805204
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 467782
+    }
+   ],
+   "total_bytes": 1284287743,
+   "max_file_bytes": 1283805204,
+   "has_readme": true,
+   "access_head": {
+    "file": "export.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "B",
+   "repo": "Redstonexs/danbooru-tagger-v1",
+   "gated": false,
+   "private": false,
+   "sha": "bb6ca90f95ed7bf5691cfe9ef899b0082fd11986",
+   "library": "onnx",
+   "tags": [
+    "onnx",
+    "base_model:SmilingWolf/wd-eva02-large-tagger-v3",
+    "base_model:quantized:SmilingWolf/wd-eva02-large-tagger-v3",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 8794
+    },
+    {
+     "rfilename": "ensemble.py",
+     "size": 5384
+    },
+    {
+     "rfilename": "onnx/config.json",
+     "size": 203
+    },
+    {
+     "rfilename": "onnx/model.onnx",
+     "size": 659930609
+    },
+    {
+     "rfilename": "onnx/model_prob.onnx",
+     "size": 659930532
+    },
+    {
+     "rfilename": "predict.py",
+     "size": 3133
+    },
+    {
+     "rfilename": "selected_tags.csv",
+     "size": 867626
+    },
+    {
+     "rfilename": "weights.fp16.pt",
+     "size": 658019405
+    }
+   ],
+   "total_bytes": 1978767205,
+   "max_file_bytes": 659930609,
+   "has_readme": true,
+   "access_head": {
+    "file": "onnx/config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "B",
+   "repo": "cella110n/cl_tagger",
+   "gated": false,
+   "private": false,
+   "sha": "0b6e9b4e145b1423bfd1715119074a24a301b471",
+   "library": "onnx",
+   "tags": [
+    "onnx",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1519
+    },
+    {
+     "rfilename": "README.md",
+     "size": 1103
+    },
+    {
+     "rfilename": "cl_tagger_1_00/model.onnx",
+     "size": 1388755192
+    },
+    {
+     "rfilename": "cl_tagger_1_00/model_optimized.onnx",
+     "size": 1389031126
+    },
+    {
+     "rfilename": "cl_tagger_1_00/tag_mapping.json",
+     "size": 3354297
+    },
+    {
+     "rfilename": "cl_tagger_1_01/model.onnx",
+     "size": 1394802692
+    },
+    {
+     "rfilename": "cl_tagger_1_01/model_optimized.onnx",
+     "size": 1395078626
+    },
+    {
+     "rfilename": "cl_tagger_1_01/tag_mapping.json",
+     "size": 3475856
+    },
+    {
+     "rfilename": "cl_tagger_1_02/model.onnx",
+     "size": 1425860192
+    },
+    {
+     "rfilename": "cl_tagger_1_02/model_optimized.onnx",
+     "size": 1426136126
+    },
+    {
+     "rfilename": "cl_tagger_1_02/tag_mapping.json",
+     "size": 4088861
+    }
+   ],
+   "total_bytes": 8430585590,
+   "max_file_bytes": 1426136126,
+   "has_readme": true,
+   "access_head": {
+    "file": "README.md",
+    "status": 200
+   }
+  },
+  {
+   "group": "B",
+   "repo": "Camais03/camie-tagger-v2",
+   "gated": false,
+   "private": false,
+   "sha": "7d40c1b85b86ab4f607b2caf26b1b50c99db743e",
+   "library": null,
+   "tags": [
+    "onnx",
+    "pytorch",
+    "license:gpl-3.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 16802
+    },
+    {
+     "rfilename": "README.md",
+     "size": 15357
+    },
+    {
+     "rfilename": "app/app.py",
+     "size": 47742
+    },
+    {
+     "rfilename": "app/run_app.py",
+     "size": 2256
+    },
+    {
+     "rfilename": "app/utils/__init__.py",
+     "size": 36
+    },
+    {
+     "rfilename": "app/utils/file_utils.py",
+     "size": 4265
+    },
+    {
+     "rfilename": "app/utils/image_processing.py",
+     "size": 21274
+    },
+    {
+     "rfilename": "app/utils/model_loader.py",
+     "size": 16857
+    },
+    {
+     "rfilename": "app/utils/onnx_processing.py",
+     "size": 29136
+    },
+    {
+     "rfilename": "app/utils/ui_components.py",
+     "size": 5449
+    },
+    {
+     "rfilename": "camie-tagger-v2-metadata.json",
+     "size": 7771946
+    },
+    {
+     "rfilename": "camie-tagger-v2.onnx",
+     "size": 788983561
+    },
+    {
+     "rfilename": "camie-tagger-v2.safetensors",
+     "size": 572151796
+    },
+    {
+     "rfilename": "config.json",
+     "size": 527
+    },
+    {
+     "rfilename": "config.yaml",
+     "size": 480
+    },
+    {
+     "rfilename": "full_validation_results.json",
+     "size": 4579
+    },
+    {
+     "rfilename": "game/data/tag_rarity_metadata.json",
+     "size": 8046312
+    },
+    {
+     "rfilename": "game/dev_tools.py",
+     "size": 24876
+    },
+    {
+     "rfilename": "game/essence_generator.py",
+     "size": 86186
+    },
+    {
+     "rfilename": "game/game.py",
+     "size": 118656
+    },
+    {
+     "rfilename": "game/game_constants.py",
+     "size": 11116
+    },
+    {
+     "rfilename": "game/library_system.py",
+     "size": 82486
+    },
+    {
+     "rfilename": "game/mosaics/templates/1st_costume_template.png",
+     "size": 3601856
+    },
+    {
+     "rfilename": "game/mosaics/templates/animal_crossing_template.png",
+     "size": 3737840
+    },
+    {
+     "rfilename": "game/mosaics/templates/arknights_template.png",
+     "size": 3804781
+    },
+    {
+     "rfilename": "game/mosaics/templates/azur_lane_template.png",
+     "size": 3459940
+    },
+    {
+     "rfilename": "game/mosaics/templates/blue_archive_template.png",
+     "size": 4082660
+    },
+    {
+     "rfilename": "game/mosaics/templates/boku_no_hero_academia_template.png",
+     "size": 3693855
+    },
+    {
+     "rfilename": "game/mosaics/templates/casual_template.png",
+     "size": 3727974
+    },
+    {
+     "rfilename": "game/mosaics/templates/chainsaw_man_template.png",
+     "size": 3358240
+    },
+    {
+     "rfilename": "game/mosaics/templates/character_extended_template.png",
+     "size": 3077603
+    },
+    {
+     "rfilename": "game/mosaics/templates/company_template.png",
+     "size": 4271523
+    },
+    {
+     "rfilename": "game/mosaics/templates/cosplay_template.png",
+     "size": 3462403
+    },
+    {
+     "rfilename": "game/mosaics/templates/disgaea_template.png",
+     "size": 3447676
+    },
+    {
+     "rfilename": "game/mosaics/templates/disney_template.png",
+     "size": 3947511
+    },
+    {
+     "rfilename": "game/mosaics/templates/dragon_ball_template.png",
+     "size": 3612300
+    },
+    {
+     "rfilename": "game/mosaics/templates/dungeon_and_fighter_template.png",
+     "size": 4649596
+    },
+    {
+     "rfilename": "game/mosaics/templates/elsword_template.png",
+     "size": 3914680
+    },
+    {
+     "rfilename": "game/mosaics/templates/emblem_template.png",
+     "size": 3118317
+    },
+    {
+     "rfilename": "game/mosaics/templates/ensemble_stars!_template.png",
+     "size": 4164025
+    },
+    {
+     "rfilename": "game/mosaics/templates/fate_template.png",
+     "size": 3800219
+    },
+    {
+     "rfilename": "game/mosaics/templates/ff14_template.png",
+     "size": 3567402
+    },
+    {
+     "rfilename": "game/mosaics/templates/fire_emblem_template.png",
+     "size": 4610622
+    },
+    {
+     "rfilename": "game/mosaics/templates/flower_template.png",
+     "size": 3671315
+    },
+    {
+     "rfilename": "game/mosaics/templates/food_template.png",
+     "size": 3859399
+    },
+    {
+     "rfilename": "game/mosaics/templates/genshin_impact_template.png",
+     "size": 3174584
+    },
+    {
+     "rfilename": "game/mosaics/templates/girls'_frontline_template.png",
+     "size": 3710664
+    },
+    {
+     "rfilename": "game/mosaics/templates/girls_und_panzer_template.png",
+     "size": 3416523
+    },
+    {
+     "rfilename": "game/mosaics/templates/granblue_fantasy_template.png",
+     "size": 4595075
+    },
+    {
+     "rfilename": "game/mosaics/templates/honkai_impact_template.png",
+     "size": 3879680
+    },
+    {
+     "rfilename": "game/mosaics/templates/honkai_star_rail_template.png",
+     "size": 4599065
+    },
+    {
+     "rfilename": "game/mosaics/templates/housamo_template.png",
+     "size": 4457499
+    },
+    {
+     "rfilename": "game/mosaics/templates/idolmaster_template.png",
+     "size": 3306555
+    },
+    {
+     "rfilename": "game/mosaics/templates/jojo_template.png",
+     "size": 4476364
+    },
+    {
+     "rfilename": "game/mosaics/templates/kancolle_template.png",
+     "size": 4254613
+    },
+    {
+     "rfilename": "game/mosaics/templates/kemono_friends_template.png",
+     "size": 4110759
+    },
+    {
+     "rfilename": "game/mosaics/templates/kirby_template.png",
+     "size": 2317831
+    },
+    {
+     "rfilename": "game/mosaics/templates/league_of_legends_template.png",
+     "size": 4015516
+    },
+    {
+     "rfilename": "game/mosaics/templates/love_live!_template.png",
+     "size": 3938119
+    },
+    {
+     "rfilename": "game/mosaics/templates/madoka_magica_template.png",
+     "size": 3238953
+    },
+    {
+     "rfilename": "game/mosaics/templates/main_template.gif",
+     "size": 23486341
+    },
+    {
+     "rfilename": "game/mosaics/templates/manga_template.png",
+     "size": 3643534
+    },
+    {
+     "rfilename": "game/mosaics/templates/mega_man_template.png",
+     "size": 3781697
+    },
+    {
+     "rfilename": "game/mosaics/templates/meme_template.png",
+     "size": 3299729
+    },
+    {
+     "rfilename": "game/mosaics/templates/monster_girl_encyclopedia_template.png",
+     "size": 3846085
+    },
+    {
+     "rfilename": "game/mosaics/templates/naruto_template.png",
+     "size": 4155452
+    },
+    {
+     "rfilename": "game/mosaics/templates/new_year_template.png",
+     "size": 3482315
+    },
+    {
+     "rfilename": "game/mosaics/templates/nijisanji_template.png",
+     "size": 3159074
+    },
+    {
+     "rfilename": "game/mosaics/templates/nikke_template.png",
+     "size": 3874755
+    },
+    {
+     "rfilename": "game/mosaics/templates/omori_template.png",
+     "size": 4897805
+    },
+    {
+     "rfilename": "game/mosaics/templates/pokemon_template.png",
+     "size": 3682655
+    },
+    {
+     "rfilename": "game/mosaics/templates/precure_template.png",
+     "size": 3493621
+    },
+    {
+     "rfilename": "game/mosaics/templates/princess_connect!_template.png",
+     "size": 3448661
+    },
+    {
+     "rfilename": "game/mosaics/templates/punishing_gray_raven_template.png",
+     "size": 3382527
+    },
+    {
+     "rfilename": "game/mosaics/templates/ragnarok_online_template.png",
+     "size": 3802245
+    },
+    {
+     "rfilename": "game/mosaics/templates/sailor_moon_template.png",
+     "size": 4105792
+    },
+    {
+     "rfilename": "game/mosaics/templates/sao_template.png",
+     "size": 4061229
+    },
+    {
+     "rfilename": "game/mosaics/templates/sekaiju_template.png",
+     "size": 4079091
+    },
+    {
+     "rfilename": "game/mosaics/templates/senran_kagura_template.png",
+     "size": 3156512
+    },
+    {
+     "rfilename": "game/mosaics/templates/series_template.png",
+     "size": 3895055
+    },
+    {
+     "rfilename": "game/mosaics/templates/show_by_rock!!_template.png",
+     "size": 3913366
+    },
+    {
+     "rfilename": "game/mosaics/templates/skullgirls_template.png",
+     "size": 3844845
+    },
+    {
+     "rfilename": "game/mosaics/templates/sousou_no_frierem_template.png",
+     "size": 3700006
+    },
+    {
+     "rfilename": "game/mosaics/templates/splatoon_template.png",
+     "size": 3421576
+    },
+    {
+     "rfilename": "game/mosaics/templates/stand_template.png",
+     "size": 2730281
+    },
+    {
+     "rfilename": "game/mosaics/templates/street_fighter_template.png",
+     "size": 3603783
+    },
+    {
+     "rfilename": "game/mosaics/templates/style_template.png",
+     "size": 2884522
+    },
+    {
+     "rfilename": "game/mosaics/templates/symbol_template.png",
+     "size": 3286677
+    },
+    {
+     "rfilename": "game/mosaics/templates/tarot_template.png",
+     "size": 3578221
+    },
+    {
+     "rfilename": "game/mosaics/templates/tf2_template.png",
+     "size": 3776453
+    },
+    {
+     "rfilename": "game/mosaics/templates/umamusume_template.png",
+     "size": 4310050
+    },
+    {
+     "rfilename": "game/mosaics/templates/vocaloid_template.png",
+     "size": 3452481
+    },
+    {
+     "rfilename": "game/mosaics/templates/vtuber_template.png",
+     "size": 3914318
+    },
+    {
+     "rfilename": "game/mosaics/templates/warship_girls_r_template.png",
+     "size": 4002067
+    },
+    {
+     "rfilename": "game/mosaics/templates/weapon_template.png",
+     "size": 3830535
+    },
+    {
+     "rfilename": "game/mosaics/templates/wuthering_wave_template.png",
+     "size": 3831843
+    },
+    {
+     "rfilename": "game/mosaics/templates/xenoblade_template.png",
+     "size": 4549900
+    },
+    {
+     "rfilename": "game/run_game.py",
+     "size": 1501
+    },
+    {
+     "rfilename": "game/scan_handler.py",
+     "size": 16264
+    },
+    {
+     "rfilename": "game/series_groups.json",
+     "size": 1828436
+    },
+    {
+     "rfilename": "game/series_mosaics.py",
+     "size": 31548
+    },
+    {
+     "rfilename": "game/state_manager.py",
+     "size": 3657
+    },
+    {
+     "rfilename": "game/tag_categories.py",
+     "size": 10783
+    },
+    {
+     "rfilename": "game/tag_mosaic.py",
+     "size": 43403
+    },
+    {
+     "rfilename": "game/tag_storage.py",
+     "size": 37830
+    },
+    {
+     "rfilename": "game/test.ipynb",
+     "size": 777025
+    },
+    {
+     "rfilename": "images/app_screenshot.png",
+     "size": 613353
+    },
+    {
+     "rfilename": "images/collect_tags.PNG",
+     "size": 467270
+    },
+    {
+     "rfilename": "images/dumbbell_plot.png",
+     "size": 61985
+    },
+    {
+     "rfilename": "images/essence_tab.PNG",
+     "size": 130113
+    },
+    {
+     "rfilename": "images/lamp_essence.jpg",
+     "size": 156526
+    },
+    {
+     "rfilename": "images/library.PNG",
+     "size": 101768
+    },
+    {
+     "rfilename": "images/mosaics.PNG",
+     "size": 370054
+    },
+    {
+     "rfilename": "images/performance_bar.PNG",
+     "size": 112356
+    },
+    {
+     "rfilename": "images/tag_results_example.png",
+     "size": 213832
+    },
+    {
+     "rfilename": "images/training_monitor_overview.png",
+     "size": 123380
+    },
+    {
+     "rfilename": "images/training_monitor_predictions.png",
+     "size": 351672
+    },
+    {
+     "rfilename": "images/training_monitor_selection.png",
+     "size": 198347
+    },
+    {
+     "rfilename": "images/upgrades.PNG",
+     "size": 83010
+    },
+    {
+     "rfilename": "onnx_inference.py",
+     "size": 8724
+    },
+    {
+     "rfilename": "run_app.bat",
+     "size": 1190
+    },
+    {
+     "rfilename": "run_game.bat",
+     "size": 1196
+    },
+    {
+     "rfilename": "run_setup.bat",
+     "size": 83
+    },
+    {
+     "rfilename": "setup.py",
+     "size": 16469
+    },
+    {
+     "rfilename": "training/camie-tagger-v2.ipynb",
+     "size": 2660142
+    },
+    {
+     "rfilename": "training/templates/index.html",
+     "size": 35193
+    },
+    {
+     "rfilename": "training/val_dataset.csv",
+     "size": 12932864
+    }
+   ],
+   "total_bytes": 1700330305,
+   "max_file_bytes": 788983561,
+   "has_readme": true,
+   "access_head": {
+    "file": "config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "C",
+   "repo": "pixai-labs/pixai-tagger-v1.0",
+   "gated": false,
+   "private": false,
+   "sha": "9fe10addf9326e292da8a85a98ea74cd91b41771",
+   "library": "transformers",
+   "tags": [
+    "transformers",
+    "safetensors",
+    "license:apache-2.0"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 1877
+    },
+    {
+     "rfilename": "README.md",
+     "size": 15518
+    },
+    {
+     "rfilename": "banner.png",
+     "size": 1324720
+    },
+    {
+     "rfilename": "comparison_chart.png",
+     "size": 149042
+    },
+    {
+     "rfilename": "config.json",
+     "size": 693918
+    },
+    {
+     "rfilename": "figures/README.md",
+     "size": 1547
+    },
+    {
+     "rfilename": "figures/benchmark.csv",
+     "size": 1071
+    },
+    {
+     "rfilename": "figures/general_comparison.pdf",
+     "size": 46804
+    },
+    {
+     "rfilename": "figures/general_comparison.png",
+     "size": 186301
+    },
+    {
+     "rfilename": "figures/general_comparison.svg",
+     "size": 26031
+    },
+    {
+     "rfilename": "figures/plot_benchmark.py",
+     "size": 5782
+    },
+    {
+     "rfilename": "figures/quality_throughput.pdf",
+     "size": 99589
+    },
+    {
+     "rfilename": "figures/quality_throughput.png",
+     "size": 164914
+    },
+    {
+     "rfilename": "figures/quality_throughput.svg",
+     "size": 18883
+    },
+    {
+     "rfilename": "figures/release_comparison.csv",
+     "size": 152
+    },
+    {
+     "rfilename": "figures/release_comparison.pdf",
+     "size": 49604
+    },
+    {
+     "rfilename": "figures/release_comparison.png",
+     "size": 130999
+    },
+    {
+     "rfilename": "figures/release_comparison.svg",
+     "size": 13050
+    },
+    {
+     "rfilename": "model.safetensors",
+     "size": 1945425796
+    },
+    {
+     "rfilename": "pareto_chart.png",
+     "size": 128135
+    },
+    {
+     "rfilename": "preprocessor_config.json",
+     "size": 600
+    },
+    {
+     "rfilename": "tagger_pipeline.py",
+     "size": 43696
+    }
+   ],
+   "total_bytes": 1948528029,
+   "max_file_bytes": 1945425796,
+   "has_readme": true,
+   "access_head": {
+    "file": "preprocessor_config.json",
+    "status": 200
+   }
+  },
+  {
+   "group": "C",
+   "repo": "cella110n/cl_tagger_v2",
+   "gated": "auto",
+   "private": false,
+   "sha": "b57909b8e9c63f71e208a26473e7aabdf45ed6b6",
+   "library": "onnxruntime",
+   "tags": [
+    "onnx",
+    "base_model:google/siglip2-so400m-patch14-384",
+    "base_model:quantized:google/siglip2-so400m-patch14-384",
+    "license:other"
+   ],
+   "siblings": [
+    {
+     "rfilename": ".gitattributes",
+     "size": 2211
+    },
+    {
+     "rfilename": "LICENSE.md",
+     "size": 33332
+    },
+    {
+     "rfilename": "README.md",
+     "size": 11056
+    },
+    {
+     "rfilename": "v2_00/model.onnx",
+     "size": 791773
+    },
+    {
+     "rfilename": "v2_00/model.onnx.data",
+     "size": 2204252264
+    },
+    {
+     "rfilename": "v2_00/model_metadata.json",
+     "size": 112
+    },
+    {
+     "rfilename": "v2_00/model_ood_ref.npz",
+     "size": 4949435
+    },
+    {
+     "rfilename": "v2_00/model_split_files/manifest.json",
+     "size": 583
+    },
+    {
+     "rfilename": "v2_00/model_split_files/part0.onnx",
+     "size": 731692
+    },
+    {
+     "rfilename": "v2_00/model_split_files/part0.onnx.data",
+     "size": 1714397184
+    },
+    {
+     "rfilename": "v2_00/model_split_files/part1.onnx",
+     "size": 511
+    },
+    {
+     "rfilename": "v2_00/model_split_files/part1.onnx.data",
+     "size": 491376640
+    },
+    {
+     "rfilename": "v2_00/model_tag_metrics.npz",
+     "size": 39831572
+    },
+    {
+     "rfilename": "v2_00/model_vocabulary.json",
+     "size": 14366136
+    },
+    {
+     "rfilename": "v2_01a/model.onnx",
+     "size": 791773
+    },
+    {
+     "rfilename": "v2_01a/model.onnx.data",
+     "size": 2211645300
+    },
+    {
+     "rfilename": "v2_01a/model_metadata.json",
+     "size": 112
+    },
+    {
+     "rfilename": "v2_01a/model_ood_ref.npz",
+     "size": 4949435
+    },
+    {
+     "rfilename": "v2_01a/model_split_files/manifest.json",
+     "size": 583
+    },
+    {
+     "rfilename": "v2_01a/model_split_files/part0.onnx",
+     "size": 731690
+    },
+    {
+     "rfilename": "v2_01a/model_split_files/part0.onnx.data",
+     "size": 1714397184
+    },
+    {
+     "rfilename": "v2_01a/model_split_files/part1.onnx",
+     "size": 511
+    },
+    {
+     "rfilename": "v2_01a/model_split_files/part1.onnx.data",
+     "size": 498763264
+    },
+    {
+     "rfilename": "v2_01a/model_tag_metrics.npz",
+     "size": 54015616
+    },
+    {
+     "rfilename": "v2_01a/model_vocabulary.json",
+     "size": 14594140
+    }
+   ],
+   "total_bytes": 8970634109,
+   "max_file_bytes": 2211645300,
+   "has_readme": true,
+   "access_head": {
+    "file": "v2_00/model_metadata.json",
+    "status": 200
+   }
+  }
+ ]
+}

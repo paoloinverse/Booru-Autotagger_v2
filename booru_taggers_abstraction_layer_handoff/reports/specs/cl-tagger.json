@@ -1,0 +1,528 @@
+{
+  "schema": "tagger_spec/v1",
+  "slug": "cl-tagger",
+  "repo": "cella110n/cl_tagger",
+  "group_guide": "B",
+  "license": "apache-2.0",
+  "gated": false,
+  "revision": "0b6e9b4e145b1423bfd1715119074a24a301b471",
+  "local_dir": "models/cl-tagger",
+  "size_gb": 8.43,
+  "files": {
+    "weights": [
+      "cl_tagger_1_00/model.onnx",
+      "cl_tagger_1_00/model_optimized.onnx",
+      "cl_tagger_1_01/model.onnx",
+      "cl_tagger_1_01/model_optimized.onnx",
+      "cl_tagger_1_02/model.onnx",
+      "cl_tagger_1_02/model_optimized.onnx"
+    ],
+    "config": [],
+    "preprocess": [],
+    "tags": [
+      "cl_tagger_1_00/tag_mapping.json",
+      "cl_tagger_1_01/tag_mapping.json",
+      "cl_tagger_1_02/tag_mapping.json"
+    ],
+    "readme": "README.md",
+    "code": [],
+    "extra": [
+      ".gitattributes"
+    ]
+  },
+  "loader": {
+    "framework": "onnxruntime",
+    "strategy": "ort.InferenceSession(cl_tagger_1_02/model.onnx, CPUExecutionProvider); single output0 logits; input NCHW float32 BGR [-1,1] at 448x448",
+    "arch": "eva02-large-class ViT (24 blocks, dim 1024, patch 14, 448x448, SwiGLU MLP; reported fine-tuned from SmilingWolf/wd-eva02-large-tagger-v3)",
+    "weights_file": "cl_tagger_1_02/model.onnx",
+    "custom_code": false,
+    "load_seconds": 3.02,
+    "n_params": null,
+    "dtype": "float32",
+    "peak_rss_mb": 2845.6
+  },
+  "preprocess": {
+    "source_of_truth": "models/cl-tagger/README.md has NO preprocessing section (only file list + tag categories); input0 [batch,3,H,W] + pos_embed [1,1025,1024]/patch 14 => 448x448; normalization validated empirically here (see parity.channel_scale_sanity); third-party ImageTaggerGUI model_config.json says RGB \u2014 discrepancy flagged",
+    "resize_mode": "pad_to_square_white",
+    "target_size": [
+      448,
+      448
+    ],
+    "interpolation": "bicubic",
+    "pad_color": "white",
+    "alpha": "composite_on_white",
+    "channel_order": "BGR",
+    "scale": "[0,1]",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "notes": "center pad to square (white) -> resize 448x448 bicubic -> BGR -> /255 -> (x-0.5)/0.5 -> NCHW [1,3,448,448] float32; resolution 448 inferred from pos_embed [1,1025,1024] (32x32+CLS) and patch_embed 14x14; BGR chosen over RGB/ImageNet/[0,255] empirically; sanity(01_portrait.png): BGR/mean=std=0.5 top1=0.931821 (n>=0.5=46), RGB top1=0.910571 (top10 overlap 7/10), [0,255 no /255] top1=0.98241 (n>=0.5=7567), RGB+ImageNet top1=0.84827 (top10 overlap 5/10)"
+  },
+  "input_tensor": {
+    "name": "input0",
+    "layout": "NCHW",
+    "shape": [
+      null,
+      3,
+      null,
+      null
+    ],
+    "dtype": "float32",
+    "shape_raw": [
+      "batch",
+      "3",
+      "height",
+      "width"
+    ]
+  },
+  "output": {
+    "names": [
+      "output0"
+    ],
+    "shape": [
+      null,
+      51213
+    ],
+    "sigmoid_included": false,
+    "n_classes": 51213,
+    "n_tags_metadata": 51213,
+    "observed_range": [
+      -4.545124,
+      3.343984
+    ],
+    "postprocess": "sigmoid applied to raw logits"
+  },
+  "tags": {
+    "file": "cl_tagger_1_02/tag_mapping.json",
+    "format": "json (idx -> {tag, category})",
+    "columns": [
+      "tag",
+      "category"
+    ],
+    "n_tags": 51213,
+    "categories": {
+      "Rating": 4,
+      "General": 25098,
+      "Meta": 269,
+      "Character": 20588,
+      "Copyright": 4225,
+      "Artist": 999,
+      "Model": 26,
+      "Quality": 4
+    },
+    "rating_tags": [
+      {
+        "index": 0,
+        "name": "general"
+      },
+      {
+        "index": 1,
+        "name": "sensitive"
+      },
+      {
+        "index": 2,
+        "name": "questionable"
+      },
+      {
+        "index": 3,
+        "name": "explicit"
+      }
+    ],
+    "thresholds": {
+      "source": "none in repo (no calibration/threshold file); tag_mapping.json has no thresholds",
+      "usage": "plain sigmoid probabilities; default UI threshold 0.5"
+    }
+  },
+  "embeddings": {
+    "available": false,
+    "method": "ONNX outputs only output0 logits (no feature output); no torch weights in repo (model_optimized.onnx is a same-signature optimized variant)",
+    "dim": 0,
+    "verified": true
+  },
+  "batching": {
+    "supported": true,
+    "dynamic_batch": true,
+    "max_abs_diff_batch2_vs_single": 0.0
+  },
+  "runtime": {
+    "device": "cpu",
+    "threads": 12,
+    "dtype": "float32",
+    "seconds_per_image": 2.9306,
+    "peak_rss_mb": 2926.3,
+    "preprocess_seconds_per_image": 0.0097,
+    "load_cpu_seconds": 3.6,
+    "cpu_seconds_per_image": 29.36,
+    "cpu_seconds_total": 347.41,
+    "total_probe_seconds": 38.9
+  },
+  "outputs": {
+    "01_portrait.png": {
+      "top": [
+        [
+          "1girl",
+          0.931821
+        ],
+        [
+          "solo",
+          0.906114
+        ],
+        [
+          "apron",
+          0.884648
+        ],
+        [
+          "general",
+          0.869906
+        ],
+        [
+          "twintails",
+          0.845407
+        ],
+        [
+          "open_mouth",
+          0.830721
+        ],
+        [
+          "blue_eyes",
+          0.82722
+        ],
+        [
+          "smile",
+          0.822473
+        ],
+        [
+          "wikipe-tan",
+          0.819854
+        ],
+        [
+          "wikipedia",
+          0.815906
+        ]
+      ],
+      "ratings": {
+        "general": 0.869906,
+        "sensitive": 0.357097,
+        "questionable": 0.247066,
+        "explicit": 0.203767
+      },
+      "n_above_0.5": 46
+    },
+    "02_landscape.png": {
+      "top": [
+        [
+          "1girl",
+          0.889147
+        ],
+        [
+          "apron",
+          0.831918
+        ],
+        [
+          "solo",
+          0.816961
+        ],
+        [
+          "english_text",
+          0.80718
+        ],
+        [
+          "maid",
+          0.8031
+        ],
+        [
+          "thighhighs",
+          0.768184
+        ],
+        [
+          "personification",
+          0.764708
+        ],
+        [
+          "hair_ornament",
+          0.758464
+        ],
+        [
+          "blue_hair",
+          0.750037
+        ],
+        [
+          "normal_quality",
+          0.74524
+        ]
+      ],
+      "ratings": {
+        "general": 0.729362,
+        "sensitive": 0.527449,
+        "questionable": 0.238297,
+        "explicit": 0.258539
+      },
+      "n_above_0.5": 53
+    },
+    "03_square.png": {
+      "top": [
+        [
+          "1girl",
+          0.879344
+        ],
+        [
+          "twintails",
+          0.877492
+        ],
+        [
+          "wikipe-tan",
+          0.834369
+        ],
+        [
+          "puzzle_piece_hair_ornament",
+          0.833504
+        ],
+        [
+          "smile",
+          0.831658
+        ],
+        [
+          "worst_quality",
+          0.831196
+        ],
+        [
+          "wikipedia",
+          0.82476
+        ],
+        [
+          "multiple_views",
+          0.802915
+        ],
+        [
+          "general",
+          0.779037
+        ],
+        [
+          "blue_eyes",
+          0.774346
+        ]
+      ],
+      "ratings": {
+        "general": 0.779037,
+        "sensitive": 0.472912,
+        "questionable": 0.25386,
+        "explicit": 0.144079
+      },
+      "n_above_0.5": 47
+    },
+    "04_rgba.png": {
+      "top": [
+        [
+          "monochrome",
+          0.935159
+        ],
+        [
+          "1girl",
+          0.922694
+        ],
+        [
+          "solo",
+          0.892894
+        ],
+        [
+          "wikipe-tan",
+          0.867247
+        ],
+        [
+          "wikipedia",
+          0.864546
+        ],
+        [
+          "puzzle_piece_hair_ornament",
+          0.846886
+        ],
+        [
+          "oekaki",
+          0.846651
+        ],
+        [
+          "jaggy_lines",
+          0.832078
+        ],
+        [
+          "greyscale",
+          0.828715
+        ],
+        [
+          "apron",
+          0.807648
+        ]
+      ],
+      "ratings": {
+        "general": 0.797037,
+        "sensitive": 0.519802,
+        "questionable": 0.253084,
+        "explicit": 0.157044
+      },
+      "n_above_0.5": 43
+    },
+    "05_tiny.png": {
+      "top": [
+        [
+          "worst_quality",
+          0.869474
+        ],
+        [
+          "lowres",
+          0.848921
+        ],
+        [
+          "general",
+          0.834117
+        ],
+        [
+          "blue_hair",
+          0.765137
+        ],
+        [
+          "card",
+          0.763034
+        ],
+        [
+          "solo",
+          0.748796
+        ],
+        [
+          "1girl",
+          0.743328
+        ],
+        [
+          "open_mouth",
+          0.741236
+        ],
+        [
+          "bad_quality",
+          0.73294
+        ],
+        [
+          "blurry",
+          0.72082
+        ]
+      ],
+      "ratings": {
+        "general": 0.834117,
+        "sensitive": 0.435659,
+        "questionable": 0.312353,
+        "explicit": 0.218051
+      },
+      "n_above_0.5": 33
+    },
+    "06_grayscale.png": {
+      "top": [
+        [
+          "monochrome",
+          0.965907
+        ],
+        [
+          "1girl",
+          0.953041
+        ],
+        [
+          "greyscale",
+          0.90938
+        ],
+        [
+          "solo",
+          0.871832
+        ],
+        [
+          "twintails",
+          0.815601
+        ],
+        [
+          "smile",
+          0.795715
+        ],
+        [
+          "open_mouth",
+          0.789051
+        ],
+        [
+          "normal_quality",
+          0.779387
+        ],
+        [
+          "sensitive",
+          0.761167
+        ],
+        [
+          "long_hair",
+          0.708909
+        ]
+      ],
+      "ratings": {
+        "general": 0.493142,
+        "sensitive": 0.761167,
+        "questionable": 0.254552,
+        "explicit": 0.177518
+      },
+      "n_above_0.5": 20
+    }
+  },
+  "parity": {
+    "channel_scale_sanity": {
+      "fixture": "01_portrait.png",
+      "documented": {
+        "channel_order": "BGR",
+        "scale": "[0,1]",
+        "mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "std": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "top1_conf": 0.931821,
+        "n_above_0.5": 46
+      },
+      "variants": {
+        "RGB": {
+          "top1_conf": 0.910571,
+          "top10_overlap_vs_documented": 7,
+          "n_above_0.5": 48
+        },
+        "[0,255] (no /255)": {
+          "top1_conf": 0.98241,
+          "top10_overlap_vs_documented": 0,
+          "n_above_0.5": 7567
+        },
+        "RGB+ImageNet mean/std": {
+          "top1_conf": 0.84827,
+          "top10_overlap_vs_documented": 5,
+          "n_above_0.5": 45
+        }
+      }
+    }
+  },
+  "gotchas": [
+    "cl-tagger ships 3 versions x {model.onnx, model_optimized.onnx} + tag_mapping.json: cl_tagger_1_00: 42,163 tags (Character=16,210, Copyright=3,329, General=22,367, Meta=224, Model=25, Quality=4, Rating=4; model.onnx 1.39 GB, model_optimized.onnx 1.39 GB); cl_tagger_1_01: 43,638 tags (Character=17,040, Copyright=3,479, General=22,854, Meta=232, Model=25, Quality=4, Rating=4; model.onnx 1.39 GB, model_optimized.onnx 1.40 GB); cl_tagger_1_02: 51,213 tags (Artist=999, Character=20,588, Copyright=4,225, General=25,098, Meta=269, Model=26, Quality=4, Rating=4; model.onnx 1.43 GB, model_optimized.onnx 1.43 GB); canonical = cl_tagger_1_02/model.onnx (README: 1_00 == 0804, 1_01 == 0812; 1_02 adds the Artist category)",
+    "preprocessing NOT documented in README (no preprocess/config file in repo); input0 is [batch,3,H,W] with dynamic spatial dims; pos_embed [1,1025,1024] + patch_embed [1024,3,14,14] => 448x448 (32x32 patches + CLS); BGR/[0,1] mean=std=0.5 chosen empirically (higher top1 and WD-eva02 top-50 overlap than RGB or ImageNet on colour fixtures); third-party ImageTaggerGUI model_config.json claims RGB \u2014 flagged discrepancy",
+    "output0 [batch,51213] raw logits (no sigmoid at output; the 24 Sigmoid nodes are SwiGLU MLP activations) -> apply sigmoid",
+    "tag_mapping.json = {'<idx>': {'tag': ..., 'category': ...}} in output index order; Rating tags at indices 0-3 (general/sensitive/questionable/explicit); categories: Artist=999, Character=20,588, Copyright=4,225, General=25,098, Meta=269, Model=26, Quality=4, Rating=4"
+  ],
+  "open_questions": [],
+  "probe_fixtures": [
+    "01_portrait.png",
+    "02_landscape.png",
+    "03_square.png",
+    "04_rgba.png",
+    "05_tiny.png",
+    "06_grayscale.png"
+  ],
+  "generated": "2026-12-20 01:04 UTC"
+}

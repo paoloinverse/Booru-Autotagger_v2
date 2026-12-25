@@ -1,0 +1,6 @@
+
+=== [2026-12-19T21:00:10Z] attempt 1/4: hf download SmilingWolf/wd-eva02-large-tagger-v3 --local-dir models/wd-eva02-large-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-eva02-large-v3
+=== [2026-12-19T21:01:50Z] attempt 1 exit code 0

@@ -1,0 +1,30 @@
+
+=== [2026-12-19T21:21:02Z] attempt 1/4: hf download Redstonexs/danbooru-tagger-v1 --local-dir models/danbooru-tagger-v1 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+
+=== [2026-12-19T21:21:03Z] attempt 1/4: hf download Redstonexs/danbooru-tagger-v1 --local-dir models/danbooru-tagger-v1 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model_prob.onnx.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model.onnx.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/weights.fp16.pt.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model_prob.onnx.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model.onnx.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/weights.fp16.pt.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model_prob.onnx.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model.onnx.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/weights.fp16.pt.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model_prob.onnx.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model.onnx.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/weights.fp16.pt.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model_prob.onnx.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/onnx/model.onnx.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1/.cache/huggingface/download/weights.fp16.pt.lock (elapsed: 50.0 seconds)
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/danbooru-tagger-v1
+=== [2026-12-19T21:22:02Z] attempt 1 exit code 0
+=== [2026-12-19T21:22:02Z] attempt 1 exit code 0 (budget=False stall=False)

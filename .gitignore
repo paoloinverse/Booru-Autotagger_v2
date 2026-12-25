@@ -1,0 +1,32 @@
+# Secrets — never commit tokens
+*_token.txt
+.env
+
+# Model weights, caches and workspace-only data
+models/
+.hf_cache/
+.cache/
+unsloth-tmp/
+.unsloth_attachments/
+.unsloth-packages/
+*.zip
+
+# Python build / test artefacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Logs (the handoff's measured logs are read-only evidence and stay tracked)
+*.log
+*.log.*
+!booru_taggers_abstraction_layer_handoff/logs/*.log

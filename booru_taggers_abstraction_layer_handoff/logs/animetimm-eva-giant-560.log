@@ -1,0 +1,59 @@
+
+=== [2026-12-19T21:10:18Z] attempt 1/4: hf download animetimm/eva_giant_patch14_560.dbv4-full --local-dir models/animetimm-eva-giant-560 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+
+=== [2026-12-19T21:10:18Z] attempt 1/4: hf download animetimm/eva_giant_patch14_560.dbv4-full --local-dir models/animetimm-eva-giant-560 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/.gitignore.lock (elapsed: 0.1 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 60.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 60.0 seconds)
+=== [2026-12-19T21:11:23Z] attempt 1 exit code -15 (budget=True stall=False)
+
+=== [2026-12-19T21:11:27Z] attempt 1/4: hf download animetimm/eva_giant_patch14_560.dbv4-full --local-dir models/animetimm-eva-giant-560 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 60.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 60.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 70.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 70.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 80.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 80.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 90.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 90.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 100.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 100.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 110.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 110.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 120.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 120.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 130.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/pytorch_model.bin.lock (elapsed: 130.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 140.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 150.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 160.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560/.cache/huggingface/download/model.safetensors.lock (elapsed: 170.0 seconds)
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/animetimm-eva-giant-560
+=== [2026-12-19T21:14:19Z] attempt 1 exit code 0 (budget=False stall=False)
+=== [2026-12-19T21:14:19Z] attempt 1 exit code 0

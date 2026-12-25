@@ -1,0 +1,130 @@
+preflight: 17 repo(s) selected; ~65.43 GB to fetch; free disk 167.7 GB
+[01/17] wd-vit-v3                        ok        1.14 GB  files 8/8   1939.1s
+[02/17] wd-convnext-v3                   ok        1.18 GB  files 8/8     31.8s
+[03/17] wd-swinv2-v3                     ok        1.27 GB  files 8/8     30.4s
+[04/17] ashen-wd-eva02-2026-canary       ok        1.28 GB  files 7/7     40.1s
+[05/17] wd-vit-large-v3                  ok        3.78 GB  files 9/9     94.8s
+[06/17] wd-eva02-large-v3                ok        3.78 GB  files 8/8     99.1s
+[07/17] animetimm-swinv2-base-256        ok        1.27 GB  files 16/16     32.2s
+[08/17] animetimm-caformer-b36           ok        1.61 GB  files 16/16     41.2s
+[09/17] animetimm-eva02-large-448        ok        3.81 GB  files 17/17    172.0s
+[10/17] animetimm-convnextv2-huge        ok        5.55 GB  files 14/14    262.6s
+[11/17] animetimm-eva-giant-560          ok        8.25 GB  files 15/15    243.7s
+[12/17] animetimm-vit-giantopt-siglip-384 ok        9.47 GB  files 16/16    400.5s
+[13/17] danbooru-tagger-v1               ok        1.98 GB  files 9/9     60.0s
+[14/17] camie-tagger-v2                  ok        1.70 GB  files 127/127     58.7s
+[15/17] cl-tagger                        ok        8.43 GB  files 11/11    267.2s
+[16/17] pixai-tagger-v1                  ok        1.95 GB  files 22/22     67.3s
+[17/17] cl-tagger-v2                     ok        8.97 GB  files 25/25    239.9s
+done: 17 repo(s) in 4080.6s; manifest statuses: ok=17 partial=0 blocked=0; free disk 96.1 GB
+manifest: reports/download_manifest.json
+ownload
+[05/17] wd-vit-large-v3                  ok        3.78 GB  files 9/9      0.0s
+[06/17] wd-eva02-large-v3                already complete on disk (8/8 files) - skipping download
+[06/17] wd-eva02-large-v3                ok        3.78 GB  files 8/8      0.0s
+[07/17] animetimm-swinv2-base-256        already complete on disk (16/16 files) - skipping download
+[07/17] animetimm-swinv2-base-256        ok        1.27 GB  files 16/16      0.0s
+[08/17] animetimm-caformer-b36           already complete on disk (16/16 files) - skipping download
+[08/17] animetimm-caformer-b36           ok        1.61 GB  files 16/16      0.0s
+[09/17] animetimm-eva02-large-448        ok        3.81 GB  files 17/17     94.1s
+[10/17] animetimm-convnextv2-huge        ok        5.55 GB  files 14/14    263.9s
+[11/17] animetimm-eva-giant-560          partial   0.00 GB  files 13/15     65.0s
+    missing (2): ['model.safetensors', 'pytorch_model.bin']
+    error: time budget reached (resumable)
+    stopped on animetimm-eva-giant-560: time budget reached; re-run to resume
+done: 17 repo(s) in 423.1s; manifest statuses: ok=10 partial=1 blocked=0; free disk 142.3 GB
+manifest: reports/download_manifest.json
+preflight: 17 repo(s) selected; ~40.75 GB to fetch; free disk 142.3 GB
+[01/17] wd-vit-v3                        already complete on disk (8/8 files) - skipping download
+[01/17] wd-vit-v3                        ok        1.14 GB  files 8/8      0.0s
+[02/17] wd-convnext-v3                   already complete on disk (8/8 files) - skipping download
+[02/17] wd-convnext-v3                   ok        1.18 GB  files 8/8      0.0s
+[03/17] wd-swinv2-v3                     already complete on disk (8/8 files) - skipping download
+[03/17] wd-swinv2-v3                     ok        1.27 GB  files 8/8      0.0s
+[04/17] ashen-wd-eva02-2026-canary       already complete on disk (7/7 files) - skipping download
+[04/17] ashen-wd-eva02-2026-canary       ok        1.28 GB  files 7/7      0.0s
+[05/17] wd-vit-large-v3                  already complete on disk (9/9 files) - skipping download
+[05/17] wd-vit-large-v3                  ok        3.78 GB  files 9/9      0.0s
+[06/17] wd-eva02-large-v3                already complete on disk (8/8 files) - skipping download
+[06/17] wd-eva02-large-v3                ok        3.78 GB  files 8/8      0.0s
+[07/17] animetimm-swinv2-base-256        already complete on disk (16/16 files) - skipping download
+[07/17] animetimm-swinv2-base-256        ok        1.27 GB  files 16/16      0.0s
+[08/17] animetimm-caformer-b36           already complete on disk (16/16 files) - skipping download
+[08/17] animetimm-caformer-b36           ok        1.61 GB  files 16/16      0.0s
+[09/17] animetimm-eva02-large-448        already complete on disk (17/17 files) - skipping download
+[09/17] animetimm-eva02-large-448        ok        3.81 GB  files 17/17      0.0s
+[10/17] animetimm-convnextv2-huge        already complete on disk (14/14 files) - skipping download
+[10/17] animetimm-convnextv2-huge        ok        5.55 GB  files 14/14      0.0s
+[11/17] animetimm-eva-giant-560          ok        8.25 GB  files 15/15    172.0s
+[12/17] animetimm-vit-giantopt-siglip-384 partial   4.74 GB  files 15/16    257.6s
+    missing (1): ['model.safetensors']
+    error: time budget reached (resumable)
+    stopped on animetimm-vit-giantopt-siglip-384: time budget reached; re-run to resume
+done: 17 repo(s) in 429.7s; manifest statuses: ok=11 partial=1 blocked=0; free disk 124.9 GB
+manifest: reports/download_manifest.json
+preflight: 17 repo(s) selected; ~27.76 GB to fetch; free disk 124.9 GB
+[01/17] wd-vit-v3                        already complete on disk (8/8 files) - skipping download
+[01/17] wd-vit-v3                        ok        1.14 GB  files 8/8      0.0s
+[02/17] wd-convnext-v3                   already complete on disk (8/8 files) - skipping download
+[02/17] wd-convnext-v3                   ok        1.18 GB  files 8/8      0.0s
+[03/17] wd-swinv2-v3                     already complete on disk (8/8 files) - skipping download
+[03/17] wd-swinv2-v3                     ok        1.27 GB  files 8/8      0.0s
+[04/17] ashen-wd-eva02-2026-canary       already complete on disk (7/7 files) - skipping download
+[04/17] ashen-wd-eva02-2026-canary       ok        1.28 GB  files 7/7      0.0s
+[05/17] wd-vit-large-v3                  already complete on disk (9/9 files) - skipping download
+[05/17] wd-vit-large-v3                  ok        3.78 GB  files 9/9      0.0s
+[06/17] wd-eva02-large-v3                already complete on disk (8/8 files) - skipping download
+[06/17] wd-eva02-large-v3                ok        3.78 GB  files 8/8      0.0s
+[07/17] animetimm-swinv2-base-256        already complete on disk (16/16 files) - skipping download
+[07/17] animetimm-swinv2-base-256        ok        1.27 GB  files 16/16      0.0s
+[08/17] animetimm-caformer-b36           already complete on disk (16/16 files) - skipping download
+[08/17] animetimm-caformer-b36           ok        1.61 GB  files 16/16      0.0s
+[09/17] animetimm-eva02-large-448        already complete on disk (17/17 files) - skipping download
+[09/17] animetimm-eva02-large-448        ok        3.81 GB  files 17/17      0.0s
+[10/17] animetimm-convnextv2-huge        already complete on disk (14/14 files) - skipping download
+[10/17] animetimm-convnextv2-huge        ok        5.55 GB  files 14/14      0.0s
+[11/17] animetimm-eva-giant-560          already complete on disk (15/15 files) - skipping download
+[11/17] animetimm-eva-giant-560          ok        8.25 GB  files 15/15      0.0s
+[12/17] animetimm-vit-giantopt-siglip-384 ok        9.47 GB  files 16/16    142.2s
+[13/17] danbooru-tagger-v1               ok        1.98 GB  files 9/9     59.3s
+[14/17] camie-tagger-v2                  ok        1.70 GB  files 127/127     58.6s
+[15/17] cl-tagger                        partial   0.01 GB  files 5/11    166.7s
+    missing (6): ['cl_tagger_1_00/model.onnx', 'cl_tagger_1_00/model_optimized.onnx', 'cl_tagger_1_01/model.onnx', 'cl_tagger_1_01/model_optimized.onnx', 'cl_tagger_1_02/model.onnx'] ...
+    error: time budget reached (resumable)
+    stopped on cl-tagger: time budget reached; re-run to resume
+done: 17 repo(s) in 426.7s; manifest statuses: ok=14 partial=1 blocked=0; free disk 110.8 GB
+manifest: reports/download_manifest.json
+preflight: 17 repo(s) selected; ~19.34 GB to fetch; free disk 110.5 GB
+[01/17] wd-vit-v3                        already complete on disk (8/8 files) - skipping download
+[01/17] wd-vit-v3                        ok        1.14 GB  files 8/8      0.0s
+[02/17] wd-convnext-v3                   already complete on disk (8/8 files) - skipping download
+[02/17] wd-convnext-v3                   ok        1.18 GB  files 8/8      0.0s
+[03/17] wd-swinv2-v3                     already complete on disk (8/8 files) - skipping download
+[03/17] wd-swinv2-v3                     ok        1.27 GB  files 8/8      0.0s
+[04/17] ashen-wd-eva02-2026-canary       already complete on disk (7/7 files) - skipping download
+[04/17] ashen-wd-eva02-2026-canary       ok        1.28 GB  files 7/7      0.0s
+[05/17] wd-vit-large-v3                  already complete on disk (9/9 files) - skipping download
+[05/17] wd-vit-large-v3                  ok        3.78 GB  files 9/9      0.0s
+[06/17] wd-eva02-large-v3                already complete on disk (8/8 files) - skipping download
+[06/17] wd-eva02-large-v3                ok        3.78 GB  files 8/8      0.0s
+[07/17] animetimm-swinv2-base-256        already complete on disk (16/16 files) - skipping download
+[07/17] animetimm-swinv2-base-256        ok        1.27 GB  files 16/16      0.0s
+[08/17] animetimm-caformer-b36           already complete on disk (16/16 files) - skipping download
+[08/17] animetimm-caformer-b36           ok        1.61 GB  files 16/16      0.0s
+[09/17] animetimm-eva02-large-448        already complete on disk (17/17 files) - skipping download
+[09/17] animetimm-eva02-large-448        ok        3.81 GB  files 17/17      0.0s
+[10/17] animetimm-convnextv2-huge        already complete on disk (14/14 files) - skipping download
+[10/17] animetimm-convnextv2-huge        ok        5.55 GB  files 14/14      0.0s
+[11/17] animetimm-eva-giant-560          already complete on disk (15/15 files) - skipping download
+[11/17] animetimm-eva-giant-560          ok        8.25 GB  files 15/15      0.0s
+[12/17] animetimm-vit-giantopt-siglip-384 already complete on disk (16/16 files) - skipping download
+[12/17] animetimm-vit-giantopt-siglip-384 ok        9.47 GB  files 16/16      0.0s
+[13/17] danbooru-tagger-v1               already complete on disk (9/9 files) - skipping download
+[13/17] danbooru-tagger-v1               ok        1.98 GB  files 9/9      0.0s
+[14/17] camie-tagger-v2                  already complete on disk (127/127 files) - skipping download
+[14/17] camie-tagger-v2                  ok        1.70 GB  files 127/127      0.0s
+[15/17] cl-tagger                        ok        8.43 GB  files 11/11     95.9s
+[16/17] pixai-tagger-v1                  ok        1.95 GB  files 22/22     57.5s
+[17/17] cl-tagger-v2                     ok        8.97 GB  files 25/25    250.4s
+done: 17 repo(s) in 403.8s; manifest statuses: ok=17 partial=0 blocked=0; free disk 96.1 GB
+manifest: reports/download_manifest.json

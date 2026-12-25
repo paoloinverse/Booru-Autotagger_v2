@@ -1,0 +1,288 @@
+
+=== [2026-12-19T20:21:04Z] attempt 1/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[90mHint: A new version of huggingface_hub (2.8.0) is available! You are using version 1.33.0.
+To update, run: hf update[0m
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+
+=== [2026-12-19T20:24:06Z] attempt 1/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+
+=== [2026-12-19T20:24:34Z] attempt 1/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Traceback (most recent call last):
+  File "/home/inverse/.unsloth/studio/unsloth_studio/bin/hf", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/hf.py", line 173, in main
+    app()
+    ~~~^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/_cli_utils.py", line 132, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 2054, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/_framework.py", line 365, in handler
+    return func(**call_kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/download.py", line 228, in download
+    _print_result(run_download())
+                  ~~~~~~~~~~~~^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/download.py", line 187, in run_download
+    return snapshot_download(
+        repo_id=repo_id,
+    ...<10 lines>...
+        dry_run=dry_run,
+    )
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_http.py", line 266, in _inner
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 532, in snapshot_download
+    hf_thread_map(
+    ~~~~~~~~~~~~~^
+        _inner_hf_hub_download,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/tqdm.py", line 441, in hf_thread_map
+    results[future_to_index[future]] = future.result()
+                                       ~~~~~~~~~~~~~^^
+  File "/home/inverse/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/inverse/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/inverse/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 512, in _inner_hf_hub_download
+    hf_hub_download(  # type: ignore
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        repo_id,
+        ^^^^^^^^
+    ...<14 lines>...
+        dry_run=dry_run,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_http.py", line 266, in _inner
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 1026, in hf_hub_download
+    return _hf_hub_download_to_local_dir(
+        # Destination
+    ...<16 lines>...
+        dry_run=dry_run,
+    )
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 1505, in _hf_hub_download_to_local_dir
+    _download_to_tmp_and_move(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        incomplete_path=paths.incomplete_path(etag),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 2016, in _download_to_tmp_and_move
+    xet_get(
+    ~~~~~~~^
+        incomplete_path=tmp_path,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 589, in xet_get
+    with session.new_file_download_group(
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        endpoint=connection_info.endpoint,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        progress_callback=progress.update_progress,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as group:
+    ^
+RuntimeError: Task error: File reconstruction error: CAS Client Error: Request middleware error: error sending request for url (https://us.aws.cdn.hf.co/xorbs/default/73aef31c28338d83c1f07d7722e8efbf772cea739cc6e7ac73ffb05f112e1607)
+=== [2026-12-19T20:32:02Z] attempt 1 exit code 1
+
+=== [2026-12-19T20:32:07Z] attempt 2/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+
+=== [2026-12-19T20:39:16Z] attempt 1/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+[1m[31mError: Local entry not found. [Errno 111] Connection refused
+Incomplete snapshot available at: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3[0m
+[90mHint: set HF_DEBUG=1 as environment variable for full traceback.[0m
+=== [2026-12-19T20:39:26Z] attempt 1 exit code 1 (budget=False stall=False)
+
+=== [2026-12-19T20:39:31Z] attempt 2/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+[1m[31mError: Local entry not found. [Errno 111] Connection refused
+Incomplete snapshot available at: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3[0m
+[90mHint: set HF_DEBUG=1 as environment variable for full traceback.[0m
+=== [2026-12-19T20:39:42Z] attempt 2 exit code 1 (budget=False stall=False)
+
+=== [2026-12-19T20:39:52Z] attempt 3/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+[1m[31mError: Local entry not found. [Errno 111] Connection refused
+Incomplete snapshot available at: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3[0m
+[90mHint: set HF_DEBUG=1 as environment variable for full traceback.[0m
+=== [2026-12-19T20:40:07Z] attempt 3 exit code 1 (budget=False stall=False)
+
+=== [2026-12-19T20:40:27Z] attempt 4/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 10.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 20.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 30.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 40.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 50.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 60.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 60.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 70.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 70.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 80.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 80.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 90.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 90.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 100.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 100.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.msgpack.lock (elapsed: 110.0 seconds)
+Still waiting to acquire lock on /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3/.cache/huggingface/download/model.onnx.lock (elapsed: 110.0 seconds)
+=== [2026-12-19T20:42:27Z] attempt 4 exit code -15 (budget=False stall=True)
+Traceback (most recent call last):
+  File "/home/inverse/.unsloth/studio/unsloth_studio/bin/hf", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/hf.py", line 173, in main
+    app()
+    ~~~^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 1653, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 1560, in main
+    rv = self.invoke(ctx)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/_cli_utils.py", line 132, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 2054, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 1414, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/click/core.py", line 911, in invoke
+    return callback(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/_framework.py", line 365, in handler
+    return func(**call_kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/download.py", line 228, in download
+    _print_result(run_download())
+                  ~~~~~~~~~~~~^^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/cli/download.py", line 187, in run_download
+    return snapshot_download(
+        repo_id=repo_id,
+    ...<10 lines>...
+        dry_run=dry_run,
+    )
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_http.py", line 266, in _inner
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 532, in snapshot_download
+    hf_thread_map(
+    ~~~~~~~~~~~~~^
+        _inner_hf_hub_download,
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/tqdm.py", line 441, in hf_thread_map
+    results[future_to_index[future]] = future.result()
+                                       ~~~~~~~~~~~~~^^
+  File "/home/inverse/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/inverse/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/inverse/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/_snapshot_download.py", line 512, in _inner_hf_hub_download
+    hf_hub_download(  # type: ignore
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+        repo_id,
+        ^^^^^^^^
+    ...<14 lines>...
+        dry_run=dry_run,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_validators.py", line 89, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/utils/_http.py", line 266, in _inner
+    return fn(*args, **kwargs)
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 1026, in hf_hub_download
+    return _hf_hub_download_to_local_dir(
+        # Destination
+    ...<16 lines>...
+        dry_run=dry_run,
+    )
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 1505, in _hf_hub_download_to_local_dir
+    _download_to_tmp_and_move(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        incomplete_path=paths.incomplete_path(etag),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 2016, in _download_to_tmp_and_move
+    xet_get(
+    ~~~~~~~^
+        incomplete_path=tmp_path,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/inverse/.unsloth/studio/unsloth_studio/lib/python3.13/site-packages/huggingface_hub/file_download.py", line 589, in xet_get
+    with session.new_file_download_group(
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        endpoint=connection_info.endpoint,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        progress_callback=progress.update_progress,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as group:
+    ^
+RuntimeError: Task error: File reconstruction error: CAS Client Error: Request middleware error: error sending request for url (https://us.aws.cdn.hf.co/xorbs/default/0d346f71bf98fcbc8718760551a674876d2ef1055c475576e0016c8c3c01319a)
+=== [2026-12-19T20:56:31Z] attempt 2 exit code 1
+
+=== [2026-12-19T20:56:41Z] attempt 3/4: hf download SmilingWolf/wd-vit-tagger-v3 --local-dir models/wd-vit-v3 --token ***
+[33mWarning: `--token <value>` leaves your token in your shell history and in process listings. Run `hf auth login` once, or export `HF_TOKEN`, and drop the flag.[0m
+[32m✓ Downloaded[0m
+  path: /home/inverse/Documents/Unsloth Studio/Projects/booru_classifiers_abstraction_layer-9c555435/sandbox/models/wd-vit-v3
+=== [2026-12-19T20:56:53Z] attempt 3 exit code 0

@@ -1,0 +1,4 @@
+[2026-12-19 21:55 UTC] run_all: 5 model(s): animetimm-caformer-b36, animetimm-eva02-large-448, animetimm-convnextv2-huge, animetimm-eva-giant-560, animetimm-vit-giantopt-siglip-384
+[2026-12-19 21:56 UTC] animetimm-caformer-b36: ok in 37s framework=timm load=3.19s gotchas=8
+[2026-12-19 21:57 UTC] animetimm-eva02-large-448: exit=-9 in 68s
+[2026-12-19 21:58 UTC] animetimm-convnextv2-huge: exit=-9 in 73s

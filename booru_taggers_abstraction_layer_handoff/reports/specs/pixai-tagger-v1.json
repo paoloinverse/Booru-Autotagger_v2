@@ -1,0 +1,622 @@
+{
+  "schema": "tagger_spec/v1",
+  "slug": "pixai-tagger-v1",
+  "repo": "pixai-labs/pixai-tagger-v1.0",
+  "group_guide": "C",
+  "license": "apache-2.0",
+  "gated": false,
+  "revision": "9fe10addf9326e292da8a85a98ea74cd91b41771",
+  "local_dir": "models/pixai-tagger-v1",
+  "size_gb": 1.95,
+  "files": {
+    "weights": [
+      "model.safetensors"
+    ],
+    "config": [
+      "config.json"
+    ],
+    "preprocess": [
+      "preprocessor_config.json"
+    ],
+    "tags": [],
+    "readme": "README.md",
+    "code": [
+      "figures/plot_benchmark.py",
+      "tagger_pipeline.py"
+    ],
+    "extra": [
+      ".gitattributes",
+      "banner.png",
+      "comparison_chart.png",
+      "figures/benchmark.csv",
+      "figures/general_comparison.pdf",
+      "figures/general_comparison.png",
+      "figures/general_comparison.svg",
+      "figures/quality_throughput.pdf",
+      "figures/quality_throughput.png",
+      "figures/quality_throughput.svg",
+      "figures/release_comparison.csv",
+      "figures/release_comparison.pdf",
+      "figures/release_comparison.png",
+      "figures/release_comparison.svg",
+      "pareto_chart.png"
+    ]
+  },
+  "loader": {
+    "framework": "transformers",
+    "strategy": "AutoModel.from_pretrained(local_dir, trust_remote_code=True) -> ViTDetCls + AutoImageProcessor.from_pretrained(local_dir, trust_remote_code=True) -> RescalePadProcessor(size=1008); both classes live in models/pixai-tagger-v1/tagger_pipeline.py via config auto_map; pipeline(model=local_dir, image_processor=local_dir, trust_remote_code=True) also resolves task 'tagger' from config.custom_pipelines (README quickstart; verified load-only)",
+    "arch": "ViTDetCls (SAM3/ViTDet-style ViT, tagger_pipeline.py): patch14, 1008x1008 -> 72x72 tokens + cls, embed_dim 1024, depth 32, 16 heads, window-24 local attention + global attention at blocks [7,15,23,31], no rel-pos/rope, abs pos tiled from 16x16 pretrain grid (pos_embed [1,577,1024]), MHAttnPool (1 query over 5184 tokens, pos_embed [5184,1024]) -> 1024-d -> linear head 30,877",
+    "weights_file": "model.safetensors",
+    "custom_code": true,
+    "load_seconds": 0.98,
+    "n_params": 486346909,
+    "dtype": "float32",
+    "peak_rss_mb": 865.6
+  },
+  "preprocess": {
+    "source_of_truth": "models/pixai-tagger-v1/tagger_pipeline.py RescalePadProcessor.preprocess + preprocessor_config.json (size=1008, rescale_factor=1/255)",
+    "resize_mode": "aspect-preserving resize then center pad (pad, no stretch)",
+    "target_size": [
+      1008,
+      1008
+    ],
+    "interpolation": "bilinear (torchvision.transforms.functional.resize default)",
+    "pad_color": "0 (black; pad value 0 after to_tensor)",
+    "alpha": "non-RGB images (RGBA/L/...) -> convert('RGBA'), alpha_composite onto a white (255,255,255) canvas, convert('RGB')",
+    "channel_order": "RGB",
+    "scale": "[0,1]",
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "notes": "PIL -> (if mode != RGB: convert RGBA, alpha_composite on white, convert RGB) -> vF.to_tensor [0,1] -> rescale_pad: r=min(1008/h,1008/w), new_h=int(h*r), new_w=int(w*r), resize [new_h,new_w], zero-pad left=pw//2 right=pw-left top=ph//2 bottom=ph-top -> normalize mean=0.5 std=0.5 -> NCHW [1,3,1008,1008] float32; sanity(01_portrait.png): documented RGB/mean=std=0.5 top1=0.994224 (n>=0.5=15), BGR top1=0.993139 (top10 overlap 7/10), [0,255 no /255] top1=0.985302 (top10 overlap 7/10)"
+  },
+  "input_tensor": {
+    "name": "pixel_values",
+    "layout": "NCHW",
+    "shape": [
+      null,
+      3,
+      1008,
+      1008
+    ],
+    "dtype": "float32",
+    "shape_raw": [
+      "batch",
+      "3",
+      "1008",
+      "1008"
+    ]
+  },
+  "output": {
+    "names": [
+      "logits"
+    ],
+    "shape": [
+      null,
+      30877
+    ],
+    "sigmoid_included": false,
+    "n_classes": 30877,
+    "n_tags_metadata": 30877,
+    "observed_range": [
+      -36.971802,
+      5.951476
+    ],
+    "postprocess": "sigmoid applied to raw logits (float32 torch.sigmoid; no sigmoid in model)"
+  },
+  "tags": {
+    "file": "config.json",
+    "format": "json (config.tags[] + tags_split [[category, count], ...])",
+    "columns": [
+      "tag",
+      "category"
+    ],
+    "n_tags": 30877,
+    "categories": {
+      "general": 15043,
+      "character": 8308,
+      "copyright": 2460,
+      "style": 4917,
+      "meta": 145,
+      "rating": 4
+    },
+    "rating_tags": [
+      {
+        "index": 30873,
+        "name": "rating:s"
+      },
+      {
+        "index": 30874,
+        "name": "rating:g"
+      },
+      {
+        "index": 30875,
+        "name": "rating:q"
+      },
+      {
+        "index": 30876,
+        "name": "rating:e"
+      }
+    ],
+    "thresholds": {
+      "file": "config.json",
+      "per_category": {
+        "general": 0.17,
+        "character": 0.27,
+        "copyright": 0.24,
+        "style": 0.15,
+        "meta": 0.17,
+        "rating": 0.41
+      },
+      "tags_split": {
+        "general": 15043,
+        "character": 8308,
+        "copyright": 2460,
+        "style": 4917,
+        "meta": 145,
+        "rating": 4
+      },
+      "observed_counts_above_default_threshold": {
+        "01_portrait.png": {
+          "general": 27,
+          "character": 0,
+          "copyright": 0,
+          "style": 0,
+          "meta": 1,
+          "rating": 1
+        },
+        "02_landscape.png": {
+          "general": 29,
+          "character": 0,
+          "copyright": 3,
+          "style": 0,
+          "meta": 1,
+          "rating": 1
+        },
+        "03_square.png": {
+          "general": 31,
+          "character": 0,
+          "copyright": 0,
+          "style": 0,
+          "meta": 2,
+          "rating": 1
+        },
+        "04_rgba.png": {
+          "general": 42,
+          "character": 0,
+          "copyright": 0,
+          "style": 0,
+          "meta": 1,
+          "rating": 1
+        },
+        "05_tiny.png": {
+          "general": 13,
+          "character": 0,
+          "copyright": 1,
+          "style": 0,
+          "meta": 1,
+          "rating": 1
+        },
+        "06_grayscale.png": {
+          "general": 12,
+          "character": 0,
+          "copyright": 0,
+          "style": 0,
+          "meta": 2,
+          "rating": 1
+        }
+      },
+      "usage": "TaggerPipeline._forward: probs = model(pixel_values).sigmoid(); emit tag if prob > category threshold; returns {category: {tag: prob}} for emitted tags only; dense 30,877-d probability vector requires calling the model directly; README also reports a single-threshold 0.20 operating point"
+    }
+  },
+  "embeddings": {
+    "available": true,
+    "method": "torch: forward hook on model.head input = MHAttnPool output (1024-d attention-pooled feature, pre-classifier); model.forward_feature(x)[-1] additionally exposes [B,1024,72,72] spatial maps",
+    "dim": 1024,
+    "verified": true,
+    "l2_norm_per_fixture": {
+      "01_portrait.png": 73.6176,
+      "02_landscape.png": 79.7762
+    }
+  },
+  "batching": {
+    "supported": true,
+    "dynamic_batch": true,
+    "max_abs_diff_batch2_vs_single": 1.71661376953125e-05
+  },
+  "runtime": {
+    "device": "cpu",
+    "threads": 12,
+    "dtype": "float32",
+    "seconds_per_image": 19.0436,
+    "peak_rss_mb": 3289.8,
+    "preprocess_seconds_per_image": 0.0632,
+    "load_cpu_seconds": 6.24,
+    "cpu_seconds_per_image": 154.6667,
+    "cpu_seconds_total": 1861.25,
+    "total_probe_seconds": 253.5,
+    "shards": {
+      "primary": [
+        "a",
+        "b",
+        "c"
+      ],
+      "extras": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  "outputs": {
+    "01_portrait.png": {
+      "top": [
+        [
+          "1girl",
+          0.994224
+        ],
+        [
+          "solo",
+          0.985267
+        ],
+        [
+          "blue_hair",
+          0.895379
+        ],
+        [
+          "official_art",
+          0.853916
+        ],
+        [
+          "pantyhose",
+          0.853646
+        ],
+        [
+          "apron",
+          0.852422
+        ],
+        [
+          "maid",
+          0.849849
+        ],
+        [
+          "open_mouth",
+          0.747688
+        ],
+        [
+          "rating:g",
+          0.736085
+        ],
+        [
+          "blue_eyes",
+          0.712005
+        ]
+      ],
+      "ratings": {
+        "rating:s": 0.252489,
+        "rating:g": 0.736085,
+        "rating:q": 0.001667,
+        "rating:e": 0.00013
+      },
+      "n_above_0.5": 15
+    },
+    "02_landscape.png": {
+      "top": [
+        [
+          "1girl",
+          0.993933
+        ],
+        [
+          "solo",
+          0.941374
+        ],
+        [
+          "thighhighs",
+          0.903389
+        ],
+        [
+          "highres",
+          0.89
+        ],
+        [
+          "twintails",
+          0.825456
+        ],
+        [
+          "blue_hair",
+          0.815138
+        ],
+        [
+          "maid",
+          0.79074
+        ],
+        [
+          "microsoft_windows",
+          0.782167
+        ],
+        [
+          "rating:g",
+          0.697994
+        ],
+        [
+          "sitting",
+          0.686972
+        ]
+      ],
+      "ratings": {
+        "rating:s": 0.352461,
+        "rating:g": 0.697994,
+        "rating:q": 0.003871,
+        "rating:e": 0.001232
+      },
+      "n_above_0.5": 14
+    },
+    "03_square.png": {
+      "top": [
+        [
+          "twintails",
+          0.951317
+        ],
+        [
+          "style_parody",
+          0.891242
+        ],
+        [
+          "blue_hair",
+          0.888503
+        ],
+        [
+          "1girl",
+          0.853106
+        ],
+        [
+          "rating:g",
+          0.77057
+        ],
+        [
+          "smile",
+          0.769808
+        ],
+        [
+          "hair_ornament",
+          0.767001
+        ],
+        [
+          "open_mouth",
+          0.699693
+        ],
+        [
+          "multiple_views",
+          0.698447
+        ],
+        [
+          "blue_eyes",
+          0.610036
+        ]
+      ],
+      "ratings": {
+        "rating:s": 0.2611,
+        "rating:g": 0.77057,
+        "rating:q": 0.000558,
+        "rating:e": 0.000429
+      },
+      "n_above_0.5": 13
+    },
+    "04_rgba.png": {
+      "top": [
+        [
+          "monochrome",
+          0.989386
+        ],
+        [
+          "1girl",
+          0.984547
+        ],
+        [
+          "greyscale",
+          0.979217
+        ],
+        [
+          "solo",
+          0.973779
+        ],
+        [
+          "apron",
+          0.9352
+        ],
+        [
+          "hair_ornament",
+          0.908265
+        ],
+        [
+          "rating:g",
+          0.901734
+        ],
+        [
+          "maid",
+          0.875979
+        ],
+        [
+          "open_mouth",
+          0.867228
+        ],
+        [
+          "smile",
+          0.846063
+        ]
+      ],
+      "ratings": {
+        "rating:s": 0.144569,
+        "rating:g": 0.901734,
+        "rating:q": 0.00098,
+        "rating:e": 0.000192
+      },
+      "n_above_0.5": 23
+    },
+    "05_tiny.png": {
+      "top": [
+        [
+          "lowres",
+          0.994467
+        ],
+        [
+          "blue_hair",
+          0.8583
+        ],
+        [
+          "1girl",
+          0.853321
+        ],
+        [
+          "solo",
+          0.778565
+        ],
+        [
+          "rating:g",
+          0.768387
+        ],
+        [
+          "yu-gi-oh!",
+          0.56013
+        ],
+        [
+          "open_mouth",
+          0.421202
+        ],
+        [
+          "blue_eyes",
+          0.313803
+        ],
+        [
+          "white_background",
+          0.311149
+        ],
+        [
+          "smile",
+          0.298811
+        ]
+      ],
+      "ratings": {
+        "rating:s": 0.283162,
+        "rating:g": 0.768387,
+        "rating:q": 0.009617,
+        "rating:e": 0.001404
+      },
+      "n_above_0.5": 6
+    },
+    "06_grayscale.png": {
+      "top": [
+        [
+          "monochrome",
+          0.997405
+        ],
+        [
+          "1girl",
+          0.994487
+        ],
+        [
+          "greyscale",
+          0.984675
+        ],
+        [
+          "solo",
+          0.983507
+        ],
+        [
+          "smile",
+          0.905701
+        ],
+        [
+          "open_mouth",
+          0.881862
+        ],
+        [
+          "twintails",
+          0.860736
+        ],
+        [
+          "lowres",
+          0.795608
+        ],
+        [
+          "long_hair",
+          0.645454
+        ],
+        [
+          "portrait",
+          0.612705
+        ]
+      ],
+      "ratings": {
+        "rating:s": 0.600243,
+        "rating:g": 0.27489,
+        "rating:q": 0.006944,
+        "rating:e": 0.000827
+      },
+      "n_above_0.5": 12
+    }
+  },
+  "parity": {
+    "channel_scale_sanity": {
+      "fixture": "01_portrait.png",
+      "documented": {
+        "channel_order": "RGB",
+        "scale": "[0,1]",
+        "mean": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "std": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "top1_conf": 0.994224,
+        "n_above_0.5": 15
+      },
+      "variants": {
+        "BGR": {
+          "top1_conf": 0.993139,
+          "top10_overlap_vs_documented": 7,
+          "n_above_0.5": 19
+        },
+        "[0,255] (no /255)": {
+          "top1_conf": 0.985302,
+          "top10_overlap_vs_documented": 7,
+          "n_above_0.5": 16
+        }
+      }
+    }
+  },
+  "gotchas": [
+    "trust_remote_code REQUIRED: config auto_map AutoConfig/AutoModel -> tagger_pipeline.ViTDetClsConfig/ViTDetCls, preprocessor auto_map -> tagger_pipeline.RescalePadProcessor; the code is shipped in models/pixai-tagger-v1/tagger_pipeline.py (copied to the HF modules cache on load, no network); config was written with transformers 4.57.6 and loads fine under transformers 5.5.4",
+    "minimal load snippet: from transformers import AutoModel, AutoImageProcessor; model = AutoModel.from_pretrained('models/pixai-tagger-v1', trust_remote_code=True); proc = AutoImageProcessor.from_pretrained('models/pixai-tagger-v1', trust_remote_code=True); probs = model(proc(img)['pixel_values']).sigmoid(); README quickstart pipeline(model=local_dir, image_processor=local_dir, trust_remote_code=True) resolves task 'tagger' via config.custom_pipelines (verified load-only) and returns {'results': {category: {tag: prob}}} of tags above the per-category thresholds",
+    "checkpoint is fp32: 398 F32 tensors, 1.945 GB, 486,346,909 params (README: 486.3M); README benchmark used a BF16 model with FP32 sigmoid on an H100 (48.3 img/s @ batch 16, 24.95 ms B1); CPU-only here: ~160 CPU-s/img (~29 s wall @ 12 threads, 2.7 GB RSS) -> GPU recommended",
+    "tag vocabulary is NOT a separate file: config.json 'tags' (30,877 strings, output order) + 'tags_split' [['general',15043],['character',8308],['copyright',2460],['style',4917],['meta',145],['rating',4]]; no selected_tags.csv / tag_mapping.json in the repo",
+    "rating tags are the LAST 4 indices 30873-30876 in order rating:s=30873, rating:g=30874, rating:q=30875, rating:e=30876 (rating:s, rating:g, rating:q, rating:e \u2014 not g/s/q/e, not indices 0-3)",
+    "preprocess is pad-without-stretch: RescalePadProcessor does aspect-preserving resize (torchvision functional.resize, bilinear default) then zero-pad to 1008x1008 centered, normalize mean=std=0.5 -> [-1,1]; preprocessor_config.json size=1008 overrides code default 1024; non-RGB images (RGBA fixture, L grayscale fixture) are alpha-composited onto WHITE before RGB conversion",
+    "model returns raw logits [batch, 30877] (no sigmoid); apply sigmoid (FP32); TaggerPipeline default thresholds from config.category_best_threshold: general=0.17, character=0.27, copyright=0.24, style=0.15, meta=0.17, rating=0.41 (macro-F1 operating points; README single-threshold 0.20 also reported)",
+    "no ONNX export in the repo (weights only model.safetensors) -> torch-only, no ONNX parity possible; license apache-2.0; vocabulary cutoff May 2026 per README",
+    "GROUP C CLOSURE: pixai-tagger-v1 is the last Group C model; the camie-tagger-v2 torch fallback was NOT run because subplan 07's ONNX path succeeded (reports/specs/camie-tagger-v2.json, camie-tagger-v2.onnx); camie's app/utils/model_loader.py only needs torch + timm (ViTWrapper) if a torch path is ever wanted",
+    "channel/scale sanity is only weakly discriminative for this model: BGR and [0,255] variants still score top1 0.993139/0.985302 with 7/10 and 7/10 top-10 overlap vs documented \u2014 preprocessing is taken verbatim from the repo's own RescalePadProcessor, so there is no ambiguity to resolve",
+    "batch-of-2 vs single max_abs_diff 1.72e-05 on raw logits (float32 multithread nondeterminism; probability-space effect < 1e-5, batch inference OK)",
+    "probe split into 3 primary shard(s) [a,b,c] + extras [x,y] because the sandbox enforces RLIMIT_CPU=600 s per process (hard, not raisable); measured ~154.6667 CPU-s/image on 12 threads"
+  ],
+  "open_questions": [],
+  "probe_fixtures": [
+    "01_portrait.png",
+    "02_landscape.png",
+    "03_square.png",
+    "04_rgba.png",
+    "05_tiny.png",
+    "06_grayscale.png"
+  ],
+  "generated": "2026-12-20 10:06 UTC"
+}

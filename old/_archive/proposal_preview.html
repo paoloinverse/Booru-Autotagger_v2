@@ -1,0 +1,469 @@
+<html><head><meta charset='utf-8'><style>body{font-family:system-ui;max-width:1100px;margin:24px auto;line-height:1.45}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:3px 8px;font-size:13px}code{background:#f2f2f2;padding:1px 4px;border-radius:3px}pre{background:#f6f8fa;padding:8px;overflow:auto}blockquote{border-left:4px solid #ccc;margin-left:0;padding-left:12px;color:#444}</style></head><body><h1>Booru Dataset Tagger — Capabilities &amp; Technical Specifications</h1>
+<p>This document provides a complete breakdown of the features, architecture, and implementation suggestions for the <strong>Booru Dataset Tagger</strong>. The application is a native desktop GUI built on <strong>PySide6 (Qt 6)</strong> — chosen over an HTML/CSS/JS web shell because of the number of elements it has to handle (§1.2, <em>GUI</em>).</p>
+<p><strong>1.1</strong> lists what the application offers to the user, <strong>1.2</strong> how it is built. Anything that is specific to one model — loader, preprocessing recipe, tag metadata, rating indices, threshold source, embedding dimension, measured cost — is owned by the abstraction layer in <code>./booru_taggers_abstraction_layer_handoff/</code> and is only summarised here. Two appendices keep the superseded preprocessing procedure (A) and the design decisions confirmed for this revision (B).</p>
+<h2>1.1 What It Offers (User Capabilities)</h2>
+<h3>Models, storage and hardware</h3>
+<ul>
+<li><strong>Multi-Model Ensemble Autotagging:</strong> Run one or multiple booru tagging models simultaneously and combine their predictions into a single deduplicated, confidence-ranked tag list.</li>
+<li><strong>Built-In &amp; Custom Model Support with Explicit Preprocessing Controls:</strong>
+<ul>
+<li>Includes 17 pre-configured HuggingFace models, as defined in the ./booru_taggers_abstraction_layer_handoff folder.</li>
+<li>Seamlessly handles per-model configuration controls, ensuring accurate preprocessing for all models. Specifications and documentation available in the ./booru_taggers_abstraction_layer_handoff folder</li>
+</ul>
+</li>
+<li><strong>Local Model Storage with Smart Inspection:</strong>
+<ul>
+<li>Model storage is a default directory (<code>./models/</code>) or any directory the user selects in the GUI; the choice is passed to the abstraction layer, which owns downloading and caching.</li>
+<li>If a user-selected directory already contains models that were downloaded independently (an earlier run, <code>hf download</code>, the handoff's <code>download_models.py</code>), a smart inspection locates and validates the known models inside it: they are listed as ready and reused, never re-downloaded.</li>
+<li>Folders that look like a model but do not validate are reported with the reason (missing weights, tag metadata mismatch, unknown architecture) instead of being silently ignored.</li>
+</ul>
+</li>
+<li><strong>CPU / GPU Selection and Configuration:</strong>
+<ul>
+<li>Detects and manages the extant configuration — a saved configuration is loaded and validated against the current machine — and detects the hardware: every NVIDIA GPU (index, name, VRAM), the CPU and the available RAM.</li>
+<li>The user selects which GPUs are used and in which order — the same for CPU (thread count) and RAM (budget) — and which of them has priority.</li>
+<li>For smaller models the default is CPU; for the huge / giant and generally big, slow models the suggestion is GPU first, derived from the abstraction layer's measured cost table (§1.2, <em>Devices, placement and batching</em>).</li>
+<li>AMD GPU support (ROCm / DirectML) is routed through the same interface but sits behind an experimental flag, off by default: it is not assured to work, and a failure asks the user to file a bug report (no AMD hardware was available for testing).</li>
+</ul>
+</li>
+</ul>
+<h3>Dataset, images and tag review</h3>
+<ul>
+<li><strong>Dataset Tree Navigation:</strong> On loading a configured or user-selected dataset directory, the application builds a tree view of folders and files that is expandable, collapsible and scrollable.</li>
+<li><strong>Flexible Multi-Selection:</strong> Images and/or entire folders (tree nodes) can be selected or deselected in any combination for processing; a folder node's state propagates to the files below it (checked / unchecked / partially checked).</li>
+<li><strong>Per-Image Tag Views with Undo/Redo:</strong> Each image file brings its own tags view — manually editable, and dynamically updated whenever data for that image is available in memory from the latest inference run. Manual edits are undone with <code>Ctrl+Z</code> and redone with <code>Ctrl+Y</code>; an edited tag is pinned — it overrides the dynamic updates and blocks them for that tag alone, while the other tags of the image keep updating — and the pin is released when that tag's edits are fully undone.</li>
+<li><strong>Safe Image Handling:</strong> Reliably processes images with non-ASCII / Unicode file paths and cleanly composites transparent RGBA PNGs onto a solid white background prior to inference (the two recipes that drop alpha instead are noted in §1.2).</li>
+</ul>
+<h3>Tag control</h3>
+<ul>
+<li><strong>Granular Thresholding &amp; Refined Dynamic MCut:</strong>
+<ul>
+<li>Per-model static confidence thresholds (<code>0.0000</code> to <code>1.0000</code>) via precision spinboxes and non-linear sliders — one value per model and, inside a model, one per tag category (a master control sets all categories at once).</li>
+<li>GUI: on setting a new threshold value for a model, if there are results on display, the results are updated immediately to the new threshold.</li>
+<li>Where a model ships calibrated thresholds, its own artifacts are exposed first as the defaults (per-tag, per-category or one operating point); where it ships none, the threshold acts in post-processing on the sigmoid probabilities.</li>
+<li>Optional <strong>MCut Dynamic Thresholding</strong> to automatically determine the optimal cutoff per image using midpoint gap calculation. (overrides manual threshold update)</li>
+</ul>
+</li>
+<li><strong>Category Filtering &amp; Tag Topology:</strong>
+<ul>
+<li>Toggle 7 tag categories (<code>General Attributes</code>, <code>Quality</code>, <code>Characters</code>, <code>Copyright/Series</code>, <code>Content Ratings</code>, <code>Meta</code>, <code>Model Specs</code>). Pulls eventual extra categories from the abstraction layer, per model.</li>
+<li>Enforces a strict output hierarchy (<code>General</code> $\rightarrow$ <code>Quality</code> $\rightarrow$ <code>Characters</code> $\rightarrow$ <code>Others</code>) and caps output to a configurable maximum tag count (<code>10</code>–<code>300</code>, default <code>75</code>).</li>
+</ul>
+</li>
+<li><strong>Negative Substring Filtering:</strong> Drop any predicted tag containing user-defined negative substrings (case-insensitive).</li>
+<li><strong>Positive Tag Promotion:</strong> A <code>+ Add</code> button accepts one or more comma-separated tags, each line carrying its own coefficient. The coefficient raises that tag's score proportionally so the tag can be promoted past a threshold it would otherwise miss. A large coefficient would push a score above 1.0, so promoted scores are asymptotically capped past 0.9 and therefore never reach 1.0. A promoted tag wins over the negative list: a conflicting negative entry is dropped from it.</li>
+<li><strong>Per-Node List Immunity (file / folder):</strong> Every file and folder node in the dataset tree carries two independent checkboxes — <em>immune to the negative list</em> and <em>immune to the positive list</em> — and the toggle is inherited downwards, so a folder can be exempted in one click while a single file inside it opts back in. Immunity only switches a list off for that image; the lists themselves stay global — no per-file or per-folder lists.</li>
+</ul>
+<h3>Execution</h3>
+<ul>
+<li><strong>Dual Execution Modes with Cancellation &amp; Concurrency:</strong>
+<ul>
+<li><strong>Local Batch Mode:</strong> Scan a user selectable folder (flat or recursive), generate tags asynchronously with progress tracking and a <strong>Cancel Batch</strong> button for graceful interruption, review/edit tags in-place, preview images, and batch-export <code>.txt</code> caption files.</li>
+<li><strong>MCP HTTP Server Mode:</strong> Expose the loaded model ensemble as a concurrent MCP endpoint for external AI agents or orchestrators, with non-blocking background model initialization. Accepts single image requests encoded as base64 or local files in absolute path form (the latter only resolve when the client sees the same filesystem). The endpoint binds where the user says: loopback only by default, a chosen physical interface (LAN), or <code>0.0.0.0</code> for all interfaces, each with its own port — §1.2. A request states which data to return and may carry its own promoted positives and negative substrings; the response can include the tag list and the embeddings. The endpoint is unauthenticated by design: limiting its exposure to trusted internal networks and internal clients is the operator's responsibility.</li>
+</ul>
+</li>
+<li><strong>Configurable Batch Inference:</strong> Where the abstraction layer allows it for the loaded model(s), the inference batch size is user-configurable — per model, because batching is a property of the backend (measured on all 17 models, §1.2).</li>
+<li><strong>Multi-Model / Multi-Device Scheduling:</strong> Any number of models can be selected, loaded and used across multiple GPUs or GPU(s) + CPU, concurrently or serially. The user chooses where each model is loaded; the application suggests a reasonable configuration.</li>
+</ul>
+<h3>Export and persistence</h3>
+<ul>
+<li><strong>Embedding Export:</strong> Where a model outputs embeddings explicitly, the embedding can be saved separately as a JSON file — one file per image, user-selectable name or a default derived from the image filename. A file may hold several embeddings at once, each with its width/dimension and the model that produced it. Works in local batch mode and in MCP mode.</li>
+<li><strong>Raw Score Export (opt-in, off by default):</strong> The raw, unfiltered tags/logits of every active model can also be exported to a separate file, one per image. Caveat: such a file is big — 10,861 to 108,139 scores per model per image — hence not a default.</li>
+<li><strong>Complete Configuration Persistence:</strong> Save and load full engine configurations (<code>.json</code>) — including MCut state, recursive scan toggle, custom local model paths, model storage directory, device selection and priority, per-model batch sizes and placement, positive tag list, per-node list immunity, export options, per-model preprocessing settings, and MCP bind addresses/ports — as well as negative tag lists (<code>.txt</code>).</li>
+</ul>
+<h2>1.2 How It Does It (Technical Implementation)</h2>
+<p>The abstraction layer supplies one dense-score pipeline with five small swappable parts: <code>TaggerBackend</code> (load + <code>predict_batch</code>), <code>Preprocessor</code> (image $\rightarrow$ tensor), <code>LayoutAdapter</code> (NCHW/NHWC, RGB/BGR, scale, mean/std), <code>TagDecoder</code> (names, categories, rating indices, sigmoid policy, threshold policy) and the optional <code>EmbeddingCapability</code>.</p>
+<h3>Models: fetching, storage, inspection</h3>
+<ul>
+<li><strong>Model Fetching &amp; Caching (<code>InferenceEngine</code>):</strong>
+<ul>
+<li><code>HF_HOME</code> / <code>--local-dir</code> are derived from the configured model storage directory, one sub-folder per model slug — <code>models/$MODEL_NAME/</code>, the layout the handoff's <code>download_models.py</code> produces (handled by the abstraction layer).</li>
+<li>7 of the 17 repos are gated (<code>gated: auto</code>): the token is GUI-configurable or read from <code>HF_token.txt</code> / <code>HF_TOKEN</code> and never logged.</li>
+<li>Downloads are resumable and verified per file (size against the manifest), matching the status model of <code>reports/download_manifest.json</code>.</li>
+<li>Models downloading, gated models download, inference initialization and usage, data preprocessing, models management by family/type and configuration: handled by a modular abstraction layer, specifications provider externally to this document, in ./booru_taggers_abstraction_layer_handoff/</li>
+</ul>
+</li>
+<li><strong>Smart inspection of a user-selected model directory:</strong>
+<ul>
+<li>Every sub-folder is matched against the known signatures — <code>model.safetensors</code> + <code>preprocess.json</code> + <code>selected_tags.csv</code> (animetimm), <code>model.onnx</code> + <code>selected_tags.csv</code> (WD v3), <code>cl_tagger_1_02/tag_mapping.json</code> (cl-tagger), <code>camie-tagger-v2-metadata.json</code> (camie), <code>config.json</code> + <code>tagger_pipeline.py</code> (pixai), <code>onnx/model_prob.onnx</code> (danbooru), <code>v2_01a/model_vocabulary.json</code> + <code>model.onnx.data</code> (cl-tagger-v2).</li>
+<li>Validation = expected primary weights present + file sizes within tolerance of the manifest + tag metadata parses to the expected <code>n_tags</code> (10,861 WD v3 · 12,476 animetimm · 16,473 ashen · 24,000 danbooru · 30,877 pixai · 51,213 cl-tagger · 70,527 camie · 108,139 cl-tagger-v2).</li>
+<li>States reported to the GUI: <code>ready</code> · <code>incomplete</code> (with the list of missing files) · <code>unknown</code> (offered as a custom model if it has a weights file) · <code>invalid</code> (metadata mismatch).</li>
+<li>A HuggingFace cache layout (<code>models--&lt;org&gt;--&lt;repo&gt;/snapshots/&lt;rev&gt;/</code>) is recognised as well, so an existing cache can be linked instead of copied. Inspection is read-only: it never moves or deletes files.</li>
+</ul>
+</li>
+</ul>
+<h3>Preprocessing and layout (owned by the abstraction layer)</h3>
+<ul>
+<li><strong>Image $\rightarrow$ tensor is per model, never inferred from the graph.</strong> Seven distinct recipes were measured: letterbox + white pad (animetimm), pad-square white + BGR <code>[0,255]</code> (WD v3), pad-square + BGR <code>[-1,1]</code> (danbooru), pad-square + BGR $\pm0.5$ (cl-tagger), LANCZOS aspect 512 + pad (124,116,104) + ImageNet (camie), stretch 384 $\pm0.5$ (cl-tagger-v2), pad-without-stretch 1008 + zero pad $\pm0.5$ (pixai).</li>
+<li><strong>Layout:</strong> only WD v3 is NHWC (<code>[B,448,448,3]</code>); the other 16 are NCHW. Target sizes run 384–1008 px.</li>
+<li><strong>Alpha:</strong> 15 of the 17 recipes composite RGBA onto white; camie-tagger-v2 and cl-tagger-v2 call <code>convert('RGB')</code> and drop alpha (repo behaviour, reproduced as-is).</li>
+<li><strong>Sigmoid policy is per model</strong> (<code>output_kind</code>): WD v3 ONNX and danbooru <code>model_prob.onnx</code> already include sigmoid; the rest emit raw logits. Applying sigmoid twice (or never) silently corrupts every score.</li>
+<li><strong>Rating tags are never assumed:</strong> indices 0–3 (animetimm, WD v3, ashen, cl-tagger), 20–23 (camie), 30873–30876 in s/g/q/e order (pixai), scattered (cl-tagger-v2), none (danbooru).</li>
+<li><strong>Unicode-safe reading</strong> survives from the original procedure: images are opened through a byte-safe path (<code>np.fromfile</code> + <code>cv2.imdecode(..., IMREAD_UNCHANGED)</code>, or PIL on a file object), so non-ASCII names work regardless of locale.</li>
+<li>The earlier single-recipe procedure (tensor-shape sniffing, one <code>/255</code> switch, white compositing for everything) is superseded by the above and kept in <strong>Appendix A</strong> for reference.</li>
+</ul>
+<h3>Decoding, thresholds and MCut</h3>
+<ul>
+<li><strong>Refined MCut &amp; Ensemble Reranking (<code>InferenceEngine.predict</code>):</strong>
+<ul>
+<li><strong>MCut:</strong> Filters probabilities $\ge 0.05$, sorts descending, computes adjacent probability gaps $p_i - p_{i+1}$, and sets the dynamic threshold at the exact midpoint of the maximum gap:
+$$\text{dynamic_thresh} = \frac{p_{\text{cut}} + p_{\text{cut}+1}}{2.0}$$
+This ensures tags below the largest probability drop are cleanly excluded.</li>
+<li><strong>Ensemble Averaging:</strong> Accumulates scores per tag across all active sessions, computes the arithmetic mean per tag, sorts descending by average score within each category bin, and concatenates bins in fixed priority order.</li>
+</ul>
+</li>
+<li><strong>Threshold resolution — per model, per category.</strong> The GUI keeps one threshold per model and, inside it, one per tag category (a master control sets all categories at once). Defaults come from the model's own artifacts, in the granularity that matches the control:
+<ul>
+<li><strong>Per-category artifact</strong> $\rightarrow$ fills the per-category controls directly (animetimm <code>thresholds.csv</code> — general / character / rating; pixai <code>config.json</code> — general .17 / character .27 / copyright .24 / style .15 / meta .17 / rating .41).</li>
+<li><strong>Else one operating point</strong> $\rightarrow$ the same value for every category of that model (danbooru 0.38 macro-F1 / 0.73 micro-F1; camie 0.4918 macro / 0.6143 micro).</li>
+<li><strong>Per-tag <code>best_threshold</code></strong> (animetimm <code>selected_tags.csv</code>, cl-tagger-v2 <code>model_tag_metrics.npz</code>) $\rightarrow$ offered as an optional per-tag layer for the two models that ship it — on by default when the model has no per-category artifact (cl-tagger-v2) — and when enabled it overrides the category value for the tags that have one.</li>
+<li><strong>The user value</strong> for a model and category always overrides the default.</li>
+<li><strong>Otherwise post-processing</strong> — the 7 models with no artifact (WD v3 $\times$5, ashen, cl-tagger) use the value as a plain cut on the sigmoid probability.</li>
+<li>MCut, when enabled, overrides all of the above for the image; the per-model values are left untouched and come back when MCut is switched off.</li>
+</ul>
+</li>
+</ul>
+<h3>Positive tag promotion</h3>
+<ul>
+<li><strong>Where it applies:</strong> after per-model sigmoid/<code>output_kind</code> handling and after the ensemble average, before the threshold comparison — one boost per tag per image, regardless of how many models produced the tag.</li>
+<li><strong>MCut first:</strong> the dynamic threshold is computed from the un-promoted scores, so a promotion cannot move the MCut cutoff; it only lifts a tag relative to it.</li>
+<li><strong>The boost:</strong> with $p$ the aggregated probability and $c \ge 0$ the line's coefficient, $s = p \cdot (1 + c)$ (so $c = 0$ is a no-op and $c = 1$ doubles the score), then the cap
+$$\text{promoted}(s) = \begin{cases} s &amp; s \le 0.9 \ 0.9 + 0.1\left(1 - e^{-(s-0.9)/0.1}\right) &amp; s &gt; 0.9 \end{cases}$$
+which is monotone, continuous with matching slope at 0.9, and tends to 1.0 without ever reaching it.</li>
+<li><strong>Entry rules:</strong> the tag must exist in the vocabulary of at least one loaded model (there is no logit to raise otherwise) — rejected at entry with a warning; matching is on the exact tag name, case-insensitive.</li>
+<li><strong>Collision with the negative list:</strong> the promoted tag wins. The conflicting entry is removed from the negative list automatically — announced in the status bar, undoable in the list editor — so the two lists never contradict each other.</li>
+<li><strong>Afterwards</strong> a promoted tag behaves like any other tag: category bin, ordering, maximum tag count.</li>
+<li><strong>Persistence and MCP:</strong> stored in the configuration as <code>positives: [{&quot;tag&quot;: ..., &quot;coefficient&quot;: ...}]</code>, and accepted per request in MCP mode.</li>
+</ul>
+<h3>List immunity (file / folder checkboxes)</h3>
+<ul>
+<li><strong>Two flags per node:</strong> <code>immune_negatives</code> and <code>immune_positives</code>, independent of each other, both off by default (the lists apply).</li>
+<li><strong>Inheritance:</strong> a folder's flags apply to every descendant; a child may override either flag; the checkbox shows a tri-state (checked / unchecked / partially checked). The effective value is the nearest ancestor-or-self that sets the flag.</li>
+<li><strong>Effect:</strong> <code>immune_negatives</code> skips the negative substring filter for that image; <code>immune_positives</code> applies no promotion to that image (the tag is scored normally).</li>
+<li><strong>Storage:</strong> <code>{&quot;relative_path&quot;: {&quot;immune_negatives&quot;: true, &quot;immune_positives&quot;: false}}</code> in the configuration, relative to the dataset root so the dataset can be moved; only nodes that differ from the inherited default are written.</li>
+<li><strong>No per-node lists:</strong> the negative list (<code>.txt</code>) and the positive list (<code>positives</code> in the config) stay global — only the on/off immunity is per node, which keeps one place to edit a tag rule.</li>
+</ul>
+<h3>GUI (PySide6 / Qt 6)</h3>
+<ul>
+<li><strong>Framework:</strong> PySide6, chosen over an HTML/CSS/JS shell because the workload is dominated by large element counts — a tree of thousands of files, per-image tag views, vocabulary pickers of 10.8k–108k entries and 17 model rows of controls. Qt's model/view classes are virtualised (only visible rows are created), give native multi-selection and keyboard handling, and need no browser/JS bridge; PySide6 is LGPLv3 (PyQt would be GPL or commercial).</li>
+<li><strong>Dataset tree:</strong> <code>QTreeView</code> over a lazily populated <code>QAbstractItemModel</code> (children read from disk on expand), checkable items with tri-state propagation — one selection checkbox plus the two list-immunity checkboxes — a <code>QSortFilterProxyModel</code> for the extension/name filter, and a selection resolved to a <code>set[Path]</code> (folders are expanded at run time, not at selection time).</li>
+<li><strong>Per-image tag view:</strong> a <code>QTableWidget</code> / <code>QTableView</code> bound to a per-image tag model (tag · score · source model · origin <code>auto</code>/<code>manual</code>), with a custom <code>WordWrapDelegate</code> for long tag lists and a standalone <code>PreviewWindow</code> using aspect-ratio-preserving <code>QPixmap</code> scaling. Only rows above threshold are materialised, so the view is bounded by the max tag count (10–300), not by the vocabulary.</li>
+<li><strong>Undo/redo:</strong> a <code>QUndoStack</code> per image, one <code>QUndoCommand</code> per tag edit (add, remove, rename, score change); <code>createUndoAction()</code> / <code>createRedoAction()</code> are bound to <code>Ctrl+Z</code> / <code>Ctrl+Y</code>. A tag with at least one applied command is <em>pinned</em>: the automatic refresh skips it and keeps updating the other tags of the image; undoing the last applied command of that tag releases the pin and the tag resumes following the inference data.</li>
+<li><strong>Tags are elements, not substrings:</strong> the tag list is an element model (tag · score · source model · origin) and the comma-separated text box is a view over it. A text commit is parsed and diffed against the element list into per-tag commands, so an edit attaches to a tag element wherever it sits in the comma-separated text, and a reordering or a whitespace change creates no command.</li>
+<li><strong>Threading:</strong> inference stays off the UI thread on <code>QThread</code> workers; results arrive as queued signals, and per-image refreshes are coalesced so a finished batch does not flood the event loop.</li>
+</ul>
+<h3>Devices, placement and batching</h3>
+<ul>
+<li><strong>Detection:</strong> <code>torch.cuda.device_count()</code> / <code>get_device_name(i)</code> / <code>mem_get_info(i)</code> for NVIDIA GPUs (<code>pynvml</code> or <code>nvidia-smi</code> when torch has no CUDA build), <code>onnxruntime.get_available_providers()</code> for <code>CUDAExecutionProvider</code> / <code>TensorrtExecutionProvider</code> / <code>ROCMExecutionProvider</code> / <code>DmlExecutionProvider</code> / <code>CPUExecutionProvider</code>, <code>os.cpu_count()</code> and <code>psutil.virtual_memory()</code> for CPU/RAM.</li>
+<li><strong>Placement model:</strong> each model carries an ordered device preference list, e.g. <code>[&quot;cuda:0&quot;, &quot;cuda:1&quot;, &quot;cpu&quot;]</code>; torch backends <code>.to(device)</code>, ONNX Runtime via a provider list with a <code>device_id</code> per provider, always ending in <code>CPUExecutionProvider</code>. CPU threads: <code>torch.set_num_threads(n)</code> and <code>SessionOptions.intra_op_num_threads</code> / <code>inter_op_num_threads</code>, default = physical cores.</li>
+<li><strong>Budgets:</strong> measured peak RSS at batch 1 runs 1.7–9.9 GB; a load is warned about (or refused) when the estimated peak exceeds the RAM budget or the selected GPU's free VRAM. Batch size multiplies the activation share.</li>
+<li><strong>Experimental AMD support:</strong> the ROCm / DirectML providers are offered only when the experimental flag is on (<code>experimental_amd</code>, off by default); those devices are labelled <em>experimental</em> in the device list, and a load failure raises a dialog asking for a bug report instead of falling back silently.</li>
+</ul>
+<p><strong>Placement suggestions</strong> — measured on 12 CPU threads, CPU-only sandbox, batch 1. GPU timings were not measured, so the CPU cost is used as a size proxy:</p>
+<table>
+<thead>
+<tr>
+<th>model (slug)</th>
+<th>group</th>
+<th style="text-align:right">params</th>
+<th style="text-align:right">CPU s/img</th>
+<th style="text-align:right">peak RSS</th>
+<th>suggested default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wd-vit-v3</code></td>
+<td>A</td>
+<td style="text-align:right">95 M</td>
+<td style="text-align:right">6.18</td>
+<td style="text-align:right">2.1 GB</td>
+<td>CPU (default)</td>
+</tr>
+<tr>
+<td><code>wd-convnext-v3</code></td>
+<td>A</td>
+<td style="text-align:right">99 M</td>
+<td style="text-align:right">6.35</td>
+<td style="text-align:right">2.3 GB</td>
+<td>CPU (default)</td>
+</tr>
+<tr>
+<td><code>wd-swinv2-v3</code></td>
+<td>A</td>
+<td style="text-align:right">98 M</td>
+<td style="text-align:right">7.98</td>
+<td style="text-align:right">2.3 GB</td>
+<td>CPU (default)</td>
+</tr>
+<tr>
+<td><code>camie-tagger-v2</code></td>
+<td>B</td>
+<td style="text-align:right">143 M</td>
+<td style="text-align:right">8.64</td>
+<td style="text-align:right">1.9 GB</td>
+<td>CPU (default)</td>
+</tr>
+<tr>
+<td><code>animetimm-caformer-b36</code></td>
+<td>A</td>
+<td style="text-align:right">134 M</td>
+<td style="text-align:right">15.77</td>
+<td style="text-align:right">1.9 GB</td>
+<td>CPU (default)</td>
+</tr>
+<tr>
+<td><code>animetimm-swinv2-base-256</code></td>
+<td>A</td>
+<td style="text-align:right">100 M</td>
+<td style="text-align:right">15.78</td>
+<td style="text-align:right">1.7 GB</td>
+<td>CPU (default)</td>
+</tr>
+<tr>
+<td><code>cl-tagger-v2</code></td>
+<td>B</td>
+<td style="text-align:right">553 M</td>
+<td style="text-align:right">21.72</td>
+<td style="text-align:right">2.8 GB</td>
+<td>either (CPU preselected)</td>
+</tr>
+<tr>
+<td><code>wd-eva02-large-v3</code></td>
+<td>A</td>
+<td style="text-align:right">315 M</td>
+<td style="text-align:right">28.62</td>
+<td style="text-align:right">5.0 GB</td>
+<td>either (CPU preselected)</td>
+</tr>
+<tr>
+<td><code>cl-tagger</code></td>
+<td>B</td>
+<td style="text-align:right">n/a</td>
+<td style="text-align:right">29.36</td>
+<td style="text-align:right">2.9 GB</td>
+<td>either (CPU preselected)</td>
+</tr>
+<tr>
+<td><code>wd-vit-large-v3</code></td>
+<td>A</td>
+<td style="text-align:right">315 M</td>
+<td style="text-align:right">31.39</td>
+<td style="text-align:right">4.8 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>danbooru-tagger-v1</code></td>
+<td>B</td>
+<td style="text-align:right">329 M</td>
+<td style="text-align:right">37.48</td>
+<td style="text-align:right">5.5 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>ashen-wd-eva02-2026-canary</code></td>
+<td>A</td>
+<td style="text-align:right">321 M</td>
+<td style="text-align:right">45.34</td>
+<td style="text-align:right">3.1 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>animetimm-eva02-large-448</code></td>
+<td>A</td>
+<td style="text-align:right">317 M</td>
+<td style="text-align:right">45.62</td>
+<td style="text-align:right">3.2 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>animetimm-convnextv2-huge</code></td>
+<td>A</td>
+<td style="text-align:right">693 M</td>
+<td style="text-align:right">56.00</td>
+<td style="text-align:right">6.5 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>animetimm-vit-giantopt-siglip-384</code></td>
+<td>A</td>
+<td style="text-align:right">1.18 B</td>
+<td style="text-align:right">88.62</td>
+<td style="text-align:right">9.9 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>animetimm-eva-giant-560</code></td>
+<td>A</td>
+<td style="text-align:right">1.03 B</td>
+<td style="text-align:right">110.41</td>
+<td style="text-align:right">8.8 GB</td>
+<td>GPU first</td>
+</tr>
+<tr>
+<td><code>pixai-tagger-v1</code></td>
+<td>C</td>
+<td style="text-align:right">486 M</td>
+<td style="text-align:right">154.67</td>
+<td style="text-align:right">3.3 GB</td>
+<td>GPU first</td>
+</tr>
+</tbody>
+</table>
+<p>Rule: $&lt; 20$ CPU s/img $\rightarrow$ CPU default; $20$–$30$ $\rightarrow$ either, CPU preselected; $\ge 30$ $\rightarrow$ GPU first. Full table: <code>reports/cpu_profile.json</code>.</p>
+<ul>
+<li><strong>Scheduling:</strong> concurrent = one worker per device with a model pinned to it; serial = a single queue. The ensemble merge is order-independent (mean per tag), so the schedule does not change the result.</li>
+<li><strong>Batching:</strong> <code>TaggerBackend.predict_batch()</code> takes <code>[B, ...]</code> and returns dense <code>[B, n_classes]</code> float32. Dynamic batching is measured on <strong>17/17</strong> models: ONNX sessions give exactly 0.0 difference vs batch 1 (WD v3, danbooru, cl-tagger, camie), cl-tagger-v2 1.9e-6, torch float32 5.7e-6–1.8e-5. The two giant animetimm models were verified in a dedicated single-process check (<code>scripts/check_batching.py</code>, batch-2 vs two singles on fixtures 01+02, <code>reports/batching_check.json</code>): eva-giant-560 5.7e-6, vit-giantopt-siglip-384 1.5e-5. Default batch size 1, clamped to what the RAM/VRAM budget allows.</li>
+</ul>
+<h3>Exports</h3>
+<ul>
+<li>
+<p><strong>Embeddings:</strong> <code>EmbeddingCapability.extract(batch) -&gt; [B, dim]</code>, one JSON file per image:</p>
+<pre><code class="language-json">{
+  &quot;image&quot;: &quot;01_portrait.png&quot;,
+  &quot;embeddings&quot;: [
+    {&quot;model&quot;: &quot;wd-vit-v3&quot;, &quot;dim&quot;: 768, &quot;vector&quot;: [0.0137, -0.0421]},
+    {&quot;model&quot;: &quot;animetimm-caformer-b36&quot;, &quot;dim&quot;: 768, &quot;vector&quot;: [0.0091, 0.0204]}
+  ]
+}
+</code></pre>
+<ul>
+<li>13/17 models expose embeddings: 6 animetimm (768–2816-d via timm <code>pre_logits</code>; 3 of them also expose an <code>embedding</code> output in ONNX), 5 WD v3 (768/1024-d, <strong>torch weights only</strong> — exporting them means loading <code>model.safetensors</code> with timm in addition to the ONNX session), ashen (1024-d), pixai (1024-d, forward hook on the <code>model.head</code> input). The 4 ONNX-only Group B models (danbooru, cl-tagger, camie, cl-tagger-v2) expose none and are listed as &quot;no embeddings&quot; rather than as an error.</li>
+<li>Default name <code>&lt;image_stem&gt;.embeddings.json</code>, next to the caption or in a chosen export folder; only the ticked models are included. Values rounded to 6 decimals; an optional float16 base64 form is ~4× smaller.</li>
+</ul>
+</li>
+<li>
+<p><strong>Raw scores:</strong> per image and per model the full dense vector — <code>{&quot;model&quot;: ..., &quot;n_classes&quot;: ..., &quot;scores&quot;: [...]}</code> — as <code>.npz</code> by default (float16 + the tag-name array), because 108,139 floats per model per image is ~1 MB of text; JSON is available but off by default. Thresholds, category filters and negative substrings are <em>not</em> applied: this is the pre-filter record.</p>
+</li>
+<li>
+<p><strong>In MCP mode</strong> both exports are written to the configured export folder and the response carries their paths.</p>
+</li>
+</ul>
+<h3>MCP HTTP server</h3>
+<p>Exposes the loaded ensemble with non-blocking background initialisation; concurrent requests are queued per device. The listener binds to the addresses enabled in the GUI (below) — loopback only by default. Absolute-path image requests only work when the client sees the same filesystem (see 1.1).</p>
+<p><strong>Bind addresses and ports</strong></p>
+<ul>
+<li>The listener is configured as a list of entries <code>{&quot;address&quot;: ..., &quot;port&quot;: ..., &quot;enabled&quot;: ...}</code>; several may be active at once. The candidates are enumerated from the host: localhost (loopback <code>127.0.0.1</code>, <code>::1</code>), the localnet address of every physical interface (name, IPv4 and IPv6 address, up/down state) and the wildcards <code>0.0.0.0</code> (all IPv4) / <code>::</code> (all IPv6).</li>
+<li><strong>Default: loopback only</strong>, one shared port value (e.g. <code>8765</code>) unless a per-address port is set.</li>
+<li><code>0.0.0.0</code> / <code>::</code> is a bind, not a destination — clients connect to the machine's real address. Enabling it together with a specific address of the same family on the same port is refused in the GUI, because the second bind cannot succeed.</li>
+<li><strong>No authentication, by design.</strong> Binding beyond loopback is an explicit act: the entry is marked <em>exposed</em> and the GUI warns that the endpoint is unauthenticated, leaving the responsibility to limit the exposure to trusted internal networks and internal clients to the MCP operator. No OAuth/OAuth2 — or any other authentication scheme — is implemented for the MCP endpoint.</li>
+<li>Changing the list rebinds only the listener — the loaded models stay in memory; the change takes effect on <strong>Apply</strong>.</li>
+<li>Interfaces are enumerated when the panel opens and on <strong>Refresh</strong>; entries are matched by interface name, so a DHCP address change keeps the setting.</li>
+</ul>
+<p><strong>Request</strong></p>
+<pre><code class="language-json">{
+  &quot;image&quot;: {&quot;path&quot;: &quot;/abs/path/to/01_portrait.png&quot;},
+  &quot;return&quot;: [&quot;tags_csv&quot;, &quot;tags&quot;, &quot;embeddings&quot;],
+  &quot;positives&quot;: [{&quot;tag&quot;: &quot;1girl&quot;, &quot;coefficient&quot;: 1.0}],
+  &quot;negatives&quot;: [&quot;watermark&quot;, &quot;text&quot;],
+  &quot;threshold&quot;: {&quot;mode&quot;: &quot;mcut&quot;},
+  &quot;models&quot;: [&quot;wd-vit-v3&quot;, &quot;camie-tagger-v2&quot;]
+}
+</code></pre>
+<p><code>image</code> is <code>{&quot;path&quot;: ...}</code> or <code>{&quot;b64&quot;: ...}</code>; <code>return</code> is any subset of <code>tags_csv</code>, <code>tags</code>, <code>embeddings</code>, <code>raw</code> (default <code>tags_csv</code> + <code>tags</code>); <code>threshold</code> is <code>{&quot;mode&quot;: &quot;mcut&quot;}</code> or <code>{&quot;mode&quot;: &quot;static&quot;, &quot;value&quot;: 0.35}</code>; <code>models</code> defaults to all loaded models.</p>
+<p><strong>Response</strong></p>
+<pre><code class="language-json">{
+  &quot;tags_csv&quot;: &quot;1girl, solo, apron, long_sleeves&quot;,
+  &quot;tags&quot;: [{&quot;tag&quot;: &quot;1girl&quot;, &quot;score&quot;: 0.9731, &quot;category&quot;: &quot;general&quot;, &quot;promoted&quot;: false}],
+  &quot;embeddings&quot;: [{&quot;model&quot;: &quot;wd-vit-v3&quot;, &quot;dim&quot;: 768, &quot;vector&quot;: [0.0137, -0.0421]}],
+  &quot;raw&quot;: []
+}
+</code></pre>
+<p><code>tags_csv</code> follows the same hierarchy and ordering as the batch <code>.txt</code> export; <code>tags</code> carries only entries above the effective threshold; <code>raw</code> holds file paths (never the dense vector inline).</p>
+<h3>Asynchronous batching &amp; cancellation (<code>TaggerWorker</code>)</h3>
+<ul>
+<li>Runs inference on a <code>PySide6.QtCore.QThread</code>, emitting <code>progress</code>, <code>diag</code>, and <code>finished</code> signals to keep the GUI responsive.</li>
+<li>A <strong>Cancel Batch</strong> UI button sets <code>worker._is_running = False</code>, allowing the worker loop to exit cleanly between images.</li>
+</ul>
+<h3>Configuration persistence</h3>
+<ul>
+<li>One versioned <code>.json</code> document: engine (model storage directory, active models, per-model and per-category thresholds, MCut on/off, category toggles, max tag count, recursive scan, negative substrings file, <code>positives</code>, per-node list immunity), hardware (ordered devices, priority, CPU threads, RAM budget, per-model placement and batch size, <code>experimental_amd</code>), exports (embeddings on/off + folder + name template, raw on/off + container), MCP (per-interface bind list — address, port, enabled — and the default <code>return</code> set) and the dataset directory.</li>
+<li>Device entries are validated on load against the current machine — a stale <code>cuda:1</code> is reported, not silently kept.</li>
+</ul>
+<hr />
+<h2>Appendix A — Legacy preprocessing procedure (superseded)</h2>
+<blockquote>
+<p><strong>Status: superseded by §1.2, <em>Preprocessing and layout</em>.</strong> Kept for reference only. Four points of the procedure below contradict the measured per-model behaviour of the abstraction layer: (1) target size and layout are <em>not</em> read from <code>sess.get_inputs()[0].shape</code> — each model has its own resize/pad recipe (384–1008 px) and only WD v3 is NHWC; (2) normalisation is not a single <code>/255.0</code> switch — measured scales are <code>[0,255]</code>, <code>[0,1]</code>, <code>[-1,1]</code> and $\pm0.5$, with ImageNet / CLIP mean-std for several models; (3) RGBA is not always composited on white — camie-tagger-v2 and cl-tagger-v2 drop alpha; (4) <code>cv2.resize(..., INTER_AREA)</code> is not universal — the measured recipes use bicubic, LANCZOS or bilinear, with letterbox, pad-square, stretch and pad-without-stretch modes. The Unicode-safe file reading and the RGB/BGR channel handling do survive.</p>
+</blockquote>
+<p>[data handling and preprocessing section begin] (old procedure, see if not in contrast with the abstraction layer)</p>
+<ul>
+<li>Inspects input tensor metadata (<code>sess.get_inputs()[0].shape</code>) to dynamically determine target <code>(width, height)</code> (fallback <code>448x448</code>) and tensor layout (<code>NCHW</code> vs. <code>NHWC</code>).</li>
+<li>Reads images safely across Unicode paths via <code>np.fromfile</code> and <code>cv2.imdecode(..., cv2.IMREAD_UNCHANGED)</code>. If an alpha channel is present (4-channel RGBA), composites the image onto a solid white background.</li>
+<li>Resizes images via OpenCV (<code>cv2.resize</code> with <code>INTER_AREA</code>), applies per-model color space conversion (<code>RGB</code> or <code>BGR</code>), casts to <code>float32</code>, and applies <code>/ 255.0</code> normalization strictly when enabled by the model's explicit metadata/checkbox.</li>
+</ul>
+<p>[data handling and preprocessing section end]</p>
+<h2>Appendix B — Design decisions confirmed (2026-12-24)</h2>
+<p>The points that were open at the first merge, plus the two MCP decisions taken after it, and where each landed:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>question</th>
+<th>decision</th>
+<th>section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>positive-list scope</td>
+<td>the lists stay global; per-node immunity is two checkboxes per file/folder (negative list, positive list), inherited downwards — no per-node lists</td>
+<td>§1.1 <em>Per-Node List Immunity</em>, §1.2 <em>List immunity</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td>promotion vs negatives</td>
+<td>the promoted tag wins; the conflicting entry is removed from the negative list automatically</td>
+<td>§1.2 <em>Positive tag promotion</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td>promotion curve</td>
+<td>knee at 0.9, asymptote at 1.0 (never reaches 1.0); $c = 1$ doubles the score</td>
+<td>§1.2 <em>Positive tag promotion</em></td>
+</tr>
+<tr>
+<td>4</td>
+<td>AMD</td>
+<td>experimental flag, off by default; a failure asks for a bug report</td>
+<td>§1.1 <em>CPU / GPU Selection</em>, §1.2 <em>Devices</em></td>
+</tr>
+<tr>
+<td>5</td>
+<td>calibrated thresholds</td>
+<td>per model and per category within a model; the model's own artifacts are exposed first (per-category, else one operating point, per-tag layer optional), otherwise the value acts in post-processing</td>
+<td>§1.1 <em>Thresholding</em>, §1.2 <em>Decoding, thresholds and MCut</em></td>
+</tr>
+<tr>
+<td>6</td>
+<td>raw export container</td>
+<td><code>.npz</code> (float16 + tag names), JSON optional</td>
+<td>§1.2 <em>Exports</em></td>
+</tr>
+<tr>
+<td>7</td>
+<td>undo granularity</td>
+<td>only the edited tag is blocked (pinned); tags are elements of the list, not substrings of the text</td>
+<td>§1.1 <em>Per-Image Tag Views</em>, §1.2 <em>GUI</em></td>
+</tr>
+<tr>
+<td>8</td>
+<td>batch size</td>
+<td>measured on 17/17 after the 2026-12-23 handoff update (<code>reports/batching_check.json</code>)</td>
+<td>§1.2 <em>Batching</em></td>
+</tr>
+<tr>
+<td>9</td>
+<td>MCP bind addresses</td>
+<td>user-selectable list: localhost, the localnet address of each physical interface, <code>0.0.0.0</code> / <code>::</code> for all; one port each, loopback only by default</td>
+<td>§1.1 <em>MCP HTTP Server Mode</em>, §1.2 <em>MCP HTTP server</em></td>
+</tr>
+<tr>
+<td>10</td>
+<td>MCP authentication</td>
+<td>none, by design (no OAuth/OAuth2); a warning on network exposure, the operator limits exposure to trusted internal networks and clients</td>
+<td>§1.1 <em>MCP HTTP Server Mode</em>, §1.2 <em>Bind addresses and ports</em></td>
+</tr>
+</tbody>
+</table>
+</body></html>
