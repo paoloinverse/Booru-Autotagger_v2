@@ -5,7 +5,10 @@
 # Model weights, caches and workspace-only data
 models/
 .hf_cache/
+.hf_home/
 .cache/
+.config/
+.local/
 unsloth-tmp/
 .unsloth_attachments/
 .unsloth-packages/
