@@ -42,3 +42,9 @@ Entry format: `## [YYYY-MM-DD HH:MM UTC] <id>/<phase> — <title>` followed by `
 - result: git `main` initialised; `.gitignore` excludes tokens/models/caches/zips/build/logs (handoff logs kept as evidence); first commit `c38eacc` `phase 2: build plan + docs; phase 3: project skeleton (subplan 01)`; `git ls-remote origin` → `c38eaccc51c7faf99b22dad702ae57c79982154c refs/heads/main`; remote URL has no credentials, token used through a transient credential helper
 - artifacts: `pyproject.toml`, `.gitignore`, `src/booru_dataset_tagger/{__init__,__main__,app,paths,logsetup}.py`, package `__init__.py` files, `scripts/check_env.py`, `tests/{conftest,test_smoke,test_logging,test_paths,test_no_secrets}.py`, `plan/01_project_skeleton.md` (all boxes ticked), `PLAN.md` row 01 DONE, `DESIGN.md` §14 row DONE, `LEARNINGS.md` pip gotcha, `SESSIONS.md` session 2; handoff untouched
 - next: subplan 02 (`plan/02_model_spec_registry.md`) — 17 bundled spec cards → typed registry, canonical categories, placement rule. Do not start 04 (downloads) yet
+
+## [2026-12-25 23:52 UTC] 03/verify — final tree checks before stopping
+- did: committed the `.gitignore` runtime-dir ignores (`9a82413`) and pushed; reran `pytest` and the token greps on the final tree
+- result: `pytest` → `23 passed, 1 warning`; `git grep -I -F -q -f HF_token.txt` / `GITHUB_token.txt` no match (exit 1); `git log --all -p | grep -q -F -f ...` no match (exit 1); `git diff --stat c38eacc..HEAD -- booru_taggers_abstraction_layer_handoff` empty; `git status` clean; `git ls-remote origin` (before this log commit) → `9a82413987cd4c32b3afd1fb7540e5070b76687c refs/heads/main`
+- artifacts: `.gitignore`, `tracking.md`
+- next: stop and report for review; next subplan is 02
