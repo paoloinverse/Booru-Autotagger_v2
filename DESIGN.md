@@ -1,6 +1,6 @@
 # DESIGN.md — how the Booru Dataset Tagger is built
 
-**Status (2026-12-25): design written from `SPEC.md` §1.2, before any code.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+**Status (2026-12-26): subplan 01 skeleton implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
 
 Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
 
@@ -89,6 +89,7 @@ src/booru_dataset_tagger/
     panels/              thresholds, categories, positives, negatives,
                          models, devices, mcp, run
   data/
+    __init__.py          bundled-data package marker
     specs/*.json         17 spec cards (D-015)
     models.yaml  cpu_profile.json  download_manifest.json  batching_check.json
     INDEX.json           sha256 per bundled file
@@ -452,11 +453,11 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Nothing is implemented yet (phase 2 is documents only). When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplan 01 (skeleton) is implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
-| skeleton, entry point, logging | `app.py`, `paths.py`, `logsetup.py` | 01 | TODO |
+| skeleton, entry point, logging | `app.py`, `paths.py`, `logsetup.py` | 01 | DONE |
 | model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | TODO |
 | model library inspection | `core/model_store.py` | 03 | TODO |
 | downloads | `core/download.py` | 04 | TODO |

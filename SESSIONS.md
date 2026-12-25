@@ -32,3 +32,27 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Follow-up (2026-12-26, same chat).** The user approved all five `proposed` decisions (D-016, D-017, D-018, D-020, D-028) and confirmed D-030 as written — the `best_threshold` layer stays above a user-set category value (its effect will be judged during the user's own testing). Documentation updated: `DECISION_LOG.md` (statuses → accepted, D-030 confirmation), `PLAN.md` §6 (resolved questions), `DESIGN.md` and the subplans (dropped the *proposed* markers), `LEARNINGS.md` (ambiguities resolved; two token files + the new repo recorded), `plan/01_project_skeleton.md` (git + `.gitignore` + `tests/test_no_secrets.py` steps and checklist items). The phase-2 prompt was archived to `old/NEXT_CHAT_PROMPT_phase2.md` and the next-chat prompt written to `NEXT_CHAT_PROMPT.md`. **No code written; the next session has not started.**
 
 **First step for the next session.** Start subplan 01 (`plan/01_project_skeleton.md`) — package skeleton, install PySide6 + onnxruntime, `scripts/check_env.py`, pytest harness, `git init` + first push to `paoloinverse/Booru-Autotagger_v2` (see `NEXT_CHAT_PROMPT.md`). Do not start 04 (`--all`, 65.4 GB) without checking disk and the gated token.
+
+---
+
+## Session 2 — 2026-12-26 — subplan 01: project skeleton + first push
+
+**Goal.** Execute `plan/01_project_skeleton.md` end to end: an installable `booru_dataset_tagger` package, the two missing runtime packages (`PySide6`, `onnxruntime`), entry point, logging with secret redaction, path helpers, pytest harness, git repository and first push to `https://github.com/paoloinverse/Booru-Autotagger_v2` (`main`).
+
+**What was asked.** Follow the subplan checklist and the session rules: tick every box only with evidence, append start/end entries to `tracking.md`, update `PLAN.md` and the subplan `Status:` lines, never commit or echo tokens, never edit `booru_taggers_abstraction_layer_handoff/`, do not reinstall torch, do not start subplan 04.
+
+**What was done.**
+- `pyproject.toml`: distribution `booru-dataset-tagger` 0.1.0, `src/` layout, measured-version dependency bounds, console script `booru-tagger`, pytest config, `data/` package-data declaration.
+- Package tree of `DESIGN.md` §2: `core/` (+ `backends/`), `mcp/`, `gui/` (+ `panels/`), `data/` with `__init__.py`; `__version__ = "0.1.0"`.
+- Installed `PySide6 6.12.1` and `onnxruntime 1.32.0`; kept the measured environment: torch 2.10.0+cu130, timm 1.0.28, transformers 5.5.4, safetensors 0.8.0, huggingface_hub 1.33.0, pillow 13.0.0, numpy 2.5.4, psutil 7.2.2, pyyaml 6.0.4, pytest 9.2.0.
+- **Environment gotcha:** this sandbox sets `PIP_IGNORE_INSTALLED=1` and `PIP_PREFIX=<workspace>/.unsloth-packages`; a bare `pip install -e .` installed newer shadowing packages (torch 2.16.0, transformers 5.27.1, timm 1.0.32, numpy 2.5.5, …). The shadowing distributions were removed from `.unsloth-packages`; the measured versions were restored and verified. The working command is `PIP_IGNORE_INSTALLED=0 python -m pip install -e .` (all dependencies already satisfied). Recorded in `LEARNINGS.md`.
+- `scripts/check_env.py`; `paths.py` (workspace/config/log/model dirs with env overrides); `logsetup.py` (`RedactionFilter` + `register_secret`, stderr + rotating file); `app.py` / `__main__.py` (`--version`, offscreen `QApplication` bootstrap, no window yet).
+- Tests: `tests/conftest.py` (`QT_QPA_PLATFORM=offscreen`), `test_smoke.py`, `test_logging.py`, `test_paths.py`, `test_no_secrets.py`; `pytest` → **23 passed**.
+- Git: `git init -b main`, `.gitignore` (tokens, models, caches, zips, build artefacts, logs; handoff logs kept as evidence), commit `c38eacc` (`phase 2: build plan + docs; phase 3: project skeleton (subplan 01)`), remote `origin` without credentials, push via transient credential helper, `git ls-remote` shows `c38eacc… refs/heads/main`.
+- Token check: `tests/test_no_secrets.py` passed; `git grep -I -F -q -f HF_token.txt` / `GITHUB_token.txt` and the history grep found no match.
+
+**Files touched.** `pyproject.toml`, `.gitignore`, `src/booru_dataset_tagger/{__init__,__main__,app,paths,logsetup}.py`, package `__init__.py` files, `scripts/check_env.py`, `tests/{conftest,test_smoke,test_logging,test_paths,test_no_secrets}.py`, `plan/01_project_skeleton.md`, `PLAN.md`, `DESIGN.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`; handoff untouched.
+
+**Open questions.** None. No spec ambiguity arose; no new `DECISION_LOG.md` entry was needed.
+
+**First step for the next session.** Start subplan 02 (`plan/02_model_spec_registry.md`): the 17 bundled spec cards → typed registry, canonical categories, placement rule.

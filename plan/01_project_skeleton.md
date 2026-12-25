@@ -1,6 +1,6 @@
 # 01 — Project skeleton and runtime environment
 
-**Status:** WIP · **Depends on:** — · **Blocks:** everything · **Master:** `PLAN.md`
+**Status:** DONE · **Depends on:** — · **Blocks:** everything · **Master:** `PLAN.md`
 
 ## Goal
 An installable package `booru_dataset_tagger` (distribution `booru-dataset-tagger`, D-013) with the two missing runtime dependencies installed (`PySide6`, `onnxruntime`), a runnable entry point, logging with secret redaction, app-path helpers and a pytest harness. No application behaviour yet.
@@ -24,16 +24,16 @@ An installable package `booru_dataset_tagger` (distribution `booru-dataset-tagge
 10. `tests/test_no_secrets.py`: asserts no token value (read from `HF_token.txt` / `GITHUB_token.txt` at test time) appears in any tracked file.
 
 ## Checklist
-- [ ] `pyproject.toml` declares the package, the `booru-tagger` console script and the dependency set; `pip install -e .` succeeds — evidence: pip output in `tracking.md`
-- [ ] `python -m booru_dataset_tagger --version` exits 0 and prints the version without a display — evidence: command output
-- [ ] `python scripts/check_env.py` prints the package versions, the ORT providers and `torch.cuda.is_available()` (False here) — evidence: output recorded in `tracking.md`
-- [ ] `PySide6` imports and a `QApplication` constructs under `QT_QPA_PLATFORM=offscreen` — evidence: `tests/test_smoke.py::test_qt_offscreen`
-- [ ] logging writes to stderr and a rotating file; a registered secret never appears in the output — evidence: `tests/test_logging.py`
-- [ ] path helpers resolve the config dir, the log dir and the default model dir — evidence: `tests/test_paths.py`
-- [ ] `pytest` collects and passes the skeleton tests — evidence: pytest output
-- [ ] `src/booru_dataset_tagger/data/` exists and is declared as package data in `pyproject.toml` — evidence: `pyproject.toml`
-- [ ] git repository initialised on branch `main`; `.gitignore` excludes the token files, `models/`, `.hf_cache/`, `.cache/`, `unsloth-tmp/`, `.unsloth_attachments/`, `*.zip` and the caches; the first commit is pushed to `https://github.com/paoloinverse/Booru-Autotagger_v2` — evidence: `git log --oneline`, `git ls-remote` output
-- [ ] no token value appears in any tracked file or in the git history — evidence: `tests/test_no_secrets.py` + a `git grep` check over the tracked files
+- [x] `pyproject.toml` declares the package, the `booru-tagger` console script and the dependency set; `pip install -e .` succeeds — evidence: pip output in `tracking.md` (`PIP_IGNORE_INSTALLED=0 python -m pip install -e .` → `Successfully installed booru-dataset-tagger-0.1.0`, all dependencies already satisfied)
+- [x] `python -m booru_dataset_tagger --version` exits 0 and prints the version without a display — evidence: command output in `tracking.md` (`booru-tagger 0.1.0`, exit 0) + `tests/test_smoke.py::test_module_version_command`
+- [x] `python scripts/check_env.py` prints the package versions, the ORT providers and `torch.cuda.is_available()` (False here) — evidence: output recorded in `tracking.md` (PySide6 6.12.1, onnxruntime 1.32.0, torch 2.10.0+cu130, providers `AzureExecutionProvider, CPUExecutionProvider`, `torch.cuda.is_available(): False`)
+- [x] `PySide6` imports and a `QApplication` constructs under `QT_QPA_PLATFORM=offscreen` — evidence: `tests/test_smoke.py::test_qt_offscreen` passed
+- [x] logging writes to stderr and a rotating file; a registered secret never appears in the output — evidence: `tests/test_logging.py` passed (4 tests: stderr+file, secret redaction, exception redaction, rotation)
+- [x] path helpers resolve the config dir, the log dir and the default model dir — evidence: `tests/test_paths.py` passed (8 tests)
+- [x] `pytest` collects and passes the skeleton tests — evidence: pytest output in `tracking.md` (`23 passed, 1 warning`)
+- [x] `src/booru_dataset_tagger/data/` exists and is declared as package data in `pyproject.toml` — evidence: `pyproject.toml` `[tool.setuptools.package-data]` + `src/booru_dataset_tagger/data/__init__.py`; `tests/test_smoke.py::test_pyproject_declares_console_script_and_package_data` passed
+- [x] git repository initialised on branch `main`; `.gitignore` excludes the token files, `models/`, `.hf_cache/`, `.cache/`, `unsloth-tmp/`, `.unsloth_attachments/`, `*.zip` and the caches; the first commit is pushed to `https://github.com/paoloinverse/Booru-Autotagger_v2` — evidence: `git log --oneline` → `c38eacc phase 2: build plan + docs; phase 3: project skeleton (subplan 01)`; `git ls-remote origin` → `c38eaccc51c7faf99b22dad702ae57c79982154c refs/heads/main`
+- [x] no token value appears in any tracked file or in the git history — evidence: `tests/test_no_secrets.py` passed (2 tests); `git grep -I -F -q -f HF_token.txt` and `git grep -I -F -q -f GITHUB_token.txt` no match (exit 1); `git log --all -p | grep -q -F -f ...` no match (exit 1)
 
 ## Artifacts
 `pyproject.toml`, `.gitignore`, `src/booru_dataset_tagger/{__init__,__main__,app,paths,logsetup}.py`, `scripts/check_env.py`, `tests/conftest.py`, `tests/test_smoke.py`, `tests/test_logging.py`, `tests/test_paths.py`, `tests/test_no_secrets.py`
