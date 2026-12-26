@@ -175,4 +175,4 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | Q-04 / D-016 | order of the categories after *Characters* | General → Quality → Characters → Copyright/Series → Content Ratings → Meta → Model Specs → extras |
 | Q-05 / D-020 | raw `.npz` file name and keys | `<stem>.raw.npz`, `scores_<slug>` / `tags_<slug>` |
 
-Also confirmed 2026-12-26: the threshold precedence of D-030 stays as written — the `best_threshold` layer wins over a user-set category value (the user will judge its effect during testing).
+Also confirmed 2026-12-26: the threshold precedence of D-030 stays as written — the `best_threshold` layer wins over a user-set category value (the user will judge its effect during testing). Also confirmed 2026-12-26 (raised during subplan 03): D-031 — ashen's family signature is `model.safetensors` + `selected_tags.csv`, an 8th signature alongside the 7 in SPEC §1.2.

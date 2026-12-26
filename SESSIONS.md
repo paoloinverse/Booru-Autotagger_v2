@@ -100,3 +100,5 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** D-031 (`proposed`) — ashen's family signature (omitted from SPEC §1.2's 7-signature list). Everything else follows the SPEC and the handoff evidence.
 
 **First step for the next session.** Review/confirm D-031, then start subplan 04 (`plan/04_model_downloads.md`): gated, resumable, verified downloads into the model storage directory (needs disk + the HF token).
+
+**Follow-up (2026-12-26, same chat).** The user confirmed D-031 (ashen's 8th family signature) — `DECISION_LOG.md` is now `accepted` and `PLAN.md` §6 records it. The subplan 03 prompt was archived to `old/NEXT_CHAT_PROMPT_subplan03.md` and the next-chat prompt for session 5 (subplan 04, model downloads) was written to `NEXT_CHAT_PROMPT.md`. No code changed.
