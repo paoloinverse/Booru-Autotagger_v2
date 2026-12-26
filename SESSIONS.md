@@ -178,3 +178,5 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** None that need a decision. No new `DECISION_LOG.md` entry: the D-030 chain, the per-tag-layer defaults (on only for cl-tagger-v2), D-029 (calibration not applied) and D-019 (embedding paths) were already settled and are implemented as written.
 
 **First step for the next session.** Start subplan 07 (`plan/07_inference_core.md`): the pure decision pipeline — thresholds, MCut, ensemble, promotion, negatives, immunity, categories, ordering, max count.
+
+**Follow-up (2026-12-26, same chat).** The subplan 06 prompt was archived to `old/NEXT_CHAT_PROMPT_subplan06.md` and the subplan 07 prompt written to `NEXT_CHAT_PROMPT.md` (inference core: thresholds, MCut, ensemble, promotion, filters, ordering — session 8). No code changed.
