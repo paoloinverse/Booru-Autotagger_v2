@@ -2,5 +2,28 @@
 
 import os
 
+import pytest
+
 # The test box is headless; Qt must use its offscreen platform plugin.
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
+# Weight-loading tests (``@pytest.mark.weights``) are opt-in: the default run
+# must stay fast and pass without the model weights.  Set BDT_WEIGHT_TESTS=1
+# to run them (they also skip per test when models/<slug>/ is not ready).
+WEIGHT_TESTS_ENV = "BDT_WEIGHT_TESTS"
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "weights: loads model weights from the model store (opt-in: BDT_WEIGHT_TESTS=1)",
+    )
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    if os.environ.get(WEIGHT_TESTS_ENV) == "1":
+        return
+    skip = pytest.mark.skip(reason=f"weight-loading test: set {WEIGHT_TESTS_ENV}=1 to run")
+    for item in items:
+        if "weights" in item.keywords:
+            item.add_marker(skip)

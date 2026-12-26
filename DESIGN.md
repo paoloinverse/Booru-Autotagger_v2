@@ -136,34 +136,35 @@ class TaggerBackend(Protocol):
 
 | backend | used by | notes |
 |---|---|---|
-| `OnnxBackend` | 5 WD v3, danbooru, cl-tagger, camie, cl-tagger-v2 | provider list from `core/devices.py` ending in `CPUExecutionProvider`; `ort.InferenceSession(<local_dir>/<weights_file>)` so external data (`cl-tagger-v2`) resolves from the local dir; `intra_op_num_threads` = CPU threads; output index chosen per spec (camie: `refined_predictions` = outputs[1]) |
-| `TimmBackend` | 6 animetimm, ashen | `timm.create_model(arch, pretrained=False, num_classes=n, **model_args)` + `safetensors.torch.load_file` + `load_state_dict(strict=True)`; `torch.inference_mode()`; `forward_head(forward_features(x), pre_logits=True)` for embeddings |
-| `TransformersTrustRemoteCodeBackend` | pixai | `AutoModel.from_pretrained(local_dir, trust_remote_code=True)` + `AutoImageProcessor`; the repo's `tagger_pipeline.py`; a forward hook on `model.head` input gives the 1024-d embedding |
+| `OnnxBackend` | 5 WD v3, danbooru, cl-tagger, camie, cl-tagger-v2 | provider list from `core/devices.py` ending in `CPUExecutionProvider` (default here: `["CPUExecutionProvider"]`); `ort.InferenceSession(<local_dir>/<weights_file>)` so external data (`cl-tagger-v2`) resolves from the local dir; `intra_op_num_threads` = CPU threads; output index chosen per spec (camie: `refined_predictions` = outputs[1], parsed from `main_output`); `predict_batch` returns the main output as `[B, n_classes]` float32 |
+| `TimmBackend` | 6 animetimm, ashen | `timm.create_model(arch, pretrained=False, num_classes=n, **model_args)` + `safetensors.torch.load_file` + `load_state_dict(strict=True)`; `torch.inference_mode()`; `forward_head(forward_features(x), pre_logits=True)` for embeddings (subplan 06) |
+| `TransformersTrustRemoteCodeBackend` | pixai | `AutoModel.from_pretrained(local_dir, trust_remote_code=True, local_files_only=True)` + `AutoImageProcessor.from_pretrained(...)`; the repo's `tagger_pipeline.py`; a forward hook on `model.head` input gives the 1024-d embedding (subplan 06) |
 
-`factory.py` maps `spec.loader.framework` → backend class; `adapters.py` maps slug → `AdapterBundle` (backend, preprocessor, layout, decoder, embedding capability) exactly as in `docs/abstraction_layer_findings.md` §4.
+`factory.py` maps `spec.loader.framework` → backend class (`onnxruntime` 9, `timm` 7, `transformers` 1); `adapters.py` maps slug → `AdapterBundle` (backend, preprocessor, layout, decoder, embedding capability) exactly as in `docs/abstraction_layer_findings.md` §4. The heavy runtimes are imported lazily inside `load()` — importing the factory imports no runtime (guarded by a test). `core/backends/common.py` resolves the weights path from the card: cl-tagger-v2's `loader.weights_file` carries a note (`v2_01a/model.onnx (+ model.onnx.data)`) and only the path part is used; onnxruntime resolves the `.data` file next to the graph.
 
 ### 3.3 `Preprocessor` + `LayoutAdapter` — `core/preprocess.py`, `core/layout.py`
 
 ```python
 class Preprocessor(Protocol):
     target_size: tuple[int, int]
-    def __call__(self, image: Image.Image) -> np.ndarray: ...   # float32, CHW or HWC
+    def __call__(self, image: Image.Image) -> np.ndarray: ...   # float32 HWC, raw [0, 255]
 
 @dataclass(frozen=True)
 class LayoutAdapter:
     layout: Literal["NCHW", "NHWC"]
     channel_order: Literal["RGB", "BGR"]
     scale: Literal["[0,255]", "[0,1]", "[-1,1]"]
-    mean: tuple[float, float, float] | None
-    std: tuple[float, float, float] | None
-    def apply(self, tensor: np.ndarray) -> np.ndarray: ...
+    mean: tuple[float, ...] | None
+    std: tuple[float, ...] | None
+    def apply(self, tensor: np.ndarray) -> np.ndarray: ...   # HWC (H,W,3) or (B,H,W,3) -> NCHW/NHWC
 ```
 
 * **Image loading is Unicode-safe**: `path.read_bytes()` → `PIL.Image.open(io.BytesIO(...))` (the legacy `np.fromfile` + `cv2.imdecode` trick is replaced by the PIL equivalent, same guarantee).
 * **Alpha** is decided by the recipe, not globally: `composite_on_white` (15 recipes) or `drop` (camie, cl-tagger-v2 — `convert('RGB')`).
-* **Recipes** (one per family, parameterised by the spec card): `letterbox_pad_to_size` (animetimm, from the repo's `preprocess.json` via `PreprocessJsonAdapter`), `pad_to_square_white` (WD v3, danbooru, cl-tagger), `letterbox_aspect_preserve` with pad (124,116,104) (camie), `stretch` (cl-tagger-v2), `resize_then_center_pad` (pixai). Interpolation per spec card (bicubic / LANCZOS / bilinear).
-* **`LayoutAdapter` is separate from resizing**: channel order, scale, mean/std and the NCHW/NHWC transpose happen after the recipe; only WD v3 is NHWC.
-* The reference implementation is the handoff's `scripts/preprocess_lib.py` (PIL+numpy, no imgutils, no OpenCV — D-014).
+* **Recipes** (one per family, parameterised by the spec card): `letterbox_pad_to_size` (animetimm, from the repo's `preprocess.json` via `PreprocessJsonAdapter`, which validates the parsed target size / normalize stats / interpolation / pad colour against the card), `pad_to_square_white` (WD v3, danbooru, cl-tagger, ashen), `letterbox_aspect_preserve` with pad (124,116,104) (camie), `stretch` (cl-tagger-v2), `resize_then_center_pad` (pixai). Interpolation per spec card (bicubic / LANCZOS / bilinear).
+* **`LayoutAdapter` is separate from resizing**: the preprocessor returns raw `float32` HWC pixels in `[0, 255]`; channel order, scale, mean/std and the NCHW/NHWC transpose happen in `apply()`. `mean`/`std` present → `(x/255 - mean)/std`; otherwise `scale` applies directly (`[0,255]` keep, `[0,1]` ÷255, `[-1,1]` → −1..1). The 5 WD v3 cards are NHWC, the other 12 NCHW.
+* The pixai `resize_then_center_pad` uses a float32 numpy reimplementation of torchvision's antialias bilinear filter (`resize_bilinear_antialias`) because the repo's `RescalePadProcessor` resizes the `[0,1]` tensor with `torchvision.transforms.functional.resize`; PIL's `Image.BILINEAR` differs by up to 2 grey levels (≈4e-3 probability change), the numpy filter matches torchvision to float32 precision.
+* The reference implementation is the handoff's `scripts/preprocess_lib.py` (PIL+numpy, no imgutils, no OpenCV — D-014); the output of all 16 non-pixai recipes is pixel-identical to the handoff reference on the 6 fixtures, and pixai's matches its `RescalePadProcessor` to < 1e-6.
 
 ### 3.4 `TagDecoder` — `core/decoders.py`
 
@@ -457,13 +458,14 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 * **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas).
 * **Fake providers** for devices (D-025) and for backends (a deterministic fake backend returns a known probability matrix).
+* **Weight-loading tests** are opt-in: `@pytest.mark.weights` tests skip unless `BDT_WEIGHT_TESTS=1` (and skip per test when `models/<slug>/` is not ready), so the default `pytest` run never loads weights. The live `scripts/load_check.py --all` runs one subprocess per model (RLIMIT_CPU isolation).
 * **Regression baseline** (D-024): `tests/test_parity.py` runs the 6 handoff fixtures through the app pipeline for every model whose weights are present and compares against `reports/outputs/<slug>.json` + `.npy` — top-50 set identical, `max |Δp| ≤ 1e-4`.
 * **End-to-end**: batch run on the fixtures → captions / embeddings / raw files validate against the schemas; an MCP request returns the same `tags_csv` as the batch caption; a config save/load round-trip.
 * **Offscreen Qt**: `QT_QPA_PLATFORM=offscreen` for every GUI test.
 
 ## 14. Implementation status
 
-Subplans 01–04 (skeleton, model facts registry, model library inspection, model downloads) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–05 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
@@ -471,7 +473,7 @@ Subplans 01–04 (skeleton, model facts registry, model library inspection, mode
 | model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | DONE |
 | model library inspection | `core/model_store.py` | 03 | DONE |
 | downloads | `core/download.py`, `scripts/download_models.py` | 04 | DONE |
-| preprocessing, layout, backends | `core/preprocess.py`, `core/layout.py`, `core/backends/` | 05 | TODO |
+| preprocessing, layout, backends | `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/`, `scripts/load_check.py` | 05 | DONE |
 | decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py` | 06 | TODO |
 | decision pipeline | `core/pipeline.py` | 07 | TODO |
 | devices, placement, budgets | `core/devices.py` | 08 | TODO |
