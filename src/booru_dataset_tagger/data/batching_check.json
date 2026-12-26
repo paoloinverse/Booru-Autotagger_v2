@@ -1,0 +1,68 @@
+{
+  "schema": "batching_check/v1",
+  "generated": "2026-12-23 23:32 UTC",
+  "script": "scripts/check_batching.py",
+  "why": "Full 6-fixture probes of these two models ran in shards with --light (RLIMIT_CPU=600 s per process), which skips the batch-of-2 test. This dedicated single-process check runs load + single(01) + single(02) + batch-of-2([01,02]) and compares raw logits, matching the metric used for the other animetimm spec cards.",
+  "method": {
+    "fixtures": [
+      "01_portrait.png",
+      "02_landscape.png"
+    ],
+    "single_forwards": 2,
+    "batch_size": 2,
+    "metric": "max abs diff of batch-of-2 raw logits vs the two single-image raw logits",
+    "cross_check": "sigmoid(batch rows) vs recorded single-image rows in reports/outputs/<slug>.npy; singles vs recorded rows"
+  },
+  "results": {
+    "animetimm-eva-giant-560": {
+      "slug": "animetimm-eva-giant-560",
+      "arch": "eva_giant_patch14_560",
+      "fixtures": [
+        "01_portrait.png",
+        "02_landscape.png"
+      ],
+      "mode": "full",
+      "n_classes": 12476,
+      "max_abs_diff_batch2_vs_single_logits": 5.7220458984375e-06,
+      "row0_logits_max_abs_diff": 3.814697265625e-06,
+      "row1_logits_max_abs_diff": 5.7220458984375e-06,
+      "row0_probs_max_abs_diff_vs_recorded": 1.7881393432617188e-07,
+      "row1_probs_max_abs_diff_vs_recorded": 2.980232238769531e-07,
+      "single01_probs_max_abs_diff_vs_recorded": 0.0,
+      "single02_probs_max_abs_diff_vs_recorded": 0.0,
+      "cpu_seconds_load": 59.87,
+      "cpu_seconds_infer": 406.78,
+      "cpu_seconds_total": 466.69,
+      "wall_seconds": 54.24,
+      "peak_rss_mb": 4723.1,
+      "threads": 12,
+      "peak_rss_mb_time_v": 8557.0,
+      "wall_time_time_v": "0:57.71"
+    },
+    "animetimm-vit-giantopt-siglip-384": {
+      "slug": "animetimm-vit-giantopt-siglip-384",
+      "arch": "vit_giantopt_patch16_siglip_384",
+      "fixtures": [
+        "01_portrait.png",
+        "02_landscape.png"
+      ],
+      "mode": "full",
+      "n_classes": 12476,
+      "max_abs_diff_batch2_vs_single_logits": 1.52587890625e-05,
+      "row0_logits_max_abs_diff": 1.33514404296875e-05,
+      "row1_logits_max_abs_diff": 1.52587890625e-05,
+      "row0_probs_max_abs_diff_vs_recorded": 1.2814998626708984e-06,
+      "row1_probs_max_abs_diff_vs_recorded": 8.940696716308594e-07,
+      "single01_probs_max_abs_diff_vs_recorded": 0.0,
+      "single02_probs_max_abs_diff_vs_recorded": 0.0,
+      "cpu_seconds_load": 63.77,
+      "cpu_seconds_infer": 312.6,
+      "cpu_seconds_total": 376.4,
+      "wall_seconds": 55.37,
+      "peak_rss_mb": 5283.4,
+      "threads": 12,
+      "peak_rss_mb_time_v": 9723.6,
+      "wall_time_time_v": "0:58.82"
+    }
+  }
+}

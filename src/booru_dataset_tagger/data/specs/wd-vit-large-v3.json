@@ -1,0 +1,535 @@
+{
+  "schema": "tagger_spec/v1",
+  "slug": "wd-vit-large-v3",
+  "repo": "SmilingWolf/wd-vit-large-tagger-v3",
+  "group_guide": "A",
+  "license": "apache-2.0",
+  "gated": false,
+  "revision": "ae469aa2e4706a3af08d3673cf73a11d1add314c",
+  "local_dir": "models/wd-vit-large-v3",
+  "size_gb": 3.78,
+  "files": {
+    "weights": [
+      "model.onnx",
+      "model.safetensors"
+    ],
+    "config": [
+      "config.json",
+      "sw_jax_cv_config.json"
+    ],
+    "preprocess": [],
+    "tags": [
+      "selected_tags.csv"
+    ],
+    "readme": "README.md",
+    "code": [],
+    "extra": [
+      ".gitattributes",
+      "gitattributes",
+      "model.msgpack"
+    ]
+  },
+  "loader": {
+    "framework": "onnxruntime",
+    "strategy": "ort.InferenceSession(model.onnx, CPUExecutionProvider); input NHWC float32 [0,255] BGR; dynamic batch",
+    "arch": "vit_large_patch16_224",
+    "weights_file": "model.onnx",
+    "custom_code": false,
+    "load_seconds": 3.94,
+    "n_params": 315095661,
+    "dtype": "float32",
+    "peak_rss_mb": 2239.2
+  },
+  "preprocess": {
+    "source_of_truth": "SmilingWolf/wd-tagger space prepare_image (linked from models/wd-vit-large-v3/README.md; no preprocess file in the repo)",
+    "resize_mode": "pad_to_square_white",
+    "target_size": [
+      448,
+      448
+    ],
+    "interpolation": "bicubic",
+    "pad_color": "white",
+    "alpha": "composite_on_white",
+    "channel_order": "BGR",
+    "scale": "[0,255]",
+    "mean": [],
+    "std": [],
+    "notes": "RGBA composite on white -> center pad to square (white) -> resize 448x448 bicubic -> BGR -> float32 [0,255] -> NHWC [1,448,448,3]; sanity(01_portrait.png): documented BGR/[0,255] top1=0.997659 (n>=0.5=21), RGB top1=0.985788 (top10 overlap 3/10), [0,1] top1=0.830347 (top10 overlap 3/10)"
+  },
+  "input_tensor": {
+    "name": "input",
+    "layout": "NHWC",
+    "shape": [
+      null,
+      448,
+      448,
+      3
+    ],
+    "dtype": "float32",
+    "shape_raw": [
+      "batch_size",
+      "448",
+      "448",
+      "3"
+    ]
+  },
+  "output": {
+    "names": [
+      "output"
+    ],
+    "shape": [
+      null,
+      10861
+    ],
+    "sigmoid_included": true,
+    "n_classes": 10861,
+    "n_tags_metadata": 10861,
+    "observed_range": [
+      0.0,
+      0.997659
+    ],
+    "postprocess": "identity (sigmoid included in model output)"
+  },
+  "tags": {
+    "file": "selected_tags.csv",
+    "format": "csv",
+    "columns": [
+      "tag_id",
+      "name",
+      "category",
+      "count"
+    ],
+    "n_tags": 10861,
+    "categories": {
+      "0": "general",
+      "4": "character",
+      "9": "rating"
+    },
+    "rating_tags": [
+      {
+        "index": 0,
+        "name": "general"
+      },
+      {
+        "index": 1,
+        "name": "sensitive"
+      },
+      {
+        "index": 2,
+        "name": "questionable"
+      },
+      {
+        "index": 3,
+        "name": "explicit"
+      }
+    ]
+  },
+  "embeddings": {
+    "available": true,
+    "method": "torch weights (model.safetensors) only: forward_head(forward_features(x), pre_logits=True) -> 1024-d; ONNX model.onnx outputs ['output'] (no feature output)",
+    "dim": 1024,
+    "verified": true
+  },
+  "batching": {
+    "supported": true,
+    "dynamic_batch": true,
+    "max_abs_diff_batch2_vs_single": 0.0
+  },
+  "runtime": {
+    "device": "cpu",
+    "threads": 12,
+    "dtype": "float32",
+    "seconds_per_image": 2.9519,
+    "peak_rss_mb": 4760.9,
+    "preprocess_seconds_per_image": 0.0086,
+    "load_cpu_seconds": 2.9,
+    "cpu_seconds_per_image": 31.385,
+    "cpu_seconds_total": 673.68,
+    "total_probe_seconds": 84.3,
+    "shards": {
+      "primary": [
+        "a",
+        "b"
+      ],
+      "extras": [
+        "x"
+      ]
+    }
+  },
+  "outputs": {
+    "01_portrait.png": {
+      "top": [
+        [
+          "1girl",
+          0.997659
+        ],
+        [
+          "solo",
+          0.990975
+        ],
+        [
+          "apron",
+          0.958845
+        ],
+        [
+          "general",
+          0.955924
+        ],
+        [
+          "blue_hair",
+          0.941339
+        ],
+        [
+          "blue_eyes",
+          0.93532
+        ],
+        [
+          "maid",
+          0.894836
+        ],
+        [
+          "twintails",
+          0.890104
+        ],
+        [
+          "pantyhose",
+          0.886283
+        ],
+        [
+          "open_mouth",
+          0.869293
+        ]
+      ],
+      "ratings": {
+        "general": 0.955924,
+        "sensitive": 0.040399,
+        "questionable": 0.001005,
+        "explicit": 0.000339
+      },
+      "n_above_0.5": 21
+    },
+    "02_landscape.png": {
+      "top": [
+        [
+          "1girl",
+          0.996571
+        ],
+        [
+          "solo",
+          0.984082
+        ],
+        [
+          "blue_hair",
+          0.947107
+        ],
+        [
+          "thighhighs",
+          0.936027
+        ],
+        [
+          "apron",
+          0.919086
+        ],
+        [
+          "sitting",
+          0.798971
+        ],
+        [
+          "twintails",
+          0.793271
+        ],
+        [
+          "hair_ornament",
+          0.773103
+        ],
+        [
+          "general",
+          0.741865
+        ],
+        [
+          "long_sleeves",
+          0.724882
+        ]
+      ],
+      "ratings": {
+        "general": 0.741865,
+        "sensitive": 0.245789,
+        "questionable": 0.001216,
+        "explicit": 0.000717
+      },
+      "n_above_0.5": 19
+    },
+    "03_square.png": {
+      "top": [
+        [
+          "1girl",
+          0.990895
+        ],
+        [
+          "smile",
+          0.97959
+        ],
+        [
+          "general",
+          0.973503
+        ],
+        [
+          "twintails",
+          0.965726
+        ],
+        [
+          "open_mouth",
+          0.94803
+        ],
+        [
+          ":d",
+          0.927749
+        ],
+        [
+          "simple_background",
+          0.895657
+        ],
+        [
+          "hair_ornament",
+          0.877587
+        ],
+        [
+          "multiple_views",
+          0.876598
+        ],
+        [
+          "blue_hair",
+          0.870754
+        ]
+      ],
+      "ratings": {
+        "general": 0.973503,
+        "sensitive": 0.034454,
+        "questionable": 0.000481,
+        "explicit": 0.000299
+      },
+      "n_above_0.5": 23
+    },
+    "04_rgba.png": {
+      "top": [
+        [
+          "1girl",
+          0.996897
+        ],
+        [
+          "solo",
+          0.987934
+        ],
+        [
+          "monochrome",
+          0.987504
+        ],
+        [
+          "greyscale",
+          0.966743
+        ],
+        [
+          "jaggy_lines",
+          0.935119
+        ],
+        [
+          "general",
+          0.927981
+        ],
+        [
+          "oekaki",
+          0.912684
+        ],
+        [
+          "pantyhose",
+          0.873813
+        ],
+        [
+          "maid",
+          0.862842
+        ],
+        [
+          "apron",
+          0.855235
+        ]
+      ],
+      "ratings": {
+        "general": 0.927981,
+        "sensitive": 0.072331,
+        "questionable": 0.000943,
+        "explicit": 0.000103
+      },
+      "n_above_0.5": 18
+    },
+    "05_tiny.png": {
+      "top": [
+        [
+          "general",
+          0.976779
+        ],
+        [
+          "blue_hair",
+          0.953376
+        ],
+        [
+          "solo",
+          0.764202
+        ],
+        [
+          "1girl",
+          0.743919
+        ],
+        [
+          "open_mouth",
+          0.707706
+        ],
+        [
+          "hair_ornament",
+          0.560751
+        ],
+        [
+          "transparent_background",
+          0.552984
+        ],
+        [
+          "twintails",
+          0.528481
+        ],
+        [
+          "smile",
+          0.496975
+        ],
+        [
+          "blurry",
+          0.488326
+        ]
+      ],
+      "ratings": {
+        "general": 0.976779,
+        "sensitive": 0.019508,
+        "questionable": 0.00061,
+        "explicit": 0.000375
+      },
+      "n_above_0.5": 8
+    },
+    "06_grayscale.png": {
+      "top": [
+        [
+          "1girl",
+          0.99571
+        ],
+        [
+          "greyscale",
+          0.988224
+        ],
+        [
+          "monochrome",
+          0.98627
+        ],
+        [
+          "solo",
+          0.96571
+        ],
+        [
+          "smile",
+          0.940546
+        ],
+        [
+          "twintails",
+          0.906346
+        ],
+        [
+          "open_mouth",
+          0.885693
+        ],
+        [
+          "sensitive",
+          0.710627
+        ],
+        [
+          ":d",
+          0.709077
+        ],
+        [
+          "portrait",
+          0.552266
+        ]
+      ],
+      "ratings": {
+        "general": 0.248112,
+        "sensitive": 0.710627,
+        "questionable": 0.001665,
+        "explicit": 0.000282
+      },
+      "n_above_0.5": 11
+    }
+  },
+  "parity": {
+    "channel_scale_sanity": {
+      "fixture": "01_portrait.png",
+      "documented": {
+        "channel_order": "BGR",
+        "scale": "[0,255]",
+        "top1_conf": 0.997659,
+        "n_above_0.5": 21
+      },
+      "variants": {
+        "RGB": {
+          "top1_conf": 0.985788,
+          "top10_overlap_vs_documented": 3,
+          "n_above_0.5": 28
+        },
+        "[0,1] (x/255)": {
+          "top1_conf": 0.830347,
+          "top10_overlap_vs_documented": 3,
+          "n_above_0.5": 8
+        }
+      }
+    },
+    "onnx_vs_torch": {
+      "onnx_file": "model.onnx",
+      "torch_file": "model.safetensors",
+      "torch_preprocess": "BGR -> CHW, /255, (x - [0.5, 0.5, 0.5]) / [0.5, 0.5, 0.5] (config pretrained_cfg; verified empirically)",
+      "max_abs_diff_per_fixture": [
+        4.708766937255859e-06,
+        3.6656856536865234e-06,
+        2.0563602447509766e-06,
+        4.231929779052734e-06,
+        4.76837158203125e-06,
+        2.0936131477355957e-06
+      ],
+      "max_abs_diff": 4.76837158203125e-06,
+      "top10_overlap_per_fixture": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "top10_overlap_min": 10,
+      "n_fixtures": 6,
+      "pass": true,
+      "torch_load_seconds": 8.01,
+      "torch_n_params": 315095661,
+      "torch_embedding_dim": 1024
+    }
+  },
+  "gotchas": [
+    "sw_jax_cv_config.json = JAX-CV training/model config (image_size=448, model_name=vit_large, patch_size=14, num_classes=10861, num_layers=24, embed_dim=1024, num_heads=16, mlp_dim=4096, drop_path_rate=0.1); informational only \u2014 ONNX/timm paths don't read it",
+    "ONNX output already includes sigmoid (range 0..1); torch model outputs raw logits",
+    "input is NHWC (not NCHW) and expects BGR, float32 0-255",
+    "model.msgpack is a JAX duplicate (ignored)",
+    "probe split into 2 primary shard(s) [a,b] + extras [x] because the sandbox enforces RLIMIT_CPU=600 s per process (hard, not raisable); measured ~31.385 CPU-s/image on 12 threads"
+  ],
+  "open_questions": [],
+  "probe_fixtures": [
+    "01_portrait.png",
+    "02_landscape.png",
+    "03_square.png",
+    "04_rgba.png",
+    "05_tiny.png",
+    "06_grayscale.png"
+  ],
+  "generated": "2026-12-20 00:23 UTC"
+}

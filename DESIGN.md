@@ -1,6 +1,6 @@
 # DESIGN.md — how the Booru Dataset Tagger is built
 
-**Status (2026-12-26): subplan 01 skeleton implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+**Status (2026-12-26): subplans 01–02 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
 
 Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
 
@@ -119,7 +119,7 @@ class ModelSpec:
     runtime: RuntimeSpec        # cpu_seconds_per_image, peak_rss_mb, ...
 ```
 
-`MODEL_REGISTRY: dict[str, ModelSpec]` is built once from `data/specs/` + `data/models.yaml`. `registry.py` also owns the capability flags used by the UI (`has_embeddings`, `has_threshold_artifacts`, `is_gated`, `suggested_device`) and the placement rule (<20 CPU-s/img → CPU; 20–30 → either; ≥30 → GPU first).
+`MODEL_REGISTRY: dict[str, ModelSpec]` is built once from `data/specs/` + `data/models.yaml`. `registry.py` also owns the capability flags used by the UI (`has_embeddings`, `has_threshold_artifacts`, `is_gated`, `suggested_device`) and the placement rule (<20 CPU-s/img → CPU; 20–30 → either; ≥30 → GPU first). `ModelSpec` also carries the final `group` resolved from the card facts (`cl-tagger-v2` is B although `group_guide` is C), `files`, `input_name`/`input_shape`, `output_names`/`main_output`/`auxiliary_outputs`, `gotchas` and the raw card; `TagSpec.thresholds` is a typed `ThresholdSpec` and `TagSpec.category_map` is the canonical mapping from `core/categories.py`.
 
 ### 3.2 `TaggerBackend` — `core/interfaces.py`, `core/backends/`
 
@@ -453,12 +453,12 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplan 01 (skeleton) is implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–02 (skeleton, model facts registry) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
 | skeleton, entry point, logging | `app.py`, `paths.py`, `logsetup.py` | 01 | DONE |
-| model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | TODO |
+| model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | DONE |
 | model library inspection | `core/model_store.py` | 03 | TODO |
 | downloads | `core/download.py` | 04 | TODO |
 | preprocessing, layout, backends | `core/preprocess.py`, `core/layout.py`, `core/backends/` | 05 | TODO |

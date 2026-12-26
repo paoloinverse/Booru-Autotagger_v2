@@ -1,6 +1,6 @@
 # 02 — Model spec registry (bundled model facts)
 
-**Status:** TODO · **Depends on:** 01 · **Blocks:** 03, 05, 06, 07, 08, 15
+**Status:** DONE · **Depends on:** 01 · **Blocks:** 03, 05, 06, 07, 08, 15
 
 ## Goal
 The 17 measured spec cards become typed, validated model facts inside the package — the single source the abstraction layer, the GUI and the exports read from. No network, no hand transcription.
@@ -18,14 +18,14 @@ The 17 measured spec cards become typed, validated model facts inside the packag
 5. Tests.
 
 ## Checklist
-- [ ] `scripts/sync_model_specs.py` copies the 17 cards + `models.yaml` + `cpu_profile.json` + `download_manifest.json` + `batching_check.json` into `data/` and writes `INDEX.json` with a sha256 per file; `--check` passes and fails when a copy is modified — evidence: command output + test
-- [ ] `core/model_specs.py` loads all 17 cards into typed dataclasses without error — evidence: `tests/test_model_specs.py`
-- [ ] `MODEL_REGISTRY` has exactly 17 entries; spot checks: `wd-vit-v3` n_classes 10,861, `cl-tagger-v2` 108,139, pixai ratings 30873–30876, camie ratings 20–23, danbooru no ratings, 5 WD v3 `output_kind == "probs"` — evidence: `tests/test_registry.py`
-- [ ] the final group comes from the spec cards, not `group_guide` (cl-tagger-v2 is B) — evidence: test
-- [ ] every model category label maps to a canonical id; `artist` / `year` / `style` become extras; an unknown label raises — evidence: `tests/test_categories.py`
-- [ ] `suggested_device()` reproduces the SPEC §1.2 placement table for all 17 models (CPU / either / GPU first) — evidence: `tests/test_placement_rule.py`
-- [ ] a test asserts the bundled copies are byte-identical to the handoff sources and the handoff tree is unmodified — evidence: `tests/test_spec_drift.py`
-- [ ] a negative test rejects a card with a missing `output.sigmoid_included` or an unknown category label — evidence: test
+- [x] `scripts/sync_model_specs.py` copies the 17 cards + `models.yaml` + `cpu_profile.json` + `download_manifest.json` + `batching_check.json` into `data/` and writes `INDEX.json` with a sha256 per file; `--check` passes and fails when a copy is modified — evidence: `python scripts/sync_model_specs.py --check` → `OK: 21 bundled files match INDEX.json and their handoff sources`; `tests/test_spec_drift.py::test_check_cli_passes` and `::test_check_fails_when_a_bundled_copy_is_modified` passed
+- [x] `core/model_specs.py` loads all 17 cards into typed dataclasses without error — evidence: `tests/test_model_specs.py` passed (`test_loads_all_17_cards_into_typed_specs`)
+- [x] `MODEL_REGISTRY` has exactly 17 entries; spot checks: `wd-vit-v3` n_classes 10,861, `cl-tagger-v2` 108,139, pixai ratings 30873–30876, camie ratings 20–23, danbooru no ratings, 5 WD v3 `output_kind == "probs"` — evidence: `tests/test_registry.py` passed (`test_registry_has_exactly_17_entries`, `test_spot_checks`)
+- [x] the final group comes from the spec cards, not `group_guide` (cl-tagger-v2 is B) — evidence: `tests/test_registry.py::test_final_group_uses_card_facts_not_group_guide` passed (`group_guide == "C"`, `group == "B"`; A/B/C counts 12/4/1)
+- [x] every model category label maps to a canonical id; `artist` / `year` / `style` become extras; an unknown label raises — evidence: `tests/test_categories.py` passed (`test_every_model_category_label_maps_to_canonical_id`, `test_unknown_category_raises`)
+- [x] `suggested_device()` reproduces the SPEC §1.2 placement table for all 17 models (CPU / either / GPU first) — evidence: `tests/test_placement_rule.py::test_placement_table_for_all_17_models` passed
+- [x] a test asserts the bundled copies are byte-identical to the handoff sources and the handoff tree is unmodified — evidence: `tests/test_spec_drift.py` passed (`test_bundled_copies_are_byte_identical_to_handoff`, `test_handoff_tree_is_unmodified`)
+- [x] a negative test rejects a card with a missing `output.sigmoid_included` or an unknown category label — evidence: `tests/test_model_specs.py::test_missing_sigmoid_included_is_rejected` and `::test_unknown_category_label_is_rejected` passed
 
 ## Artifacts
 `scripts/sync_model_specs.py`, `src/booru_dataset_tagger/data/{specs/*.json,models.yaml,cpu_profile.json,download_manifest.json,batching_check.json,INDEX.json}`, `core/model_specs.py`, `core/categories.py`, `core/registry.py`, tests.

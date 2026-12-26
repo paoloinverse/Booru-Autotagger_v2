@@ -1,0 +1,570 @@
+{
+  "schema": "tagger_spec/v1",
+  "slug": "animetimm-convnextv2-huge",
+  "repo": "animetimm/convnextv2_huge.dbv4-full",
+  "group_guide": "A",
+  "license": "gpl-3.0",
+  "gated": true,
+  "revision": "18177355d1448a69bafb0410a0608e144f714e8b",
+  "local_dir": "models/animetimm-convnextv2-huge",
+  "size_gb": 5.55,
+  "files": {
+    "weights": [
+      "model.safetensors",
+      "pytorch_model.bin"
+    ],
+    "config": [
+      "config.json"
+    ],
+    "preprocess": [
+      "preprocess.json"
+    ],
+    "tags": [
+      "selected_tags.csv"
+    ],
+    "readme": "README.md",
+    "code": [],
+    "extra": [
+      ".gitattributes",
+      "categories.json",
+      "events.out.tfevents.1759215870.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.1107619.0",
+      "events.out.tfevents.1760061946.b484ccdeec59205ca374c44cf0395ff57a777adc9303badc57838255.27315.0",
+      "meta.json",
+      "metrics.json",
+      "sample.webp",
+      "thresholds.csv"
+    ]
+  },
+  "loader": {
+    "framework": "timm",
+    "strategy": "timm.create_model(arch, pretrained=False, num_classes=n, **config.model_args) + safetensors.torch.load_file + load_state_dict(strict=True); no network",
+    "arch": "convnextv2_huge",
+    "weights_file": "model.safetensors",
+    "custom_code": false,
+    "load_seconds": 7.16,
+    "n_params": 692617532,
+    "dtype": "float32",
+    "peak_rss_mb": 5978.0
+  },
+  "preprocess": {
+    "source_of_truth": "models/animetimm-convnextv2-huge/preprocess.json ['test'] (imgutils create_torchvision_transforms semantics)",
+    "resize_mode": "letterbox_pad_to_size",
+    "target_size": [
+      512,
+      512
+    ],
+    "interpolation": "bicubic",
+    "pad_color": "white",
+    "alpha": "composite_on_white",
+    "channel_order": "RGB",
+    "scale": "[0,1]",
+    "mean": [
+      0.48500001430511475,
+      0.4560000002384186,
+      0.4059999883174896
+    ],
+    "std": [
+      0.2290000021457672,
+      0.2240000069141388,
+      0.22499999403953552
+    ],
+    "notes": "pad_to_size([512, 512], interp=bilinear, bg=white) -> letterbox (aspect kept); resize(size=[512, 512], interp=bicubic, max_size=None, antialias=True); center_crop([512, 512]); to_tensor: /255 -> float32 CHW; normalize(mean=[0.48500001430511475, 0.4560000002384186, 0.4059999883174896], std=[0.2290000021457672, 0.2240000069141388, 0.22499999403953552]); sanity(01_portrait.png top1): documented RGB/[0,1]=0.998928, BGR=0.997031, [0,255]=0.803516"
+  },
+  "input_tensor": {
+    "name": "",
+    "layout": "NCHW",
+    "shape": [
+      null,
+      3,
+      512,
+      512
+    ],
+    "dtype": "float32"
+  },
+  "output": {
+    "names": [
+      "logits"
+    ],
+    "shape": [
+      null,
+      12476
+    ],
+    "sigmoid_included": false,
+    "n_classes": 12476,
+    "n_tags_metadata": 12476,
+    "observed_range": [
+      -25.57089,
+      6.836979
+    ],
+    "postprocess": "sigmoid applied to raw logits"
+  },
+  "tags": {
+    "file": "selected_tags.csv",
+    "format": "csv",
+    "columns": [
+      "tag_id",
+      "name",
+      "category",
+      "count",
+      "selected_count",
+      "train_count",
+      "test_count",
+      "val_count",
+      "weights",
+      "val_mcc",
+      "val_f1",
+      "val_precision",
+      "val_recall",
+      "test_mcc",
+      "test_f1",
+      "test_precision",
+      "test_recall",
+      "best_threshold",
+      "best_f1",
+      "best_precision",
+      "best_recall"
+    ],
+    "n_tags": 12476,
+    "categories_file": "categories.json",
+    "categories": {
+      "0": "general",
+      "4": "character",
+      "9": "rating"
+    },
+    "rating_tags": [
+      {
+        "index": 0,
+        "name": "general"
+      },
+      {
+        "index": 1,
+        "name": "sensitive"
+      },
+      {
+        "index": 2,
+        "name": "questionable"
+      },
+      {
+        "index": 3,
+        "name": "explicit"
+      }
+    ],
+    "thresholds": {
+      "file": "thresholds.csv",
+      "columns": [
+        "category",
+        "name",
+        "alpha",
+        "threshold",
+        "f1",
+        "precision",
+        "recall"
+      ],
+      "category_thresholds": [
+        {
+          "category": 0,
+          "name": "general",
+          "alpha": 1.0,
+          "threshold": 0.38
+        },
+        {
+          "category": 4,
+          "name": "character",
+          "alpha": 1.0,
+          "threshold": 0.51
+        },
+        {
+          "category": 9,
+          "name": "rating",
+          "alpha": 1.0,
+          "threshold": 0.24
+        }
+      ],
+      "per_tag_threshold_column": "best_threshold",
+      "per_tag_threshold_range": [
+        0.01,
+        0.99
+      ],
+      "usage": "per-tag cutoff: prediction >= selected_tags.csv['best_threshold']; category-level cutoff: thresholds.csv row for the tag's category; plain 0.5 is not the calibrated cutoff"
+    }
+  },
+  "embeddings": {
+    "available": true,
+    "method": "timm: forward_head(forward_features(x), pre_logits=True)",
+    "dim": 2816,
+    "verified": true
+  },
+  "batching": {
+    "supported": true,
+    "dynamic_batch": true,
+    "max_abs_diff_batch2_vs_single": 1.33514404296875e-05
+  },
+  "runtime": {
+    "device": "cpu",
+    "threads": 12,
+    "dtype": "float32",
+    "seconds_per_image": 5.666,
+    "peak_rss_mb": 6511.3,
+    "preprocess_seconds_per_image": 0.0058,
+    "cpu_seconds_total": 859.02,
+    "load_cpu_seconds": 33.33,
+    "cpu_seconds_per_image": 56.0,
+    "total_probe_seconds": 106.6,
+    "shards": {
+      "primary": [
+        "a",
+        "b"
+      ],
+      "extras": [
+        "x"
+      ]
+    }
+  },
+  "outputs": {
+    "01_portrait.png": {
+      "top": [
+        [
+          "1girl",
+          0.998928
+        ],
+        [
+          "general",
+          0.997143
+        ],
+        [
+          "solo",
+          0.993629
+        ],
+        [
+          "apron",
+          0.991355
+        ],
+        [
+          "blue_pantyhose",
+          0.986734
+        ],
+        [
+          "pantyhose",
+          0.962149
+        ],
+        [
+          "smile",
+          0.949185
+        ],
+        [
+          "dress",
+          0.94798
+        ],
+        [
+          "long_sleeves",
+          0.937166
+        ],
+        [
+          "open_mouth",
+          0.935837
+        ]
+      ],
+      "ratings": {
+        "general": 0.997143,
+        "sensitive": 0.001866,
+        "questionable": 0.000511,
+        "explicit": 2.8e-05
+      },
+      "n_above_0.5": 31
+    },
+    "02_landscape.png": {
+      "top": [
+        [
+          "general",
+          0.997584
+        ],
+        [
+          "1girl",
+          0.994667
+        ],
+        [
+          "blue_hair",
+          0.966544
+        ],
+        [
+          "solo",
+          0.955148
+        ],
+        [
+          "apron",
+          0.943107
+        ],
+        [
+          "english_text",
+          0.923249
+        ],
+        [
+          "twintails",
+          0.891592
+        ],
+        [
+          "sitting",
+          0.883206
+        ],
+        [
+          "maid",
+          0.870343
+        ],
+        [
+          "black_eyes",
+          0.866802
+        ]
+      ],
+      "ratings": {
+        "general": 0.997584,
+        "sensitive": 0.00155,
+        "questionable": 0.000885,
+        "explicit": 6.9e-05
+      },
+      "n_above_0.5": 23
+    },
+    "03_square.png": {
+      "top": [
+        [
+          "general",
+          0.989576
+        ],
+        [
+          "1girl",
+          0.986512
+        ],
+        [
+          "blue_hair",
+          0.969665
+        ],
+        [
+          "smile",
+          0.965813
+        ],
+        [
+          "twintails",
+          0.954418
+        ],
+        [
+          "blue_eyes",
+          0.943121
+        ],
+        [
+          "style_parody",
+          0.880765
+        ],
+        [
+          "open_mouth",
+          0.87934
+        ],
+        [
+          "multiple_views",
+          0.845699
+        ],
+        [
+          "white_background",
+          0.719712
+        ]
+      ],
+      "ratings": {
+        "general": 0.989576,
+        "sensitive": 0.01486,
+        "questionable": 0.000287,
+        "explicit": 5.3e-05
+      },
+      "n_above_0.5": 17
+    },
+    "04_rgba.png": {
+      "top": [
+        [
+          "1girl",
+          0.998261
+        ],
+        [
+          "oekaki",
+          0.99626
+        ],
+        [
+          "monochrome",
+          0.995244
+        ],
+        [
+          "general",
+          0.995217
+        ],
+        [
+          "solo",
+          0.988229
+        ],
+        [
+          "greyscale",
+          0.983165
+        ],
+        [
+          "twintails",
+          0.95874
+        ],
+        [
+          "apron",
+          0.947021
+        ],
+        [
+          "smile",
+          0.934602
+        ],
+        [
+          "jaggy_lines",
+          0.928591
+        ]
+      ],
+      "ratings": {
+        "general": 0.995217,
+        "sensitive": 0.004482,
+        "questionable": 0.000495,
+        "explicit": 5.2e-05
+      },
+      "n_above_0.5": 30
+    },
+    "05_tiny.png": {
+      "top": [
+        [
+          "general",
+          0.996395
+        ],
+        [
+          "blue_hair",
+          0.958582
+        ],
+        [
+          "solo",
+          0.899325
+        ],
+        [
+          "head_only",
+          0.896422
+        ],
+        [
+          "hair_ornament",
+          0.887928
+        ],
+        [
+          "1girl",
+          0.869583
+        ],
+        [
+          "open_mouth",
+          0.801115
+        ],
+        [
+          "pixel_art",
+          0.763088
+        ],
+        [
+          "transparent_background",
+          0.718503
+        ],
+        [
+          "hair_flower",
+          0.706628
+        ]
+      ],
+      "ratings": {
+        "general": 0.996395,
+        "sensitive": 0.005062,
+        "questionable": 0.000298,
+        "explicit": 3.4e-05
+      },
+      "n_above_0.5": 15
+    },
+    "06_grayscale.png": {
+      "top": [
+        [
+          "1girl",
+          0.998076
+        ],
+        [
+          "monochrome",
+          0.993049
+        ],
+        [
+          "greyscale",
+          0.992614
+        ],
+        [
+          "sensitive",
+          0.983773
+        ],
+        [
+          "solo",
+          0.982768
+        ],
+        [
+          "smile",
+          0.965449
+        ],
+        [
+          "open_mouth",
+          0.957503
+        ],
+        [
+          "twintails",
+          0.952377
+        ],
+        [
+          ":d",
+          0.848871
+        ],
+        [
+          "portrait",
+          0.754422
+        ]
+      ],
+      "ratings": {
+        "general": 0.014499,
+        "sensitive": 0.983773,
+        "questionable": 0.000405,
+        "explicit": 7.2e-05
+      },
+      "n_above_0.5": 13
+    }
+  },
+  "parity": {
+    "channel_scale_sanity": {
+      "fixture": "01_portrait.png",
+      "documented": {
+        "channel_order": "RGB",
+        "scale": "[0,1]",
+        "top1_conf": 0.998928
+      },
+      "variants": {
+        "BGR": {
+          "top1_conf": 0.997031
+        },
+        "[0,255] (no /255)": {
+          "top1_conf": 0.803516
+        }
+      }
+    }
+  },
+  "gotchas": [
+    "thresholds.csv holds category-level thresholds only (cols category,name,alpha,threshold,f1,precision,recall; general=0.38, character=0.51, rating=0.24); per-tag cutoffs are selected_tags.csv['best_threshold'] (range 0.01..0.99)",
+    "meta.json: {flops, macs, model_args, model_name, params, pretrained_cfg, train, type} (type=multilabel, params=692617532, flops=1201620803328, model_name=hf-hub:animetimm/convnextv2_huge.dbv4-full); 'tags' is the 12476-name class list",
+    "metrics.json: {test, val} blocks; test={macro_f1, macro_mcc, macro_precision, macro_recall, micro_f1, micro_mcc, micro_precision, micro_recall} (macro_f1=0.5797423720359802, micro_f1=0.6970885992050171); val adds learning_rate, loss, step (training metrics, not needed at inference)",
+    "pytorch_model.bin is a duplicate of model.safetensors (ignored)",
+    "events.out.tfevents.* files are training junk (ignored)",
+    "raw model output is logits (sigmoid not included); apply torch.sigmoid",
+    "batch-of-2 vs single max_abs_diff 1.34e-05 > 1e-5",
+    "probe split into 2 primary shard(s) [a,b] + extras [x] because the sandbox enforces RLIMIT_CPU=600 s per process (hard, not raisable); measured ~56.0 CPU-s/image on 12 threads",
+    "dghs-imgutils NOT required: preprocess.json pipeline re-implemented in scripts/preprocess_lib.py (PIL/numpy only); imgutils is not installed in this env and the probe runs without it"
+  ],
+  "open_questions": [],
+  "probe_fixtures": [
+    "01_portrait.png",
+    "02_landscape.png",
+    "03_square.png",
+    "04_rgba.png",
+    "05_tiny.png",
+    "06_grayscale.png"
+  ],
+  "generated": "2026-12-19 22:18 UTC"
+}

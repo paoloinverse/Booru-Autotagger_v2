@@ -1,0 +1,89 @@
+{
+  "files": {
+    "batching_check.json": {
+      "sha256": "83c81d13e52583604ee13d306366b8370015cd50957f36851c4c1652dafb33ee",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/batching_check.json"
+    },
+    "cpu_profile.json": {
+      "sha256": "297884d0c9f198ae43eeb811a8df045f744cbddb9903c2cb7c260f27e194a670",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/cpu_profile.json"
+    },
+    "download_manifest.json": {
+      "sha256": "4ca986ce816aac30c855348e043e0ef12cc8f4d48d58ef4c5356bd2ba71b8de0",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/download_manifest.json"
+    },
+    "models.yaml": {
+      "sha256": "732f793f2bd8f6f6243e486ee98784e60a3f662a2016934903642743d03f1c2a",
+      "source": "booru_taggers_abstraction_layer_handoff/models.yaml"
+    },
+    "specs/animetimm-caformer-b36.json": {
+      "sha256": "3bba0b231c5aaa214746aea028ecb8457fba90935ec77c86b447a2d129c6c4a6",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/animetimm-caformer-b36.json"
+    },
+    "specs/animetimm-convnextv2-huge.json": {
+      "sha256": "b20625c424bdf7f4cd0cc6eaea2927feaa3082abbf6a054323f0a3b613979c3a",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/animetimm-convnextv2-huge.json"
+    },
+    "specs/animetimm-eva-giant-560.json": {
+      "sha256": "3a8d357cecc2f24fd65009bcf9241981dc23a203a74d82465b373d337b25a609",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/animetimm-eva-giant-560.json"
+    },
+    "specs/animetimm-eva02-large-448.json": {
+      "sha256": "907b174722497ba49634f7b5d8c831a86dce19e31843955e6025a4ce9ee140c5",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/animetimm-eva02-large-448.json"
+    },
+    "specs/animetimm-swinv2-base-256.json": {
+      "sha256": "88cc2ef69342944f2b2dab92f9ee69e8d46a58a4bb365b354d9b79cdc863cf90",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/animetimm-swinv2-base-256.json"
+    },
+    "specs/animetimm-vit-giantopt-siglip-384.json": {
+      "sha256": "6633ee05db0817116eeaa29d7638df999aa0003fd9697277a99fcdbc0baa683f",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/animetimm-vit-giantopt-siglip-384.json"
+    },
+    "specs/ashen-wd-eva02-2026-canary.json": {
+      "sha256": "61ebd442cc0a01eddfb1a21f5546208780a7dddb75f453748b9d475b82d546c1",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/ashen-wd-eva02-2026-canary.json"
+    },
+    "specs/camie-tagger-v2.json": {
+      "sha256": "9eb37ceefc15e0cfb62e26e00f05f4f3d381f62b678861b415ae1fe1354ad9b0",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/camie-tagger-v2.json"
+    },
+    "specs/cl-tagger-v2.json": {
+      "sha256": "ba1ed2dd581090c989c9720017ac09883d69eb7e33f69df9698c38d53937ed4c",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/cl-tagger-v2.json"
+    },
+    "specs/cl-tagger.json": {
+      "sha256": "d77b5761c31466a3ba517882591c5df731e3ce636ada94f4905bb430479fb737",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/cl-tagger.json"
+    },
+    "specs/danbooru-tagger-v1.json": {
+      "sha256": "9f15ede23d46502ad3bb379e61a8c5a8e1b20f81e34226ba4de7e0e50f998de3",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/danbooru-tagger-v1.json"
+    },
+    "specs/pixai-tagger-v1.json": {
+      "sha256": "b6b391c4b16f5b43fea7b3b966f9194b408aac9ec351fbbec0fab26330b5a983",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/pixai-tagger-v1.json"
+    },
+    "specs/wd-convnext-v3.json": {
+      "sha256": "cd737be6876bfcb4c8e43143d8af3cb2365e2a27c3d4fe5bd4c750a6ee10c2de",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/wd-convnext-v3.json"
+    },
+    "specs/wd-eva02-large-v3.json": {
+      "sha256": "13115170744be3d79906e103dc31376dafae2c3dcaabacba9e12e592a15c5f49",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/wd-eva02-large-v3.json"
+    },
+    "specs/wd-swinv2-v3.json": {
+      "sha256": "3d3b1f7cf501643feab2aa4accbf5dce7dc0293a31478c247ca24d98ce6c639c",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/wd-swinv2-v3.json"
+    },
+    "specs/wd-vit-large-v3.json": {
+      "sha256": "886700436b94a12f39dc83cf721afeb8b25cc273d284759910623ad998519d45",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/wd-vit-large-v3.json"
+    },
+    "specs/wd-vit-v3.json": {
+      "sha256": "9b8ecbd6b306cef8406c1890cd253b7c2820f363541c293d93a87ab0bc75f9be",
+      "source": "booru_taggers_abstraction_layer_handoff/reports/specs/wd-vit-v3.json"
+    }
+  },
+  "schema": "booru_dataset_tag_index/v1"
+}

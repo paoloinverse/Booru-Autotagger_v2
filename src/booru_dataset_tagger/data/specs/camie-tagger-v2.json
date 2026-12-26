@@ -1,0 +1,670 @@
+{
+  "schema": "tagger_spec/v1",
+  "slug": "camie-tagger-v2",
+  "repo": "Camais03/camie-tagger-v2",
+  "group_guide": "B",
+  "license": "gpl-3.0",
+  "gated": false,
+  "revision": "7d40c1b85b86ab4f607b2caf26b1b50c99db743e",
+  "local_dir": "models/camie-tagger-v2",
+  "size_gb": 1.7,
+  "files": {
+    "weights": [
+      "camie-tagger-v2.onnx",
+      "camie-tagger-v2.safetensors"
+    ],
+    "config": [
+      "config.json",
+      "config.yaml"
+    ],
+    "preprocess": [],
+    "tags": [
+      "camie-tagger-v2-metadata.json",
+      "game/data/tag_rarity_metadata.json"
+    ],
+    "readme": "README.md",
+    "code": [
+      "app/app.py",
+      "app/run_app.py",
+      "app/utils/__init__.py",
+      "app/utils/file_utils.py",
+      "app/utils/image_processing.py",
+      "app/utils/model_loader.py",
+      "app/utils/onnx_processing.py",
+      "app/utils/ui_components.py",
+      "game/dev_tools.py",
+      "game/essence_generator.py",
+      "game/game.py",
+      "game/game_constants.py",
+      "game/library_system.py",
+      "game/run_game.py",
+      "game/scan_handler.py",
+      "game/series_mosaics.py",
+      "game/state_manager.py",
+      "game/tag_categories.py",
+      "game/tag_mosaic.py",
+      "game/tag_storage.py",
+      "onnx_inference.py",
+      "setup.py"
+    ],
+    "extra": [
+      ".gitattributes",
+      "full_validation_results.json",
+      "game/mosaics/templates/1st_costume_template.png",
+      "game/mosaics/templates/animal_crossing_template.png",
+      "game/mosaics/templates/arknights_template.png",
+      "game/mosaics/templates/azur_lane_template.png",
+      "game/mosaics/templates/blue_archive_template.png",
+      "game/mosaics/templates/boku_no_hero_academia_template.png",
+      "game/mosaics/templates/casual_template.png",
+      "game/mosaics/templates/chainsaw_man_template.png",
+      "game/mosaics/templates/character_extended_template.png",
+      "game/mosaics/templates/company_template.png",
+      "game/mosaics/templates/cosplay_template.png",
+      "game/mosaics/templates/disgaea_template.png",
+      "game/mosaics/templates/disney_template.png",
+      "game/mosaics/templates/dragon_ball_template.png",
+      "game/mosaics/templates/dungeon_and_fighter_template.png",
+      "game/mosaics/templates/elsword_template.png",
+      "game/mosaics/templates/emblem_template.png",
+      "game/mosaics/templates/ensemble_stars!_template.png",
+      "game/mosaics/templates/fate_template.png",
+      "game/mosaics/templates/ff14_template.png",
+      "game/mosaics/templates/fire_emblem_template.png",
+      "game/mosaics/templates/flower_template.png",
+      "game/mosaics/templates/food_template.png",
+      "game/mosaics/templates/genshin_impact_template.png",
+      "game/mosaics/templates/girls'_frontline_template.png",
+      "game/mosaics/templates/girls_und_panzer_template.png",
+      "game/mosaics/templates/granblue_fantasy_template.png",
+      "game/mosaics/templates/honkai_impact_template.png",
+      "game/mosaics/templates/honkai_star_rail_template.png",
+      "game/mosaics/templates/housamo_template.png",
+      "game/mosaics/templates/idolmaster_template.png",
+      "game/mosaics/templates/jojo_template.png",
+      "game/mosaics/templates/kancolle_template.png",
+      "game/mosaics/templates/kemono_friends_template.png",
+      "game/mosaics/templates/kirby_template.png",
+      "game/mosaics/templates/league_of_legends_template.png",
+      "game/mosaics/templates/love_live!_template.png",
+      "game/mosaics/templates/madoka_magica_template.png",
+      "game/mosaics/templates/main_template.gif",
+      "game/mosaics/templates/manga_template.png",
+      "game/mosaics/templates/mega_man_template.png",
+      "game/mosaics/templates/meme_template.png",
+      "game/mosaics/templates/monster_girl_encyclopedia_template.png",
+      "game/mosaics/templates/naruto_template.png",
+      "game/mosaics/templates/new_year_template.png",
+      "game/mosaics/templates/nijisanji_template.png",
+      "game/mosaics/templates/nikke_template.png",
+      "game/mosaics/templates/omori_template.png",
+      "game/mosaics/templates/pokemon_template.png",
+      "game/mosaics/templates/precure_template.png",
+      "game/mosaics/templates/princess_connect!_template.png",
+      "game/mosaics/templates/punishing_gray_raven_template.png",
+      "game/mosaics/templates/ragnarok_online_template.png",
+      "game/mosaics/templates/sailor_moon_template.png",
+      "game/mosaics/templates/sao_template.png",
+      "game/mosaics/templates/sekaiju_template.png",
+      "game/mosaics/templates/senran_kagura_template.png",
+      "game/mosaics/templates/series_template.png",
+      "game/mosaics/templates/show_by_rock!!_template.png",
+      "game/mosaics/templates/skullgirls_template.png",
+      "game/mosaics/templates/sousou_no_frierem_template.png",
+      "game/mosaics/templates/splatoon_template.png",
+      "game/mosaics/templates/stand_template.png",
+      "game/mosaics/templates/street_fighter_template.png",
+      "game/mosaics/templates/style_template.png",
+      "game/mosaics/templates/symbol_template.png",
+      "game/mosaics/templates/tarot_template.png",
+      "game/mosaics/templates/tf2_template.png",
+      "game/mosaics/templates/umamusume_template.png",
+      "game/mosaics/templates/vocaloid_template.png",
+      "game/mosaics/templates/vtuber_template.png",
+      "game/mosaics/templates/warship_girls_r_template.png",
+      "game/mosaics/templates/weapon_template.png",
+      "game/mosaics/templates/wuthering_wave_template.png",
+      "game/mosaics/templates/xenoblade_template.png",
+      "game/series_groups.json",
+      "game/test.ipynb",
+      "images/app_screenshot.png",
+      "images/collect_tags.PNG",
+      "images/dumbbell_plot.png",
+      "images/essence_tab.PNG",
+      "images/lamp_essence.jpg",
+      "images/library.PNG",
+      "images/mosaics.PNG",
+      "images/performance_bar.PNG",
+      "images/tag_results_example.png",
+      "images/training_monitor_overview.png",
+      "images/training_monitor_predictions.png",
+      "images/training_monitor_selection.png",
+      "images/upgrades.PNG",
+      "run_app.bat",
+      "run_game.bat",
+      "run_setup.bat",
+      "training/camie-tagger-v2.ipynb",
+      "training/templates/index.html",
+      "training/val_dataset.csv"
+    ]
+  },
+  "loader": {
+    "framework": "onnxruntime",
+    "strategy": "ort.InferenceSession(camie-tagger-v2.onnx, CPUExecutionProvider); 3 outputs (initial_predictions, refined_predictions, selected_candidates); main = outputs[1] refined_predictions; input NCHW float32 RGB ImageNet-normalized 512x512",
+    "arch": "ImageTagger: vit_base_patch16_384 backbone at 512x512 + cross-attention refinement head",
+    "weights_file": "camie-tagger-v2.onnx",
+    "custom_code": false,
+    "load_seconds": 1.96,
+    "n_params": 143033727,
+    "dtype": "float32",
+    "peak_rss_mb": 1774.9
+  },
+  "preprocess": {
+    "source_of_truth": "models/camie-tagger-v2/app/utils/onnx_processing.py preprocess_image() (duplicated in onnx_inference.py; README 'Preprocessing: Tensor normalization (0-1), ImageNet normalization, resized maintaining original aspect ratio')",
+    "resize_mode": "letterbox_aspect_preserve",
+    "target_size": [
+      512,
+      512
+    ],
+    "interpolation": "lanczos",
+    "pad_color": "(124, 116, 104)",
+    "alpha": "dropped (PIL convert('RGB') on RGBA/P; NOT composited on white)",
+    "channel_order": "RGB",
+    "scale": "[0,1]",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "notes": "PIL open -> RGBA/P convert('RGB') (alpha DROPPED) -> aspect-preserving LANCZOS resize to fit 512 -> center pad 512x512 with RGB (124,116,104) -> /255 -> ImageNet normalize -> NCHW; L/LA converted to RGB here (repo code assumes RGB after the RGBA/P branch); sanity(01_portrait.png): documented RGB/ImageNet top1=0.999762 (n>=0.5=58), BGR top1=0.995166 (top10 overlap 7/10), [0,255 no /255] top1=0.846496 (top10 overlap 1/10)"
+  },
+  "input_tensor": {
+    "name": "input",
+    "layout": "NCHW",
+    "shape": [
+      null,
+      3,
+      512,
+      512
+    ],
+    "dtype": "float32",
+    "shape_raw": [
+      "batch_size",
+      "3",
+      "512",
+      "512"
+    ]
+  },
+  "output": {
+    "names": [
+      "initial_predictions",
+      "refined_predictions",
+      "selected_candidates"
+    ],
+    "shape": [
+      null,
+      70527
+    ],
+    "sigmoid_included": false,
+    "n_classes": 70527,
+    "n_tags_metadata": 70527,
+    "observed_range": [
+      -4.793571,
+      8.342077
+    ],
+    "postprocess": "sigmoid applied to refined_predictions logits (repo code: 1/(1+exp(-x)))",
+    "main_output": "refined_predictions (outputs[1])",
+    "auxiliary_outputs": [
+      {
+        "name": "initial_predictions",
+        "shape": [
+          null,
+          70527
+        ],
+        "observed_range": [
+          -4.793571,
+          2.927092
+        ],
+        "note": "initial_predictions (logits) from the global features, before cross-attention refinement"
+      },
+      {
+        "name": "selected_candidates",
+        "shape": [
+          null,
+          256
+        ],
+        "observed_shape": [
+          1,
+          256
+        ],
+        "dtype": "int64",
+        "note": "selected_candidates: top-256 tag indices fed to the refinement head"
+      }
+    ]
+  },
+  "tags": {
+    "file": "camie-tagger-v2-metadata.json",
+    "format": "json (dataset_info.tag_mapping: idx_to_tag + tag_to_category)",
+    "columns": [
+      "tag",
+      "category"
+    ],
+    "n_tags": 70527,
+    "categories": {
+      "year": 20,
+      "rating": 4,
+      "general": 30841,
+      "character": 26968,
+      "copyright": 5364,
+      "artist": 7007,
+      "meta": 323
+    },
+    "rating_tags": [
+      {
+        "index": 20,
+        "name": "rating_general"
+      },
+      {
+        "index": 21,
+        "name": "rating_sensitive"
+      },
+      {
+        "index": 22,
+        "name": "rating_questionable"
+      },
+      {
+        "index": 23,
+        "name": "rating_explicit"
+      }
+    ],
+    "thresholds": {
+      "file": "full_validation_results.json",
+      "profiles": {
+        "MICRO OPT": 0.6142857142857143,
+        "MACRO OPT": 0.49183673469387756,
+        "BALANCED": 0.6142857142857143
+      },
+      "metadata_recommendation": "Use sigmoid activation and threshold around 0.5",
+      "usage": "macro-optimized ~0.492 (recommended by README), micro-optimized/balanced ~0.614; app has a 0.5 default slider and per-category thresholds"
+    }
+  },
+  "embeddings": {
+    "available": false,
+    "method": "ONNX outputs only initial_predictions/refined_predictions/selected_candidates (no feature output); metadata embedding_dim=768; the torch wrapper (app/utils/model_loader.py) exposes patch features + CLS but is not probed",
+    "dim": 0,
+    "verified": true
+  },
+  "batching": {
+    "supported": true,
+    "dynamic_batch": true,
+    "max_abs_diff_batch2_vs_single": 0.0
+  },
+  "runtime": {
+    "device": "cpu",
+    "threads": 12,
+    "dtype": "float32",
+    "seconds_per_image": 0.8774,
+    "peak_rss_mb": 1889.4,
+    "preprocess_seconds_per_image": 0.0206,
+    "load_cpu_seconds": 2.67,
+    "cpu_seconds_per_image": 8.64,
+    "cpu_seconds_total": 94.59,
+    "total_probe_seconds": 12.6
+  },
+  "outputs": {
+    "01_portrait.png": {
+      "top": [
+        [
+          "1girl",
+          0.999762
+        ],
+        [
+          "solo",
+          0.996042
+        ],
+        [
+          "wikipedia",
+          0.976639
+        ],
+        [
+          "puzzle_piece_hair_ornament",
+          0.974113
+        ],
+        [
+          "wikipe-tan",
+          0.969058
+        ],
+        [
+          "apron",
+          0.964859
+        ],
+        [
+          "pantyhose",
+          0.938285
+        ],
+        [
+          "kasuga_(kasuga39)",
+          0.937784
+        ],
+        [
+          "blue_eyes",
+          0.93205
+        ],
+        [
+          "smile",
+          0.928876
+        ]
+      ],
+      "ratings": {
+        "rating_general": 0.802283,
+        "rating_sensitive": 0.568892,
+        "rating_questionable": 0.182155,
+        "rating_explicit": 0.084515
+      },
+      "n_above_0.5": 58
+    },
+    "02_landscape.png": {
+      "top": [
+        [
+          "1girl",
+          0.99741
+        ],
+        [
+          "solo",
+          0.986072
+        ],
+        [
+          "thighhighs",
+          0.982304
+        ],
+        [
+          "puzzle_piece_hair_ornament",
+          0.972608
+        ],
+        [
+          "wikipedia",
+          0.971891
+        ],
+        [
+          "wikipe-tan",
+          0.970609
+        ],
+        [
+          "blue_hair",
+          0.962157
+        ],
+        [
+          "kasuga_(kasuga39)",
+          0.938093
+        ],
+        [
+          "twintails",
+          0.912489
+        ],
+        [
+          "apron",
+          0.870504
+        ]
+      ],
+      "ratings": {
+        "rating_general": 0.571953,
+        "rating_sensitive": 0.742533,
+        "rating_questionable": 0.313194,
+        "rating_explicit": 0.222459
+      },
+      "n_above_0.5": 69
+    },
+    "03_square.png": {
+      "top": [
+        [
+          "wikipedia",
+          0.992802
+        ],
+        [
+          "puzzle_piece_hair_ornament",
+          0.991684
+        ],
+        [
+          "wikipe-tan",
+          0.991395
+        ],
+        [
+          "kasuga_(kasuga39)",
+          0.973532
+        ],
+        [
+          "blue_hair",
+          0.909579
+        ],
+        [
+          "smile",
+          0.901806
+        ],
+        [
+          "twintails",
+          0.89719
+        ],
+        [
+          "open_mouth",
+          0.877869
+        ],
+        [
+          "blue_eyes",
+          0.864385
+        ],
+        [
+          "1girl",
+          0.842744
+        ]
+      ],
+      "ratings": {
+        "rating_general": 0.719512,
+        "rating_sensitive": 0.636928,
+        "rating_questionable": 0.150387,
+        "rating_explicit": 0.123259
+      },
+      "n_above_0.5": 59
+    },
+    "04_rgba.png": {
+      "top": [
+        [
+          "monochrome",
+          0.998908
+        ],
+        [
+          "1girl",
+          0.995612
+        ],
+        [
+          "greyscale",
+          0.992527
+        ],
+        [
+          "solo",
+          0.973514
+        ],
+        [
+          "puzzle_piece_hair_ornament",
+          0.966656
+        ],
+        [
+          "wikipedia",
+          0.965118
+        ],
+        [
+          "wikipe-tan",
+          0.963396
+        ],
+        [
+          "smile",
+          0.94986
+        ],
+        [
+          "open_mouth",
+          0.939563
+        ],
+        [
+          "kasuga_(kasuga39)",
+          0.929674
+        ]
+      ],
+      "ratings": {
+        "rating_general": 0.770521,
+        "rating_sensitive": 0.58746,
+        "rating_questionable": 0.334235,
+        "rating_explicit": 0.187226
+      },
+      "n_above_0.5": 57
+    },
+    "05_tiny.png": {
+      "top": [
+        [
+          "wikipedia",
+          0.966773
+        ],
+        [
+          "1girl",
+          0.921074
+        ],
+        [
+          "blue_hair",
+          0.90418
+        ],
+        [
+          "rating_general",
+          0.896411
+        ],
+        [
+          "solo",
+          0.80346
+        ],
+        [
+          "hair_ornament",
+          0.802448
+        ],
+        [
+          "unconventional_media",
+          0.736117
+        ],
+        [
+          "hair_flower",
+          0.686165
+        ],
+        [
+          "commentary",
+          0.675507
+        ],
+        [
+          "open_mouth",
+          0.674084
+        ]
+      ],
+      "ratings": {
+        "rating_general": 0.896411,
+        "rating_sensitive": 0.455845,
+        "rating_questionable": 0.322644,
+        "rating_explicit": 0.234691
+      },
+      "n_above_0.5": 38
+    },
+    "06_grayscale.png": {
+      "top": [
+        [
+          "monochrome",
+          0.998994
+        ],
+        [
+          "greyscale",
+          0.989317
+        ],
+        [
+          "open_mouth",
+          0.989173
+        ],
+        [
+          "smile",
+          0.987243
+        ],
+        [
+          "twintails",
+          0.956501
+        ],
+        [
+          "1girl",
+          0.936013
+        ],
+        [
+          ":d",
+          0.88431
+        ],
+        [
+          "looking_at_viewer",
+          0.848751
+        ],
+        [
+          "wings",
+          0.839984
+        ],
+        [
+          "collarbone",
+          0.816006
+        ]
+      ],
+      "ratings": {
+        "rating_general": 0.578584,
+        "rating_sensitive": 0.712565,
+        "rating_questionable": 0.337927,
+        "rating_explicit": 0.148811
+      },
+      "n_above_0.5": 38
+    }
+  },
+  "parity": {
+    "channel_scale_sanity": {
+      "fixture": "01_portrait.png",
+      "documented": {
+        "channel_order": "RGB",
+        "scale": "[0,1]",
+        "top1_conf": 0.999762,
+        "n_above_0.5": 58
+      },
+      "variants": {
+        "BGR": {
+          "top1_conf": 0.995166,
+          "top10_overlap_vs_documented": 7,
+          "n_above_0.5": 61
+        },
+        "[0,255] (no /255)": {
+          "top1_conf": 0.846496,
+          "top10_overlap_vs_documented": 1,
+          "n_above_0.5": 91
+        }
+      }
+    }
+  },
+  "gotchas": [
+    "camie-tagger-v2-metadata.json model_info: architecture=ImageTagger with Vision Transformer, backbone=vit_base_patch16_384, backbone_parameters=86434560, embedding_dim=768, feature_map_size=32, img_size=512, num_attention_heads=16, patch_size=16, tag_context_size=256, total_parameters=143033727; dataset_info total_tags=70527, categories=['general', 'rating', 'meta', 'year', 'character', 'artist', 'copyright']; output_spec = initial_predictions [batch,70527] logits, refined_predictions [batch,70527] logits (main), selected_candidates [batch,256] int64; usage: Apply sigmoid to get probabilities",
+    "preprocess source of truth = app/utils/onnx_processing.py preprocess_image() (duplicated in onnx_inference.py): aspect-preserving LANCZOS resize to fit 512 -> center pad (124,116,104) -> ImageNet normalize (mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225]) -> NCHW RGB",
+    "RGBA/P -> PIL convert('RGB') DROPS alpha instead of compositing on white (fixture 04_rgba has 71% transparent pixels with RGB~1 -> near-black background); differs from WD/animetimm white composite; fixture 06 is mode L -> converted to RGB here (repo code leaves L untouched)",
+    "main output = refined_predictions (outputs[1]); initial_predictions (outputs[0]) are pre-refinement logits; selected_candidates (outputs[2]) [batch,256] int64 = top-256 candidate tag indices fed to the refinement head; apply sigmoid to refined logits (repo code)",
+    "7 lowercase tag categories (artist=7,007, character=26,968, copyright=5,364, general=30,841, meta=323, rating=4, year=20); rating tags are rating_general/sensitive/questionable/explicit at indices 20-23 (not 0-3 like WD)",
+    "thresholds: full_validation_results.json overall profiles BALANCED=0.614286, MACRO OPT=0.491837, MICRO OPT=0.614286; README recommends macro-optimized ~0.492; metadata usage threshold_recommendation=Use sigmoid activation and threshold around 0.5; app has per-category thresholds",
+    "safetensors alternative camie-tagger-v2.safetensors (572 MB, 143,033,727 params, header metadata matches metadata json) needs repo code app/utils/model_loader.py (ImageTagger class) \u2014 torch path NOT probed (ONNX canonical); config.json default_model=camie-tagger-v2-onnx",
+    "repo includes game/ assets, training/ notebook, images/, setup.py and run_*.bat \u2014 ignored for inference"
+  ],
+  "open_questions": [],
+  "probe_fixtures": [
+    "01_portrait.png",
+    "02_landscape.png",
+    "03_square.png",
+    "04_rgba.png",
+    "05_tiny.png",
+    "06_grayscale.png"
+  ],
+  "generated": "2026-12-20 01:06 UTC"
+}

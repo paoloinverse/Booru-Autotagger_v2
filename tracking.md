@@ -54,3 +54,9 @@ Entry format: `## [YYYY-MM-DD HH:MM UTC] <id>/<phase> — <title>` followed by `
 - result: prompt ready to hand to the next chat; no subplan 02 code written, no handoff edit, no token read or printed
 - artifacts: `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan01.md`, `tracking.md`
 - next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 02 (`plan/02_model_spec_registry.md`)
+
+## [2026-12-26 12:19 UTC] 04/start — subplan 02: model spec registry
+- did: started session 3; read `PLAN.md` §0/§0.1/§3/§5, `plan/02_model_spec_registry.md`, `DESIGN.md` §2/§3.1/§14, `DECISION_LOG.md` D-015/D-016, `LEARNINGS.md`, the tail of `tracking.md`, `SESSIONS.md` and the handoff spec cards/manifests
+- result: subplan 01 DONE and pushed; workspace clean; `data/` currently has only `__init__.py`; no token value read or printed
+- artifacts: none yet
+- next: `scripts/sync_model_specs.py` + bundled data/INDEX; `core/{model_specs,categories,registry}.py`; tests; checklist + status; commit/push
