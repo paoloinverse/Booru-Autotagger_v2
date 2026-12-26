@@ -151,3 +151,5 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** None that need a decision. One spec-text slip noted (not a behaviour choice): SPEC §1.2 says "only WD v3 is NHWC; the other 16 are NCHW", but there are 5 WD v3 repos — the cards have 5 NHWC and 12 NCHW, and the code follows the cards (recorded in `LEARNINGS.md`).
 
 **First step for the next session.** Start subplan 06 (`plan/06_abstraction_decoders_embeddings.md`): 5 decoders, sigmoid policy, threshold artifacts, embeddings, adapter registry.
+
+**Follow-up (2026-12-26, same chat).** The subplan 05 prompt was archived to `old/NEXT_CHAT_PROMPT_subplan05.md` and the subplan 06 prompt written to `NEXT_CHAT_PROMPT.md` (decoders, thresholds, embeddings, adapters — session 7). No code changed.
