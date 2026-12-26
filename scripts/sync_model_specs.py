@@ -2,9 +2,13 @@
 """Copy the measured model facts from the handoff into the package.
 
 The handoff directory is read-only evidence: this script only reads from it.
-It copies the 17 spec cards and the four manifests into
+It copies the 17 spec cards and the five manifests into
 ``src/booru_dataset_tagger/data/`` and writes a deterministic ``INDEX.json``
 with a sha256 and the handoff source path for every bundled file.
+
+``recon/hf_inventory.json`` carries the per-file sizes the smart inspection
+(``core/model_store.py``) compares against; ``download_manifest.json`` is
+aggregate-only.
 
 Usage::
 
@@ -32,6 +36,7 @@ MANIFESTS = {
     "cpu_profile.json": HANDOFF / "reports" / "cpu_profile.json",
     "download_manifest.json": HANDOFF / "reports" / "download_manifest.json",
     "batching_check.json": HANDOFF / "reports" / "batching_check.json",
+    "hf_inventory.json": HANDOFF / "recon" / "hf_inventory.json",
 }
 
 

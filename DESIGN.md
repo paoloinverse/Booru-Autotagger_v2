@@ -92,6 +92,7 @@ src/booru_dataset_tagger/
     __init__.py          bundled-data package marker
     specs/*.json         17 spec cards (D-015)
     models.yaml  cpu_profile.json  download_manifest.json  batching_check.json
+    hf_inventory.json    per-file HF API sizes (recon/hf_inventory.json; model_store)
     INDEX.json           sha256 per bundled file
 scripts/                 sync_model_specs.py  check_env.py  download_models.py
                          load_check.py  pipeline_check.py
@@ -322,17 +323,23 @@ Cancellation is graceful: the in-flight image finishes, the loop exits between i
 
 ### 7.1 `ModelStore` (`core/model_store.py`)
 
-`ModelStore(root).inspect()` → `dict[slug, ModelState]` with `status ∈ {ready, incomplete, unknown, invalid}` and a reason. Signature detection per family (SPEC §1.2 *Smart inspection*): animetimm `model.safetensors` + `preprocess.json` + `selected_tags.csv`; WD v3 `model.onnx` + `selected_tags.csv`; cl-tagger `cl_tagger_1_02/tag_mapping.json`; camie `camie-tagger-v2-metadata.json`; pixai `config.json` + `tagger_pipeline.py`; danbooru `onnx/model_prob.onnx`; cl-tagger-v2 `v2_01a/model_vocabulary.json` + `model.onnx.data`.
+`ModelStore(root).inspect()` → `dict[slug, ModelState]` with `ModelState(status, path, missing, reason, n_tags_found, size_bytes)`; `status ∈ {ready, incomplete, invalid}` for the 17 known slugs and `unknown` for unrecognised folders (`custom:<folder>`). `root` defaults to `paths.default_model_dir()`. Family signature detection (SPEC §1.2 *Smart inspection*), most specific first: cl-tagger-v2 `v2_01a/model_vocabulary.json` + `v2_01a/model.onnx.data`; cl-tagger `cl_tagger_1_02/tag_mapping.json`; camie `camie-tagger-v2-metadata.json`; pixai `config.json` + `tagger_pipeline.py`; danbooru `onnx/model_prob.onnx`; animetimm `model.safetensors` + `preprocess.json` + `selected_tags.csv`; WD v3 `model.onnx` + `selected_tags.csv`; ashen `model.safetensors` + `selected_tags.csv` (no `preprocess.json`, no `model.onnx`; D-031). The order resolves the overlaps: animetimm models that also ship `model.onnx` stay animetimm, and WD v3 repos that also ship `model.safetensors` stay WD v3.
 
-Validation = primary weights present + file sizes within tolerance of the bundled `download_manifest.json` + tag metadata parses to the expected `n_tags`. **Read-only**: it never moves or deletes files. An HF cache layout (`models--<org>--<repo>/snapshots/<rev>/`) is recognised and used in place.
+Required files per family = signature + canonical loader weights + tag metadata (de-duplicated): animetimm `model.safetensors`, `preprocess.json`, `selected_tags.csv`; WD v3 `model.onnx`, `selected_tags.csv`; ashen `model.safetensors`, `selected_tags.csv`; danbooru `onnx/model_prob.onnx`, `selected_tags.csv`; cl-tagger `cl_tagger_1_02/model.onnx`, `cl_tagger_1_02/tag_mapping.json`; camie `camie-tagger-v2.onnx`, `camie-tagger-v2-metadata.json`; pixai `model.safetensors`, `config.json`, `tagger_pipeline.py`; cl-tagger-v2 the six `v2_01a` weight files (`model.onnx`, `model.onnx.data` and the four `model_split_files` parts) + `v2_01a/model_vocabulary.json` — the external `.data` is mandatory. Alternates/duplicates (`pytorch_model.bin`, `model.msgpack`, tfevents, `model.safetensors` for WD v3, `onnx/model.onnx` for danbooru, `model_optimized.onnx` for cl-tagger) are never required and never invalidate a folder.
 
-`unknown` folders that contain a weights file are offered as a **custom model** (D-028): the user picks a backend family, a preprocessing recipe (with editable controls), a tag file + column format, rating indices and category map; stored as `custom:<folder>` in the config.
+Validation = every required file present (else `incomplete` with `missing`) + every required file's size within the named tolerance of the per-file size in the bundled `data/hf_inventory.json` (copy of the handoff's `recon/hf_inventory.json`, the only source of per-file sizes — `download_manifest.json` is aggregate-only) + the tag metadata parses to the expected `n_tags` (`selected_tags.csv` data rows; `idx -> {tag, category}` for cl-tagger; `dataset_info.tag_mapping.idx_to_tag` for camie; `tags[]` for pixai; `idx_to_tag` for cl-tagger-v2). **Size tolerance:** `SIZE_TOLERANCE_RATIO = 1e-6`, `SIZE_TOLERANCE_BYTES = 0`; `size_within_tolerance(actual, expected)` allows `max(SIZE_TOLERANCE_BYTES, int(expected * SIZE_TOLERANCE_RATIO))` bytes (0 bytes below ~1 MB). Expected sizes are exact HF API byte counts and a complete download matches them byte-for-byte, so the window only absorbs filesystem/export rounding and cannot mask a truncated download (an interrupted download keeps the `.incomplete` suffix or is short by whole chunks — kilobytes to gigabytes). **Read-only**: it never moves, copies or deletes files.
+
+Layouts: `<root>/<slug>/` (`download_models.py`), `<root>/<repo-basename>/`, and the HF cache layout `models--<org>--<repo>/snapshots/<rev>/` (revision = the card's `revision` when present, else the single snapshot, else the newest); the snapshot path is returned in place, never copied.
+
+`unknown` folders (direct subfolders with a weights file — `.onnx`, `.safetensors`, `.bin`, `.pt`, `.pth`, `.ckpt`, `.msgpack` — and no known signature) are reported as `custom:<folder>` and offered as a **custom model** (D-028): the user picks a backend family, a preprocessing recipe (with editable controls), a tag file + column format, rating indices and category map; stored as `custom:<folder>` in the config. `ModelStore.custom_candidates()` returns the `CustomModelSpec` placeholders (the dialog is subplan 15); empty/non-model folders are ignored.
+
+CLI: `python -m booru_dataset_tagger.core.model_store --inspect DIR` prints the table (slug, status, path, reason/missing, n_tags, size).
 
 ### 7.2 `core/download.py` (D-022, D-023)
 
 * Token order: GUI field (session only) → `HF_TOKEN` → `HF_token.txt` (workspace root or next to the config). Registered with the log redaction filter; never in logs/config/dialogs.
 * `snapshot_download(repo_id, local_dir=<root>/<slug>, allow_patterns=…, token=…)` in a worker thread; cache under `<root>/.hf_cache`; progress callback `(bytes_done, bytes_total)`; cancel.
-* Verification after download: per-file sizes vs `download_manifest.json` → `ok` / `incomplete` / `error` with `missing`, `size_mismatches`, `extra` (same model as `reports/download_manifest.json`). Gated denial (401/403) → `gated_denied` with an actionable message.
+* Verification after download: per-file sizes vs the bundled `hf_inventory.json` → `ok` / `incomplete` / `error` with `missing`, `size_mismatches`, `extra` (same status model as `reports/download_manifest.json`). Gated denial (401/403) → `gated_denied` with an actionable message.
 
 ## 8. Configuration persistence — `core/config.py` (D-021)
 
@@ -453,13 +460,13 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–02 (skeleton, model facts registry) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–03 (skeleton, model facts registry, model library inspection) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
 | skeleton, entry point, logging | `app.py`, `paths.py`, `logsetup.py` | 01 | DONE |
 | model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | DONE |
-| model library inspection | `core/model_store.py` | 03 | TODO |
+| model library inspection | `core/model_store.py` | 03 | DONE |
 | downloads | `core/download.py` | 04 | TODO |
 | preprocessing, layout, backends | `core/preprocess.py`, `core/layout.py`, `core/backends/` | 05 | TODO |
 | decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py` | 06 | TODO |

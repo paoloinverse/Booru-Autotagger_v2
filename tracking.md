@@ -73,3 +73,9 @@ Entry format: `## [YYYY-MM-DD HH:MM UTC] <id>/<phase> — <title>` followed by `
 - result: prompt ready to hand to the next chat; no subplan 03 code written, no handoff edit, no token read or printed
 - artifacts: `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan02.md`, `tracking.md`
 - next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 03 (`plan/03_model_library.md`)
+
+## [2026-12-26 12:41 UTC] 05/start — subplan 03: model library (storage, smart inspection, validation)
+- did: started session 4; read `PLAN.md` §0/§0.1/§3/§5, `plan/03_model_library.md`, `DESIGN.md` §2/§7.1/§7.2/§14, `DECISION_LOG.md` D-028, `LEARNINGS.md`, the tail of `tracking.md`, `SESSIONS.md`, `SPEC.md` §1.1–§1.2, the handoff `reports/download_manifest.json`, `recon/hf_inventory.json`, `reports/specs/*.json` (`files`/`tags`/`loader`), `models.yaml`, `docs/model_matrix.md` and the model cards
+- result: subplans 01–02 DONE, working tree clean, 44 tests pass; no weights on disk; `download_manifest.json` is aggregate-only while per-file sizes are in `recon/hf_inventory.json` (17 repos, 336 files); SPEC lists 7 signatures but 8 n_tags values (ashen has no signature entry — to handle + record)
+- artifacts: none yet
+- next: bundle `hf_inventory.json` via `scripts/sync_model_specs.py`; write `core/model_store.py`, `tests/test_model_store.py`; CLI output; checklist + status; commit/push

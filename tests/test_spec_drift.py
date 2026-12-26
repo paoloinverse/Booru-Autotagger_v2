@@ -16,6 +16,7 @@ HANDOFF = ROOT / "booru_taggers_abstraction_layer_handoff"
 DATA = ROOT / "src" / "booru_dataset_tagger" / "data"
 SCRIPT = ROOT / "scripts" / "sync_model_specs.py"
 MANIFESTS = ("cpu_profile.json", "download_manifest.json", "batching_check.json")
+INVENTORY = "hf_inventory.json"
 
 
 def _sources() -> dict[str, Path]:
@@ -27,12 +28,13 @@ def _sources() -> dict[str, Path]:
     sources["models.yaml"] = HANDOFF / "models.yaml"
     for name in MANIFESTS:
         sources[name] = HANDOFF / "reports" / name
+    sources[INVENTORY] = HANDOFF / "recon" / INVENTORY
     return sources
 
 
 def test_bundled_copies_are_byte_identical_to_handoff() -> None:
     sources = _sources()
-    assert len(sources) == 21
+    assert len(sources) == 22
     for relative, source in sources.items():
         bundled = DATA / relative
         assert bundled.is_file(), relative
@@ -82,6 +84,8 @@ def _copy_minimal_handoff(destination: Path) -> None:
     shutil.copy2(HANDOFF / "models.yaml", handoff / "models.yaml")
     for name in MANIFESTS:
         shutil.copy2(HANDOFF / "reports" / name, handoff / "reports" / name)
+    (handoff / "recon").mkdir()
+    shutil.copy2(HANDOFF / "recon" / INVENTORY, handoff / "recon" / INVENTORY)
     for card in sorted((HANDOFF / "reports" / "specs").glob("*.json")):
         shutil.copy2(card, handoff / "reports" / "specs" / card.name)
 

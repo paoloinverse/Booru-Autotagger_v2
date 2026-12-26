@@ -12,6 +12,10 @@
       "sha256": "4ca986ce816aac30c855348e043e0ef12cc8f4d48d58ef4c5356bd2ba71b8de0",
       "source": "booru_taggers_abstraction_layer_handoff/reports/download_manifest.json"
     },
+    "hf_inventory.json": {
+      "sha256": "b8dddda6157493fa3c0bd8b05556e26c926475e37b47fd7f5ed2663d5255c7ec",
+      "source": "booru_taggers_abstraction_layer_handoff/recon/hf_inventory.json"
+    },
     "models.yaml": {
       "sha256": "732f793f2bd8f6f6243e486ee98784e60a3f662a2016934903642743d03f1c2a",
       "source": "booru_taggers_abstraction_layer_handoff/models.yaml"

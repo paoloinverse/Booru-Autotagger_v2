@@ -39,6 +39,7 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 | D-028 | 2026-12-25 | What an `unknown` model folder becomes (custom model) | accepted |
 | D-029 | 2026-12-25 | cl-tagger-v2 calibration table: parsed, not applied | accepted |
 | D-030 | 2026-12-25 | Threshold precedence order (per-tag layer above the user category value) | accepted |
+| D-031 | 2026-12-26 | ashen family signature (omitted from the SPEC §1.2 signature list) | proposed |
 
 ---
 
@@ -312,3 +313,12 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 - **Consequences:** `thresholds.resolve()` is the single place that encodes the chain; a test covers all five levels.
 - **Confirmed:** 2026-12-26 by the user — the `best_threshold` layer stays above a user-set category value; its effect on result quality will be judged during the user's own testing.
 - **Source:** `SPEC.md` §1.2 *Decoding, thresholds and MCut*. Affects `plan/06`, `plan/07`, `plan/15`.
+
+## D-031 — ashen family signature (omitted from the SPEC §1.2 signature list)
+
+- **Date:** 2026-12-26 · **Status:** proposed (raised while implementing subplan 03; awaiting the user's review)
+- **Context:** `SPEC.md` §1.2 *Smart inspection* lists seven family signatures, but its validation sentence lists eight `n_tags` values — `16,473 ashen` has no signature in the list. The ashen card's `files` block is `model.safetensors`, `config.json`, `export.json`, `selected_tags.csv` (no `preprocess.json`, no `model.onnx`), so none of the seven listed signatures matches an ashen folder: animetimm requires `preprocess.json`, WD v3 requires `model.onnx`. Without an eighth signature the `ashen-wd-eva02-2026-canary` folder cannot be recognised or validated, and the 17-model registry would only ever see 16 models.
+- **Decision:** treat ashen as its own family signature `model.safetensors` + `selected_tags.csv` (expected `n_tags` 16,473), checked after animetimm and WD v3 so the overlaps resolve correctly (animetimm models that also ship `model.onnx` stay animetimm; WD v3 repos that also ship `model.safetensors` stay WD v3). The seven SPEC signatures are unchanged.
+- **Alternatives considered:** folding ashen into WD v3 (rejected: ashen has no `model.onnx`, loads via timm/safetensors, and its 16,473 tags differ from WD v3's 10,861); leaving ashen unrecognised (rejected: the SPEC n_tags list explicitly names ashen and the registry contains the model).
+- **Consequences:** `core/model_store.py` carries eight family entries (`FAMILIES` / `FAMILY_ORDER`); the plan's "7 family signatures" checklist is met by the seven SPEC signatures plus ashen; the user should confirm or amend the ashen signature.
+- **Source:** `SPEC.md` §1.2 *Models: fetching, storage, inspection*; spec card `ashen-wd-eva02-2026-canary.json` `files`; `plan/03_model_library.md`. Affects `plan/03`, `plan/15`.
