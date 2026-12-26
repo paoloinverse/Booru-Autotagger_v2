@@ -48,3 +48,9 @@ Entry format: `## [YYYY-MM-DD HH:MM UTC] <id>/<phase> — <title>` followed by `
 - result: `pytest` → `23 passed, 1 warning`; `git grep -I -F -q -f HF_token.txt` / `GITHUB_token.txt` no match (exit 1); `git log --all -p | grep -q -F -f ...` no match (exit 1); `git diff --stat c38eacc..HEAD -- booru_taggers_abstraction_layer_handoff` empty; `git status` clean; `git ls-remote origin` (before this log commit) → `9a82413987cd4c32b3afd1fb7540e5070b76687c refs/heads/main`
 - artifacts: `.gitignore`, `tracking.md`
 - next: stop and report for review; next subplan is 02
+
+## [2026-12-26 09:43 UTC] 03/prompt — NEXT_CHAT_PROMPT for subplan 02
+- did: archived the subplan 01 prompt to `old/NEXT_CHAT_PROMPT_subplan01.md` and wrote `NEXT_CHAT_PROMPT.md` for session 3 (subplan 02, model spec registry): context, workspace state, read-first list, deliverables, traps (final group vs `group_guide`, category shapes, `gated` normalisation, `INDEX.json` drift guard), rules, push notes and definition of done
+- result: prompt ready to hand to the next chat; no subplan 02 code written, no handoff edit, no token read or printed
+- artifacts: `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan01.md`, `tracking.md`
+- next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 02 (`plan/02_model_spec_registry.md`)
