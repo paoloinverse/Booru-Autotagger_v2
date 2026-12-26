@@ -67,3 +67,9 @@ Entry format: `## [YYYY-MM-DD HH:MM UTC] <id>/<phase> — <title>` followed by `
 - result: token checks `git grep -I -F -q -f HF_token.txt` / `GITHUB_token.txt` no match (exit 1) and `git log --all -p | grep -q -F -f ...` no match (exit 1); handoff diff empty; commit `a2a64c1` (`subplan 02: model spec registry`); docs follow-up committed and pushed
 - artifacts: `scripts/sync_model_specs.py`, `src/booru_dataset_tagger/data/{specs/*.json,models.yaml,cpu_profile.json,download_manifest.json,batching_check.json,INDEX.json}`, `core/{model_specs,categories,registry}.py`, `tests/{test_model_specs,test_registry,test_categories,test_placement_rule,test_spec_drift}.py`, `plan/02_model_spec_registry.md` (all boxes ticked), `PLAN.md` row 02 DONE, `DESIGN.md` §14 row DONE, `LEARNINGS.md` final-group/category bullets, `SESSIONS.md` session 3; handoff untouched
 - next: subplan 03 (`plan/03_model_library.md`) — model storage, smart inspection, validation states, HF cache layout; do not start 04 (downloads) yet
+
+## [2026-12-26 12:30 UTC] 04/prompt — NEXT_CHAT_PROMPT for subplan 03
+- did: archived the subplan 02 prompt to `old/NEXT_CHAT_PROMPT_subplan02.md` and wrote `NEXT_CHAT_PROMPT.md` for session 4 (subplan 03, model library): context, workspace state, read-first list, deliverables, traps (aggregate-only `download_manifest.json` vs per-file sizes in `recon/hf_inventory.json`, cl-tagger-v2 `.data`/split files, heterogeneous tag metadata formats, read-only inspection, tolerance constant), rules, push notes and definition of done
+- result: prompt ready to hand to the next chat; no subplan 03 code written, no handoff edit, no token read or printed
+- artifacts: `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan02.md`, `tracking.md`
+- next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 03 (`plan/03_model_library.md`)
