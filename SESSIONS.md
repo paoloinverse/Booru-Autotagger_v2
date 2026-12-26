@@ -78,3 +78,25 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** None. No spec ambiguity arose; no new `DECISION_LOG.md` entry was needed.
 
 **First step for the next session.** Start subplan 03 (`plan/03_model_library.md`): model storage directory, smart inspection, validation states, HF cache layout.
+
+---
+
+## Session 4 — 2026-12-26 — subplan 03: model library (storage, smart inspection, validation)
+
+**Goal.** Execute `plan/03_model_library.md` end to end: a read-only `ModelStore(root)` that finds the 17 known models in a storage directory (slug dir, repo-name dir, HF cache snapshot), validates them (`ready` / `incomplete` / `invalid`), reports unknown folders with a weights file as `custom:<folder>` custom-model candidates (D-028), and prints the table from a CLI.
+
+**What was asked.** Follow the subplan checklist and session rules: tick every box only with evidence, append start/end entries to `tracking.md`, update `PLAN.md` and the subplan `Status:` lines, add a `SESSIONS.md` entry, never edit the handoff, never echo tokens, no network/downloads, no code outside subplan 03.
+
+**What was done.**
+- Bundled per-file sizes: `scripts/sync_model_specs.py` now copies `recon/hf_inventory.json` → `data/hf_inventory.json` (the manifest `download_manifest.json` is aggregate-only); `INDEX.json` has 22 entries; `tests/test_spec_drift.py` updated (22 files, minimal handoff copy includes `recon/`).
+- `core/model_store.py`: `ModelStore(root)` (default `paths.default_model_dir()`), `inspect() -> dict[str, ModelState]`, `ModelState(status, path, missing, reason, n_tags_found, size_bytes)`, `ModelStatus`, 8 `FAMILIES` (the 7 SPEC §1.2 signatures + ashen, D-031) in most-specific-first order, `detect_family`, `read_n_tags` for the 5 tag metadata formats (CSV rows; cl-tagger `idx -> {tag, category}`; camie `dataset_info.tag_mapping.idx_to_tag`; pixai `tags[]`; cl-tagger-v2 `idx_to_tag`), per-file size check against `hf_inventory.json` with `SIZE_TOLERANCE_RATIO = 1e-6` / `SIZE_TOLERANCE_BYTES = 0`, HF cache `models--<org>--<repo>/snapshots/<rev>/` used in place (card revision preferred), `unknown` folders → `custom:<folder>` + `CustomModelSpec` + `custom_candidates()`, CLI `python -m booru_dataset_tagger.core.model_store --inspect DIR`.
+- `tests/test_model_store.py`: 62 tests — synthetic sparse trees for all 17 slugs, all 8 signatures + priority overlaps, incomplete/invalid reasons, tolerance, HF cache (blobs + symlinks, revision preference), unknown/empty folders, read-only snapshot, tag parsers, CLI.
+- `pytest` → **106 passed** (44 existing + 62 new); `sync_model_specs.py --check` → `OK: 22 bundled files match INDEX.json and their handoff sources`; CLI output recorded in `tracking.md` (17 known rows + `custom:mystery-model`; empty folder ignored).
+- **D-031 (proposed):** SPEC §1.2 lists 7 signatures but 8 `n_tags` values; ashen's card has `model.safetensors` + `selected_tags.csv` (no `preprocess.json`, no `model.onnx`) → added as an 8th family signature; the user should confirm or amend.
+- Commit `5ddbd16` (`subplan 03: model library inspection`) pushed to `main`; `git ls-remote` shows `5ddbd16… refs/heads/main`.
+
+**Files touched.** `src/booru_dataset_tagger/core/model_store.py`, `src/booru_dataset_tagger/data/{hf_inventory.json,INDEX.json}`, `scripts/sync_model_specs.py`, `tests/{test_model_store,test_spec_drift}.py`, `plan/03_model_library.md`, `PLAN.md`, `DESIGN.md`, `LEARNINGS.md`, `DECISION_LOG.md`, `SESSIONS.md`, `tracking.md`; handoff untouched.
+
+**Open questions.** D-031 (`proposed`) — ashen's family signature (omitted from SPEC §1.2's 7-signature list). Everything else follows the SPEC and the handoff evidence.
+
+**First step for the next session.** Review/confirm D-031, then start subplan 04 (`plan/04_model_downloads.md`): gated, resumable, verified downloads into the model storage directory (needs disk + the HF token).

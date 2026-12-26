@@ -83,7 +83,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 |---|---|---|---|---|
 | 01 | [Project skeleton](plan/01_project_skeleton.md) | DONE | — | evidence: `plan/01_project_skeleton.md` checklist (all boxes); pytest 23 passed; commit `c38eacc` pushed to `main` |
 | 02 | [Model spec registry](plan/02_model_spec_registry.md) | DONE | 01 | evidence: `plan/02_model_spec_registry.md` checklist (all boxes); `sync_model_specs.py --check` OK; pytest 44 passed; commit `a2a64c1` |
-| 03 | [Model library](plan/03_model_library.md) | DONE | 01, 02 | evidence: `plan/03_model_library.md` checklist (all boxes); `sync_model_specs.py --check` OK (22 files); pytest 106 passed; commit `subplan 03: model library inspection` |
+| 03 | [Model library](plan/03_model_library.md) | DONE | 01, 02 | evidence: `plan/03_model_library.md` checklist (all boxes); `sync_model_specs.py --check` OK (22 files); pytest 106 passed; commit `5ddbd16` pushed to `main` |
 | 04 | [Model downloads](plan/04_model_downloads.md) | TODO | 01, 02, 03 | |
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | TODO | 01, 02 (04 for acceptance) | |
 | 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | TODO | 02, 05 | |
