@@ -102,3 +102,26 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **First step for the next session.** Review/confirm D-031, then start subplan 04 (`plan/04_model_downloads.md`): gated, resumable, verified downloads into the model storage directory (needs disk + the HF token).
 
 **Follow-up (2026-12-26, same chat).** The user confirmed D-031 (ashen's 8th family signature) — `DECISION_LOG.md` is now `accepted` and `PLAN.md` §6 records it. The subplan 03 prompt was archived to `old/NEXT_CHAT_PROMPT_subplan03.md` and the next-chat prompt for session 5 (subplan 04, model downloads) was written to `NEXT_CHAT_PROMPT.md`. No code changed.
+
+---
+
+## Session 5 — 2026-12-26 — subplan 04: model downloads (gated, resumable, verified)
+
+**Goal.** Execute `plan/04_model_downloads.md` end to end: `TokenSource` (D-022), `download_model` via `snapshot_download(local_dir=…)` with the cache derived from the store (D-023/D-032), per-file verification against the bundled `hf_inventory.json` with the handoff manifest's record shape, a `scripts/download_models.py` CLI, tests, and the live evidence runs — including `--all` 17/17.
+
+**What was asked.** Follow the subplan checklist and session rules: tick every box only with evidence, append start/end entries to `tracking.md`, update `PLAN.md` and the subplan `Status:` lines, add a `SESSIONS.md` entry, never edit the handoff, never echo tokens, no code outside subplan 04.
+
+**What was done.**
+- `core/download.py`: `TokenSource` (GUI → `HF_TOKEN` → workspace `HF_token.txt` → config-dir `HF_token.txt`, blanks skipped, `logsetup.register_secret`, `redact()` on error text); `verify_model()` per file against `data/hf_inventory.json` via `model_store.expected_file_sizes()` / `size_within_tolerance()` → `files_expected/files_present/files_ok/bytes_expected/bytes_on_disk/missing/size_mismatches/extra/error/excluded_patterns` + `log: null`; `download_model()` runs `snapshot_download(repo_id, local_dir=<store>/<slug>, allow_patterns=<inventory files>, cache_dir=<store>/.hf_cache, token=…)` in a worker thread with `progress(bytes_done, bytes_total)`, `cancel()` (xet: `abort_xet_session()`; HTTP: the tqdm hook raises `DownloadCancelled`), `gated_denied` on 401/403 with an actionable message; manifest helpers (`<store>/download_manifest.json`, atomic, repos in `DOWNLOAD_ORDER`, `status_counts`); `download_environment()` redirects `HF_XET_CACHE` and `AGENT_HARNESSES_PATH` and disables telemetry so nothing writes into `$HF_HOME` (`<workspace>/.cache/huggingface`).
+- `scripts/download_models.py`: `--all`, `--group A|B|C`, `--slug` (repeatable), `--verify-only` (per-repo table + `ModelStore` summary), `--store`, `--exclude`, `--time-budget` (cancels through the `cancel()` hook; exit 2, resumable), disk pre-flight (refuses below 10 GB kept).
+- Tests: `tests/test_token.py` (15) and `tests/test_download_verify.py` (33) — resolution order, redaction in logs/errors/manifest, sparse-file verification against the real inventory, missing/mismatch/extra, tolerance, record shape vs the handoff manifest, progress/cancel hooks, cache derivation and untouched `HF_HOME`, gated mapping, manifest round-trip, CLI. `pytest` → **154 passed**.
+- Live evidence: `--slug wd-vit-v3` → `ok 8/8 1.06 GB`; `--verify-only` table; gated `animetimm-swinv2-base-256` without a token → `gated_denied` + message, with the token → `16/16 ok`; `wd-vit-large-v3` interrupted at 6/9 (`--time-budget 8`) then resumed 9/9 with the finished files' mtimes unchanged; `--all` → 17/17 `ok`, 65,431,954,576 bytes, 336/336 files, `--verify-only` → `model store: ready=17 incomplete=0 invalid=0 unknown=0`.
+- **D-032 (proposed):** the cache layout with `local_dir` in huggingface_hub 1.33.0 (metadata under `<store>/<slug>/.cache/huggingface/`, `refs/` under `<store>/.hf_cache`, xet cache via `HF_XET_CACHE`, agent-harness cache redirected) — amends D-023's wording; awaits the user's review.
+- Note: the sandbox's xet path stalled during the bulk run (`connection struggling`), so `--all` ran with `HF_HUB_DISABLE_XET=1` (HTTP path) — an environment workaround, no code change.
+- Commit `subplan 04: model downloads` pushed to `main`.
+
+**Files touched.** `src/booru_dataset_tagger/core/download.py`, `scripts/download_models.py`, `tests/{test_token,test_download_verify}.py`, `plan/04_model_downloads.md`, `PLAN.md`, `DESIGN.md`, `DECISION_LOG.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`; handoff untouched; `models/` downloaded (gitignored).
+
+**Open questions.** D-032 (`proposed`) — cache layout with `local_dir`; everything else follows the SPEC/DESIGN.
+
+**First step for the next session.** Review D-032, then start subplan 05 (`plan/05_abstraction_preprocess_backends.md`) — the 17 models are on disk in `models/` (`ready=17`).

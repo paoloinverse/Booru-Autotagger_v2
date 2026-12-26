@@ -1,6 +1,6 @@
 # DESIGN.md — how the Booru Dataset Tagger is built
 
-**Status (2026-12-26): subplans 01–02 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+**Status (2026-12-26): subplans 01–04 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
 
 Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
 
@@ -335,11 +335,14 @@ Layouts: `<root>/<slug>/` (`download_models.py`), `<root>/<repo-basename>/`, and
 
 CLI: `python -m booru_dataset_tagger.core.model_store --inspect DIR` prints the table (slug, status, path, reason/missing, n_tags, size).
 
-### 7.2 `core/download.py` (D-022, D-023)
+### 7.2 `core/download.py` (D-022, D-023, D-032)
 
-* Token order: GUI field (session only) → `HF_TOKEN` → `HF_token.txt` (workspace root or next to the config). Registered with the log redaction filter; never in logs/config/dialogs.
-* `snapshot_download(repo_id, local_dir=<root>/<slug>, allow_patterns=…, token=…)` in a worker thread; cache under `<root>/.hf_cache`; progress callback `(bytes_done, bytes_total)`; cancel.
-* Verification after download: per-file sizes vs the bundled `hf_inventory.json` → `ok` / `incomplete` / `error` with `missing`, `size_mismatches`, `extra` (same status model as `reports/download_manifest.json`). Gated denial (401/403) → `gated_denied` with an actionable message.
+* **Token** (`TokenSource.resolve()`, D-022): GUI field (session only) → `HF_TOKEN` → `HF_token.txt` in the workspace root → `HF_token.txt` next to the config file (`paths.config_dir()`). Blank values are skipped; the resolved value is registered with `logsetup.register_secret()` and every error string goes through `redact()` — the token never reaches the log, the config, the manifest or an error message.
+* **Download** (`download_model(slug, store, token, progress, cancel)`, D-023): `huggingface_hub.snapshot_download(repo_id, local_dir=<store>/<slug>, allow_patterns=<the inventory's file list minus exclude_patterns>, cache_dir=<store>/.hf_cache, token=…, tqdm_class=…)` in a worker thread. `progress(bytes_done, bytes_total)` is polled from the bytes on disk (finished files + `*.incomplete` files under `<store>/<slug>/.cache/huggingface/download/`) against the inventory total; `cancel()` stops the download (xet: `abort_xet_session()`; HTTP: the tqdm hook raises `DownloadCancelled`) and leaves a resumable partial state. 401/403 (`GatedRepoError`, `HfHubHTTPError` status 401/403) → `gated_denied` with an actionable message naming the token field, `HF_TOKEN` and `HF_token.txt`.
+* **Cache layout (D-032)**: with `local_dir`, huggingface_hub 1.33.0 does not use `cache_dir` for the file contents — it replicates the repo into `<store>/<slug>/` and keeps its metadata and `*.incomplete` files under `<store>/<slug>/.cache/huggingface/` (ignored by `ModelStore` and by verification). It still writes `<cache_dir>/models--<org>--<repo>/refs/<rev>`, and the xet chunk cache defaults to `$HF_HOME/xet`. `download_environment()` therefore passes `cache_dir=<store>/.hf_cache`, sets `HF_XET_CACHE=<store>/.hf_cache/xet`, disables telemetry (`constants.HF_HUB_DISABLE_TELEMETRY`) and points `constants.AGENT_HARNESSES_PATH` at `<store>/.hf_cache/.agent_harnesses.json` (restored afterwards) — nothing writes into `$HF_HOME` (this sandbox's `<workspace>/.cache/huggingface`). `HF_XET_CHUNK_CACHE_SIZE_BYTES` defaults to 0 → no chunk data is kept. Resumption is per file: completed files are skipped via the local-dir metadata (commit hash/etag); the interrupted file restarts in 1.33.0 (unique temp name per run, no cross-run Range resume).
+* **Verification** (`verify_model(slug, store, exclude_patterns=())`): per file against the bundled `data/hf_inventory.json` — the **full** inventory file list minus `exclude_patterns` (not only `ModelStore`'s required files), using `model_store.expected_file_sizes()` and `size_within_tolerance()`. Fields: `files_expected`, `files_present`, `files_ok`, `bytes_expected`, `bytes_on_disk`, `missing`, `size_mismatches` (`{rel: {expected, actual}}`), `extra` (informational — never fails a download), `error`, `excluded_patterns` — the handoff manifest's record shape (`log` kept, always `null`: the app logs centrally). Status: `ok` / `incomplete` (missing or size mismatch) / `error` (download exception or unknown repo) / `gated_denied`. Handoff mapping (`HANDOFF_STATUS`): `ok`→`ok`, `incomplete`→`partial`, `error`→`partial`, `gated_denied`→`blocked`.
+* **Manifest**: the app's own `<store>/download_manifest.json` (atomic replace, outside the handoff), top level `generated` / `updated` / `download_order` / `exclude_patterns` / `status_counts` / `total_bytes_expected` / `total_bytes_on_disk` / `repos` (repos in `DOWNLOAD_ORDER`). Written after every repo.
+* **CLI**: `python scripts/download_models.py --all | --group A|B|C | --slug SLUG … [--verify-only] [--store DIR] [--exclude PATTERNS] [--time-budget SECONDS]`. `--verify-only` prints the per-repo table plus the `ModelStore` summary line; exit 0 iff every selected repo is `ok`, 1 otherwise, 2 on the time budget (resumable). Disk pre-flight refuses when free space minus the needed bytes would drop below 10 GB.
 
 ## 8. Configuration persistence — `core/config.py` (D-021)
 
@@ -460,14 +463,14 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–03 (skeleton, model facts registry, model library inspection) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–04 (skeleton, model facts registry, model library inspection, model downloads) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
 | skeleton, entry point, logging | `app.py`, `paths.py`, `logsetup.py` | 01 | DONE |
 | model facts registry | `core/model_specs.py`, `core/registry.py`, `core/categories.py` | 02 | DONE |
 | model library inspection | `core/model_store.py` | 03 | DONE |
-| downloads | `core/download.py` | 04 | TODO |
+| downloads | `core/download.py`, `scripts/download_models.py` | 04 | DONE |
 | preprocessing, layout, backends | `core/preprocess.py`, `core/layout.py`, `core/backends/` | 05 | TODO |
 | decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py` | 06 | TODO |
 | decision pipeline | `core/pipeline.py` | 07 | TODO |

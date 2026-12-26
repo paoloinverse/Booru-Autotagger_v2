@@ -3,7 +3,7 @@
 Append-only ADR log. One entry per non-obvious decision: **what** was decided, **why**, what else was considered, what follows from it.
 
 - IDs are sequential (`D-001` …) and never reused. **Never delete a superseded entry** — set its status to `superseded by D-0NN` and add the new one.
-- Status values: `accepted` · `proposed` (decided in the plan, **awaiting the user's review**) · `superseded`. The five `proposed` entries (D-016, D-017, D-018, D-020, D-028) were **approved by the user on 2026-12-26** and are now `accepted`; D-030 was confirmed as written; D-031 (raised during subplan 03) was **approved by the user on 2026-12-26** and is now `accepted`.
+- Status values: `accepted` · `proposed` (decided in the plan, **awaiting the user's review**) · `superseded`. The five `proposed` entries (D-016, D-017, D-018, D-020, D-028) were **approved by the user on 2026-12-26** and are now `accepted`; D-030 was confirmed as written; D-031 (raised during subplan 03) was **approved by the user on 2026-12-26** and is now `accepted`; D-032 (raised during subplan 04, the cache layout with `local_dir`) is **`proposed`** and awaits the user's review.
 - `D-001 … D-010` are the ten design decisions confirmed at the end of phase 1 and carried in `SPEC.md` Appendix B. `D-011 …` are the decisions taken while turning the specification into the build plan.
 - A change to `SPEC.md` must come with an entry here (rule set by D-011).
 
@@ -40,6 +40,7 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 | D-029 | 2026-12-25 | cl-tagger-v2 calibration table: parsed, not applied | accepted |
 | D-030 | 2026-12-25 | Threshold precedence order (per-tag layer above the user category value) | accepted |
 | D-031 | 2026-12-26 | ashen family signature (omitted from the SPEC §1.2 signature list) | accepted |
+| D-032 | 2026-12-26 | Download cache layout with `local_dir`: store-derived cache, never `HF_HOME` | proposed |
 
 ---
 
@@ -323,3 +324,12 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 - **Consequences:** `core/model_store.py` carries eight family entries (`FAMILIES` / `FAMILY_ORDER`); the plan's "7 family signatures" checklist is met by the seven SPEC signatures plus ashen.
 - **Confirmed:** 2026-12-26 by the user — ashen's 8th family signature (`model.safetensors` + `selected_tags.csv`) is approved as written.
 - **Source:** `SPEC.md` §1.2 *Models: fetching, storage, inspection*; spec card `ashen-wd-eva02-2026-canary.json` `files`; `plan/03_model_library.md`. Affects `plan/03`, `plan/15`.
+
+## D-032 — Download cache layout with `local_dir`: store-derived cache, never `HF_HOME` (amends D-023 wording)
+
+- **Date:** 2026-12-26 · **Status:** proposed (raised while implementing subplan 04; needs the user's review)
+- **Context:** D-023 says downloads use `snapshot_download(local_dir=…)` "with the cache under `<store>/.hf_cache`". huggingface_hub 1.33.0 does not work that way with `local_dir`: its docstring says `cache_dir` is not used, the repo is replicated into `local_dir`, and the per-file metadata and `*.incomplete` files live in `<local_dir>/.cache/huggingface/` (`download/`, `trees/`). The code still writes `<cache_dir>/models--<org>--<repo>/refs/<revision>` (a branch ref) even with `local_dir`, and the xet chunk cache defaults to `$HF_HOME/xet`. This sandbox sets `HF_HOME=<workspace>/.cache/huggingface` (265 GB of unrelated models), and huggingface_hub also writes `$HF_HOME/.agent_harnesses.json` on the first request (AI-agent detection in `build_hf_headers`). Without explicit redirection a download writes into `<workspace>/.cache/`.
+- **Decision:** the cache is derived from the model storage directory exactly as D-023 says — `cache_dir=<store>/.hf_cache` (which receives the `refs/` file) and `HF_XET_CACHE=<store>/.hf_cache/xet` (the xet cache root; `HF_XET_CHUNK_CACHE_SIZE_BYTES` defaults to 0, so no chunk data is kept). `download_environment()` also disables telemetry (`huggingface_hub.constants.HF_HUB_DISABLE_TELEMETRY`) and points `constants.AGENT_HARNESSES_PATH` at `<store>/.hf_cache/.agent_harnesses.json`, restoring both after the call. huggingface_hub's own local-dir metadata stays in `<store>/<slug>/.cache/huggingface/` — inside the model folder, ignored by `ModelStore` and by verification (the handoff's `scan_local` skips `.cache/`). The app's manifest is `<store>/download_manifest.json` (atomic replace, outside the handoff).
+- **Alternatives considered:** copying files out of a real HF cache (rejected: doubles the 65 GB and breaks D-023's `local_dir` decision); setting `HF_HOME` per download (rejected: `constants.HF_HUB_CACHE` is computed at import time and other libraries read `HF_HOME`); leaving `HF_XET_CACHE` alone (rejected: it would write the xet cache and logs into `<workspace>/.cache/`).
+- **Consequences:** `core/download.py` owns `download_environment()`; a unit test asserts the cache/xet/agent paths are redirected and restored and that a simulated `HF_HOME` tree stays untouched; `DESIGN.md` §7.2 documents the actual layout. Resumption is per file: completed files are skipped via the local-dir metadata (commit hash/etag); the interrupted file itself restarts in 1.33.0 (unique temp name per run, no cross-run Range resume for local-dir HTTP downloads).
+- **Source:** `huggingface_hub` 1.33.0 `_snapshot_download.py` / `file_download.py` / `_local_folder.py` / `constants.py`; `plan/04_model_downloads.md`; `DESIGN.md` §7.2. Affects `plan/04`, `plan/15`.

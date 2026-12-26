@@ -1,6 +1,6 @@
 # PLAN.md — Booru Dataset Tagger build plan
 
-**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **03 `DONE`; 13 subplans `TODO` — next up: 04.**
+**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **04 `DONE`; 12 subplans `TODO` — next up: 05.**
 
 This is the single master plan. `plan/NN_<name>.md` holds one work package per subplan — there is no second master (D-012).
 
@@ -55,7 +55,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 
 **M2 — models**
 - [x] `plan/03_model_library.md` — storage dir, smart inspection, validation states, HF cache layout — evidence: `plan/03_model_library.md` checklist (all boxes); `core/model_store.py`; `tests/test_model_store.py`; pytest 106 passed
-- [ ] `plan/04_model_downloads.md` — gated / resumable / verified downloads, token never logged
+- [x] `plan/04_model_downloads.md` — gated / resumable / verified downloads, token never logged — evidence: `plan/04_model_downloads.md` checklist (all boxes); `pytest` 154 passed; `--all` 17/17 `ok`, 65,431,954,576 bytes; commit `subplan 04: model downloads`
 - [ ] `plan/05_abstraction_preprocess_backends.md` — 7 preprocessing recipes, layout adapter, 3 backends
 - [ ] `plan/06_abstraction_decoders_embeddings.md` — 5 decoders, sigmoid policy, threshold artifacts, embeddings, adapter registry
 
@@ -84,7 +84,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | 01 | [Project skeleton](plan/01_project_skeleton.md) | DONE | — | evidence: `plan/01_project_skeleton.md` checklist (all boxes); pytest 23 passed; commit `c38eacc` pushed to `main` |
 | 02 | [Model spec registry](plan/02_model_spec_registry.md) | DONE | 01 | evidence: `plan/02_model_spec_registry.md` checklist (all boxes); `sync_model_specs.py --check` OK; pytest 44 passed; commit `a2a64c1` |
 | 03 | [Model library](plan/03_model_library.md) | DONE | 01, 02 | evidence: `plan/03_model_library.md` checklist (all boxes); `sync_model_specs.py --check` OK (22 files); pytest 106 passed; commit `5ddbd16` pushed to `main` |
-| 04 | [Model downloads](plan/04_model_downloads.md) | TODO | 01, 02, 03 | |
+| 04 | [Model downloads](plan/04_model_downloads.md) | DONE | 01, 02, 03 | evidence: `plan/04_model_downloads.md` checklist (all boxes); `core/download.py`, `scripts/download_models.py`, `tests/test_token.py`, `tests/test_download_verify.py`; `--all` 17/17 `ok` (65,431,954,576 bytes); pytest 154 passed |
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | TODO | 01, 02 (04 for acceptance) | |
 | 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | TODO | 02, 05 | |
 | 07 | [Inference core](plan/07_inference_core.md) | TODO | 02, 06 | |
@@ -161,7 +161,7 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | M5 — GUI | 13, 14, 15 | the app is usable end to end offscreen |
 | M6 — verification | 16 | parity vs `reports/outputs/`, clean install |
 
-**Next up:** 04 (04 needs disk + the gated token; everything after it wants weights).
+**Next up:** 05 (preprocess, layout, backends) — the 17 models are downloaded and `ready` in `models/`.
 
 ## 6. Resolved questions (approved 2026-12-26)
 
