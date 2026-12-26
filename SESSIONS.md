@@ -56,3 +56,25 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** None. No spec ambiguity arose; no new `DECISION_LOG.md` entry was needed.
 
 **First step for the next session.** Start subplan 02 (`plan/02_model_spec_registry.md`): the 17 bundled spec cards → typed registry, canonical categories, placement rule.
+
+---
+
+## Session 3 — 2026-12-26 — subplan 02: model spec registry
+
+**Goal.** Execute `plan/02_model_spec_registry.md` end to end: copy the 17 measured spec cards and four manifests into the package with a sha256 drift guard, load them into typed dataclasses, map every category label to the D-016 canonical ids, and build the 17-model registry with capability flags and placement suggestions.
+
+**What was asked.** Follow the subplan checklist and session rules: tick every box with evidence, append start/end entries to `tracking.md`, update `PLAN.md` and the subplan `Status:` lines, add a `SESSIONS.md` entry, never edit the handoff, never echo tokens, no network/downloads, no code outside subplan 02.
+
+**What was done.**
+- `scripts/sync_model_specs.py`: copied 17 spec cards + `models.yaml`, `cpu_profile.json`, `download_manifest.json`, `batching_check.json` into `src/booru_dataset_tagger/data/`; wrote deterministic `INDEX.json` (relative path → sha256 → handoff source path); `--check` verifies copies and sources and exits non-zero on drift; never writes to the handoff.
+- `core/model_specs.py`: frozen dataclasses `ModelSpec`, `LoaderSpec`, `PreprocessSpec`, `TagSpec`, `ThresholdSpec`, `EmbeddingSpec`, `BatchingSpec`, `RuntimeSpec` (plus `RatingTag`, `CategoryThreshold`); `load_spec()` validates every card, derives `output_kind` from `output.sigmoid_included` and `input_layout` from `input_tensor.layout`, and rejects missing `output.sigmoid_included` or unknown category labels with slug + field errors.
+- `core/categories.py`: D-016 canonical ids/order, `map_category()`, per-model category maps, both `{code: name}` and `{name: count}` shapes, extras `artist` / `style` / `year`, unknown labels raise.
+- `core/registry.py`: `MODEL_REGISTRY` (17), `get()`, `all_slugs()`, `MODELS_YAML` (normalised `gated: auto`), capability flags, `suggested_device()` reproducing the <20 / 20–30 / ≥30 CPU-s/img placement table. `cl-tagger-v2` final group is B from its card gotcha, not `group_guide` C.
+- Tests: `test_spec_drift.py`, `test_model_specs.py`, `test_registry.py`, `test_categories.py`, `test_placement_rule.py`; `pytest` → **44 passed**; `sync_model_specs.py --check` → `OK: 21 bundled files match INDEX.json and their handoff sources`.
+- Commit `a2a64c1` (`subplan 02: model spec registry`); checklist/status/session docs follow in the next commit and are pushed to `main`.
+
+**Files touched.** `scripts/sync_model_specs.py`, `src/booru_dataset_tagger/core/{model_specs,categories,registry}.py`, `src/booru_dataset_tagger/data/{specs/*.json,models.yaml,cpu_profile.json,download_manifest.json,batching_check.json,INDEX.json}`, `tests/{test_model_specs,test_registry,test_categories,test_placement_rule,test_spec_drift}.py`, `plan/02_model_spec_registry.md`, `PLAN.md`, `DESIGN.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`; handoff untouched.
+
+**Open questions.** None. No spec ambiguity arose; no new `DECISION_LOG.md` entry was needed.
+
+**First step for the next session.** Start subplan 03 (`plan/03_model_library.md`): model storage directory, smart inspection, validation states, HF cache layout.

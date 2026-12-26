@@ -51,7 +51,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 
 **M1 — foundation**
 - [x] `plan/01_project_skeleton.md` — installable package, deps, entry point, logging, pytest harness — evidence: `plan/01_project_skeleton.md` checklist; commit `c38eacc` pushed to `main`
-- [x] `plan/02_model_spec_registry.md` — 17 bundled spec cards → typed registry, canonical categories, placement rule — evidence: `plan/02_model_spec_registry.md` checklist; `pytest` 44 passed
+- [x] `plan/02_model_spec_registry.md` — 17 bundled spec cards → typed registry, canonical categories, placement rule — evidence: `plan/02_model_spec_registry.md` checklist; `pytest` 44 passed; commit `a2a64c1`
 
 **M2 — models**
 - [ ] `plan/03_model_library.md` — storage dir, smart inspection, validation states, HF cache layout
@@ -82,7 +82,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | # | subplan | state | depends on | note / evidence |
 |---|---|---|---|---|
 | 01 | [Project skeleton](plan/01_project_skeleton.md) | DONE | — | evidence: `plan/01_project_skeleton.md` checklist (all boxes); pytest 23 passed; commit `c38eacc` pushed to `main` |
-| 02 | [Model spec registry](plan/02_model_spec_registry.md) | DONE | 01 | evidence: `plan/02_model_spec_registry.md` checklist (all boxes); `sync_model_specs.py --check` OK; pytest 44 passed |
+| 02 | [Model spec registry](plan/02_model_spec_registry.md) | DONE | 01 | evidence: `plan/02_model_spec_registry.md` checklist (all boxes); `sync_model_specs.py --check` OK; pytest 44 passed; commit `a2a64c1` |
 | 03 | [Model library](plan/03_model_library.md) | TODO | 01, 02 | |
 | 04 | [Model downloads](plan/04_model_downloads.md) | TODO | 01, 02, 03 | |
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | TODO | 01, 02 (04 for acceptance) | |
