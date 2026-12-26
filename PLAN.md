@@ -1,6 +1,6 @@
 # PLAN.md — Booru Dataset Tagger build plan
 
-**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **05 `DONE`; 11 subplans `TODO` — next up: 06.**
+**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **06 `DONE`; 10 subplans `TODO` — next up: 07.**
 
 This is the single master plan. `plan/NN_<name>.md` holds one work package per subplan — there is no second master (D-012).
 
@@ -57,7 +57,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 - [x] `plan/03_model_library.md` — storage dir, smart inspection, validation states, HF cache layout — evidence: `plan/03_model_library.md` checklist (all boxes); `core/model_store.py`; `tests/test_model_store.py`; pytest 106 passed
 - [x] `plan/04_model_downloads.md` — gated / resumable / verified downloads, token never logged — evidence: `plan/04_model_downloads.md` checklist (all boxes); `pytest` 154 passed; `--all` 17/17 `ok`, 65,431,954,576 bytes; commit `subplan 04: model downloads`
 - [x] `plan/05_abstraction_preprocess_backends.md` — 7 preprocessing recipes, layout adapter, 3 backends — evidence: `plan/05_abstraction_preprocess_backends.md` checklist (all 11 boxes); `pytest` 278 passed + 6 weight tests (`BDT_WEIGHT_TESTS=1`) passed; `scripts/load_check.py --all` 17/17 loaded; commit `subplan 05: abstraction layer`
-- [ ] `plan/06_abstraction_decoders_embeddings.md` — 5 decoders, sigmoid policy, threshold artifacts, embeddings, adapter registry
+- [x] `plan/06_abstraction_decoders_embeddings.md` — 5 decoders, sigmoid policy, threshold artifacts, embeddings, adapter registry — evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`; `scripts/capability_check.py` 17/17; `pytest` 364 passed + 9 weight tests (`BDT_WEIGHT_TESTS=1 pytest tests/test_embeddings.py` → 13 passed); commit `subplan 06: abstraction layer — decoders, thresholds, embeddings, adapters`
 
 **M3 — core**
 - [ ] `plan/07_inference_core.md` — thresholds, MCut, ensemble, promotion, negatives, immunity, categories, ordering, max count
@@ -86,7 +86,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | 03 | [Model library](plan/03_model_library.md) | DONE | 01, 02 | evidence: `plan/03_model_library.md` checklist (all boxes); `sync_model_specs.py --check` OK (22 files); pytest 106 passed; commit `5ddbd16` pushed to `main` |
 | 04 | [Model downloads](plan/04_model_downloads.md) | DONE | 01, 02, 03 | evidence: `plan/04_model_downloads.md` checklist (all boxes); `core/download.py`, `scripts/download_models.py`, `tests/test_token.py`, `tests/test_download_verify.py`; `--all` 17/17 `ok` (65,431,954,576 bytes); pytest 154 passed |
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | DONE | 01, 02 (04 for acceptance) | evidence: `plan/05_abstraction_preprocess_backends.md` checklist (all 11 boxes); `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/*`, `scripts/load_check.py`; `tests/test_{interfaces,preprocess,layout,backends,factory}.py`; `pytest` 278 passed (+6 weight tests with `BDT_WEIGHT_TESTS=1`); `load_check.py --all` 17/17 |
-| 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | TODO | 02, 05 | |
+| 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | DONE | 02, 05 | evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`, `scripts/capability_check.py`; `tests/test_{decoders,thresholds,embeddings,adapters}.py` + `tests/synth_metadata.py`; `capability_check.py` 17/17; `pytest` 364 passed (+9 weight tests) |
 | 07 | [Inference core](plan/07_inference_core.md) | TODO | 02, 06 | |
 | 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | TODO | 02 | |
 | 09 | [InferenceEngine + TaggerWorker](plan/09_engine_worker.md) | TODO | 05, 06, 07, 08 | |
@@ -161,7 +161,7 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | M5 — GUI | 13, 14, 15 | the app is usable end to end offscreen |
 | M6 — verification | 16 | parity vs `reports/outputs/`, clean install |
 
-**Next up:** 06 (decoders, thresholds, embeddings, adapters) — the abstraction layer's image→tensor half and the three backends are in place (subplan 05).
+**Next up:** 07 (inference core) — the abstraction layer is complete: preprocessing/layout/backends (05) and decoders/thresholds/embeddings/adapters (06).
 
 ## 6. Resolved questions (approved 2026-12-26)
 

@@ -29,8 +29,6 @@ Exit code: 0 iff every selected, ready model loaded and ran the fixture.
 from __future__ import annotations
 
 import argparse
-import csv
-import json
 import math
 import os
 import resource
@@ -47,6 +45,7 @@ if str(SRC) not in sys.path:
 from booru_dataset_tagger import paths  # noqa: E402
 from booru_dataset_tagger.core import registry  # noqa: E402
 from booru_dataset_tagger.core.backends import create_backend  # noqa: E402
+from booru_dataset_tagger.core.decoders import build_decoder  # noqa: E402
 from booru_dataset_tagger.core.layout import LayoutAdapter  # noqa: E402
 from booru_dataset_tagger.core.model_specs import ModelSpec  # noqa: E402
 from booru_dataset_tagger.core.model_store import ModelStatus, ModelStore  # noqa: E402
@@ -79,28 +78,8 @@ def _sigmoid(value: float) -> float:
 
 
 def read_tag_names(spec: ModelSpec, local_dir: Path) -> list[str]:
-    """Read the tag vocabulary in output order.
-
-    A minimal reader for this script's top-1 print; the full decoders (names +
-    categories + rating indices) arrive with subplan 06.
-    """
-    path = Path(local_dir) / spec.tags.file
-    fmt = spec.tags.format.lower()
-    if fmt.startswith("csv"):
-        with path.open("r", encoding="utf-8", newline="") as handle:
-            return [row["name"] for row in csv.DictReader(handle)]
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if "config.tags" in fmt:  # pixai: config.json tags[]
-        return [str(tag) for tag in data["tags"]]
-    if "dataset_info" in fmt:  # camie: dataset_info.tag_mapping.idx_to_tag
-        idx_to_tag = data["dataset_info"]["tag_mapping"]["idx_to_tag"]
-        return [str(idx_to_tag[str(index)]) for index in range(len(idx_to_tag))]
-    if "idx -> {tag" in fmt:  # cl-tagger: {"0": {"tag": ..., "category": ...}}
-        return [str(data[str(index)]["tag"]) for index in range(len(data))]
-    if "idx_to_tag" in fmt:  # cl-tagger-v2: model_vocabulary.json
-        idx_to_tag = data["idx_to_tag"]
-        return [str(idx_to_tag[str(index)]) for index in range(len(idx_to_tag))]
-    raise ValueError(f"{spec.slug}: unsupported tag metadata format {spec.tags.format!r}")
+    """Read the tag vocabulary in output order via the subplan-06 decoder."""
+    return build_decoder(spec, local_dir).names
 
 
 def run_one(slug: str, models_root: Path, fixture: Path, threads: int) -> int:

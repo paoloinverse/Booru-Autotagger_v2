@@ -95,7 +95,7 @@ src/booru_dataset_tagger/
     hf_inventory.json    per-file HF API sizes (recon/hf_inventory.json; model_store)
     INDEX.json           sha256 per bundled file
 scripts/                 sync_model_specs.py  check_env.py  download_models.py
-                         load_check.py  pipeline_check.py
+                         load_check.py  capability_check.py  pipeline_check.py
 ```
 
 ## 3. The abstraction layer (five parts)
@@ -170,16 +170,27 @@ class LayoutAdapter:
 
 ```python
 class TagDecoder(Protocol):
+    slug: str
     names: list[str]                  # index -> tag
-    categories: np.ndarray            # index -> canonical category id (D-016)
+    categories: np.ndarray            # index -> canonical category id (D-016), dtype object
     rating_indices: dict[str, int]    # rating name -> index (may be empty)
-    def decode(self, raw: np.ndarray, *, apply_sigmoid: bool) -> np.ndarray: ...
+    def decode(self, raw: np.ndarray, *, apply_sigmoid: bool) -> np.ndarray: ...  # [B, n] float32
     def threshold_artifacts(self) -> ThresholdArtifacts: ...
 ```
 
-Five implementations: `SelectedTagsCsvDecoder` (WD v3, animetimm, ashen, danbooru), `TagMappingJsonDecoder` (cl-tagger), `CamieMetadataDecoder` (camie), `PixaiConfigDecoder` (pixai), `ModelVocabularyJsonDecoder` (cl-tagger-v2). Each reads its metadata file from the model's local dir and the expected `n_tags` from the spec; a count mismatch is an `invalid` model (not a crash).
+Five implementations, dispatched by the tag metadata file of the card (`build_decoder(spec, local_dir)`):
 
-`decode()` applies the sigmoid policy: `apply_sigmoid = (spec.output_kind == "logits")`. WD v3 ONNX and danbooru `model_prob.onnx` are `probs` and must **not** be sigmoided.
+| decoder | models | metadata | notes |
+|---|---|---|---|
+| `SelectedTagsCsvDecoder` | animetimm ×6, WD v3 ×5, ashen, danbooru (13) | `selected_tags.csv` via stdlib `csv` (D-014) | integer `category` codes (0/4/9; danbooru 0 only) → canonical ids via `categories.json` (animetimm) / the card's `categories`; animetimm's `best_threshold` column is the per-tag layer |
+| `TagMappingJsonDecoder` | cl-tagger | `cl_tagger_1_02/tag_mapping.json` `{"<idx>": {"tag", "category"}}` | labels `Rating/General/Meta/Character/Copyright/Artist/Model/Quality` |
+| `CamieMetadataDecoder` | camie | `camie-tagger-v2-metadata.json` `dataset_info.tag_mapping.idx_to_tag` + `tag_to_category` | 7 lowercase categories; ratings 20–23 (`rating_general` … `rating_explicit`) |
+| `PixaiConfigDecoder` | pixai | `config.json` `tags[]` + `tags_split` (`[["general", 15043], …]`, 6 categories incl. `style`) | ratings 30873–30876 in s/g/q/e order; the same file carries `category_best_threshold` |
+| `ModelVocabularyJsonDecoder` | cl-tagger-v2 | `v2_01a/model_vocabulary.json` `idx_to_tag` + `tag_to_category` | scattered ratings (explicit 12672, general 15632, questionable 34491, sensitive 37462) |
+
+Each reads its metadata file from the model's local dir and the expected `n_tags` from the spec: a count mismatch raises `TagCountMismatchError(slug, expected, found)` (the caller marks the model `invalid`; not a crash); an unknown category label/code raises `DecoderError` (never a silent drop); the card's `tags.rating_tags` indices are verified against the metadata names (`RatingTagMismatchError`).
+
+`decode()` applies the sigmoid policy: `apply_sigmoid = (spec.output_kind == "logits")` (`decoders.sigmoid_policy(spec)`). WD v3 ONNX and danbooru `model_prob.onnx` are `probs` and must **not** be sigmoided; the sigmoid is computed in float64 and cast to float32. The decoder also carries the model's parsed `ThresholdArtifacts` (section 4.3): `thresholds.py` parses the five artifact kinds — animetimm `thresholds.csv` (+ `best_threshold` column), pixai `config.json` `category_best_threshold`, danbooru 0.38/0.73 from the card, camie `full_validation_results.json` OVERALL rows (`MACRO OPT` 0.4918 default, `MICRO OPT`/`BALANCED` 0.6143 presets), cl-tagger-v2 `v2_01a/model_tag_metrics.npz` (`best_thr` per-tag layer on by default; `tag_names` object array checked against the vocabulary; `calibration_table` float16 `[108139, 100]` parsed and exposed but **not applied**, D-029) — and the no-artifact state (`none`: WD v3 ×5, ashen, cl-tagger). Every parsed artifact is checked against the card (`verify_against_card`).
 
 ### 3.5 `EmbeddingCapability` — `core/embeddings.py`
 
@@ -189,12 +200,15 @@ class EmbeddingCapability(Protocol):
     def extract(self, batch: np.ndarray) -> np.ndarray: ...   # [B, dim] float32
 ```
 
-| models | path |
-|---|---|
-| 6 animetimm, ashen | timm `forward_head(forward_features(x), pre_logits=True)`; for the 3 animetimm models with an ONNX graph the graph's `embedding` output is used when ONNX is the active backend |
-| 5 WD v3 | torch weights (`model.safetensors` + timm), loaded lazily only when an embedding export is requested (D-019) |
-| pixai | forward hook on `model.head` input (1024-d) |
-| danbooru, cl-tagger, camie, cl-tagger-v2 | none — reported as *no embeddings* |
+| models | class | path |
+|---|---|---|
+| 6 animetimm, ashen | `TimmEmbedding` | timm `forward_head(forward_features(x), pre_logits=True)` on the loaded backend's model |
+| 3 animetimm with `model.onnx` (caformer-b36, eva02-large-448, swinv2-base-256) | `OnnxEmbedding` | the graph's `embedding` output (`backend.run_output(batch, "embedding")`) when the ONNX session is the active backend |
+| 5 WD v3 | `WdV3TorchEmbedding` | torch weights (`config.json` architecture/num_classes/model_args + `model.safetensors`, `strict=True`), loaded lazily on the first `extract()` and released by `close()`/context exit (D-019); converts the ONNX batch (NHWC BGR `[0,255]`) to NCHW `/255` `(x − mean)/std` from `pretrained_cfg` |
+| pixai | `HeadHookEmbedding` | forward hook on `model.head` input = MHAttnPool output (1024-d); L2 norm on fixture 01 = 73.6176 |
+| danbooru, cl-tagger, camie, cl-tagger-v2 | — | none — reported as *no embeddings* |
+
+**Attachment.** `build_embedding(spec, backend, local_dir)` returns a capability bound to the *same backend instance* the caller loads (`core.adapters.AdapterBundle`), or `None` for the 4 ONNX-only Group B models. Nothing loads at build time: the timm/ONNX/pixai capabilities resolve `backend.model` / `backend.run_output` at `extract()` time (the backends expose read-only `model`, `session`, `input_name`, `output_names()`, `run_output()` accessors), and `WdV3TorchEmbedding` creates its torch model only on the first `extract()`. `has_onnx_alt(spec)` is true only for the 3 animetimm ONNX alt graphs (the WD v3 `model.onnx` is the primary logits-only graph). 13/17 models have a capability.
 
 ## 4. The inference pipeline — `core/pipeline.py`
 
@@ -220,7 +234,7 @@ Per model `m`, canonical category `c`, tag index `i` — first match wins:
 4. **artifact operating point** (danbooru 0.38 macro / 0.73 micro; camie 0.4918 macro / 0.6143 micro — the macro value is the default, the other is offered as a preset);
 5. **0.5** (models with no artifact: WD v3 ×5, ashen, cl-tagger).
 
-`thresholds.resolve(model, tag_index, user_values, per_tag_layer) -> float` is a pure function; the panel calls it to show effective values.
+`thresholds.resolve(model, tag_index, user_values, per_tag_layer) -> float` is a pure function; the panel calls it to show effective values. `model` is the decoder (anything with `categories`, `threshold_artifacts()` and optionally `slug`); `user_values` maps canonical category ids (or `(slug, category)` pairs, which win) to the user's value, `None`/absent = unset; `per_tag_layer=None` uses the artifact's default (on only for cl-tagger-v2, off for animetimm) and `True`/`False` overrides it. `ThresholdArtifacts` carries `kind` (`per_category+per_tag`, `per_category`, `operating_point`, `per_tag`, `none`), `per_category`, `operating_point`, `profiles` (named presets: danbooru `macro_f1`/`micro_f1`, camie `MACRO OPT`/`MICRO OPT`/`BALANCED`), `per_tag` (float32, NaN where missing), `per_tag_column`, `per_tag_enabled_by_default`, and the cl-tagger-v2 `calibration_table`/`calibration_method` (exposed, never applied).
 
 ### 4.4 MCut (dynamic threshold)
 
@@ -456,7 +470,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 13. Testing and verification
 
-* **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas).
+* **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas). Decoder/threshold/adapter tests use synthetic metadata files written into `tmp_path` (`tests/synth_metadata.py`), so the default run never needs `models/`; real-metadata checks skip when the model directory is absent. `scripts/capability_check.py` prints the 17-row capability matrix and compares it row by row with the handoff `docs/model_matrix.md` (read-only) plus the findings §2 batching column.
 * **Fake providers** for devices (D-025) and for backends (a deterministic fake backend returns a known probability matrix).
 * **Weight-loading tests** are opt-in: `@pytest.mark.weights` tests skip unless `BDT_WEIGHT_TESTS=1` (and skip per test when `models/<slug>/` is not ready), so the default `pytest` run never loads weights. The live `scripts/load_check.py --all` runs one subprocess per model (RLIMIT_CPU isolation).
 * **Regression baseline** (D-024): `tests/test_parity.py` runs the 6 handoff fixtures through the app pipeline for every model whose weights are present and compares against `reports/outputs/<slug>.json` + `.npy` — top-50 set identical, `max |Δp| ≤ 1e-4`.
@@ -465,7 +479,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–05 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–06 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
@@ -474,7 +488,7 @@ Subplans 01–05 (skeleton, model facts registry, model library inspection, mode
 | model library inspection | `core/model_store.py` | 03 | DONE |
 | downloads | `core/download.py`, `scripts/download_models.py` | 04 | DONE |
 | preprocessing, layout, backends | `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/`, `scripts/load_check.py` | 05 | DONE |
-| decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py` | 06 | TODO |
+| decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py`, `scripts/capability_check.py` | 06 | DONE |
 | decision pipeline | `core/pipeline.py` | 07 | TODO |
 | devices, placement, budgets | `core/devices.py` | 08 | TODO |
 | engine, worker | `core/engine.py`, `core/worker.py` | 09 | TODO |

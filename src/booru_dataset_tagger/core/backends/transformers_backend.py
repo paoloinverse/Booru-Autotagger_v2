@@ -50,6 +50,11 @@ class TransformersTrustRemoteCodeBackend:
     def loaded(self) -> bool:
         return self._model is not None
 
+    @property
+    def model(self):
+        """The loaded ``AutoModel`` (``None`` before ``load()``)."""
+        return self._model
+
     def load(self, local_dir: Path, spec: ModelSpec) -> None:
         directory = Path(local_dir)
         if not directory.is_dir():
