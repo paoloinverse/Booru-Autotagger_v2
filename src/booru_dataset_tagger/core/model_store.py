@@ -34,6 +34,15 @@ Validation
 Extra files (``pytorch_model.bin``, tfevents, ``model.msgpack`` …) never make a
 valid model invalid.  Inspection never moves, copies, deletes or renames
 anything.
+
+Unknown folders
+---------------
+A direct subfolder that contains a weights file and matches no family signature
+becomes ``unknown`` under the ``custom:<folder>`` slug (D-028).  A non-slug
+folder that matches a signature is tied to the model when its family has a
+single slug (e.g. camie); a folder matching an ambiguous family (the 5 WD v3 or
+6 animetimm models) without a slug/repo name is not reported — its signature is
+known, so it is not a custom candidate.
 """
 
 from __future__ import annotations
