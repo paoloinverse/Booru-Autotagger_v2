@@ -14,6 +14,8 @@ Notes:
     ``huggingface_hub.snapshot_download(local_dir=..., allow_patterns=...,
     cache_dir=<store>/.hf_cache)`` — resumable, with the cache derived from the
     model storage directory (D-023, D-032).
+  * The transport is HTTP by default; ``--xet`` opts into the xet transport
+    (D-032).
   * The token is resolved GUI field -> ``HF_TOKEN`` -> ``HF_token.txt`` (D-022)
     and never printed or logged.
   * Verification is per file against the bundled ``data/hf_inventory.json`` and
@@ -206,6 +208,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar="SECONDS",
         help="stop after this many seconds (cancels the in-flight download; resumable; 0 = unlimited)",
     )
+    parser.add_argument(
+        "--xet",
+        action="store_true",
+        help="use the xet transport (default: HTTP, D-032)",
+    )
     args = parser.parse_args(argv)
 
     store = Path(args.store).expanduser() if args.store else paths.default_model_dir()
@@ -307,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
                 progress=_progress_printer(slug),
                 cancel=(lambda: time.time() >= deadline) if deadline is not None else None,
                 exclude_patterns=excluded,
+                use_xet=args.xet,
             )
             record = result.record()
             if result.cancelled and deadline is not None and time.time() >= deadline:

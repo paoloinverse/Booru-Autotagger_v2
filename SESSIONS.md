@@ -125,3 +125,5 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** D-032 (`proposed`) — cache layout with `local_dir`; everything else follows the SPEC/DESIGN.
 
 **First step for the next session.** Review D-032, then start subplan 05 (`plan/05_abstraction_preprocess_backends.md`) — the 17 models are on disk in `models/` (`ready=17`).
+
+**Follow-up (2026-12-26, same chat).** The user approved D-032 with the premise that xet has never worked for them (any app, environment or machine; cause not investigated) and asked that **HTTP be the default download transport** with xet still supported. `DECISION_LOG.md` D-032 is now `accepted`; `core/download.py` has `DEFAULT_USE_XET = False` and `download_environment()` patches `constants.HF_HUB_DISABLE_XET` to True (env `HF_HUB_DISABLE_XET=1`) unless `download_model(..., use_xet=True)` / CLI `--xet`; `DESIGN.md` §7.2, `LEARNINGS.md` and `tests/test_download_verify.py` updated (`test_xet_transport_is_opt_in`). The subplan 04 prompt was archived to `old/NEXT_CHAT_PROMPT_subplan04.md` and the subplan 05 prompt written to `NEXT_CHAT_PROMPT.md`. No other code changed.

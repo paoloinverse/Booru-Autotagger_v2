@@ -451,8 +451,10 @@ def test_cache_is_derived_from_the_store_and_hf_home_is_untouched(
     workspace_cache.mkdir(parents=True)
     monkeypatch.setenv("HF_HOME", str(workspace_cache))
     monkeypatch.delenv("HF_XET_CACHE", raising=False)
+    monkeypatch.delenv("HF_HUB_DISABLE_XET", raising=False)
     original_agent_path = hf_constants.AGENT_HARNESSES_PATH
     original_telemetry = hf_constants.HF_HUB_DISABLE_TELEMETRY
+    original_xet = hf_constants.HF_HUB_DISABLE_XET
     seen: dict[str, str | None] = {}
 
     def fake_snapshot(repo_id: str, **kwargs):
@@ -460,6 +462,8 @@ def test_cache_is_derived_from_the_store_and_hf_home_is_untouched(
         seen["xet_cache"] = os.environ.get("HF_XET_CACHE")
         seen["agent_path"] = hf_constants.AGENT_HARNESSES_PATH
         seen["telemetry_disabled"] = str(hf_constants.HF_HUB_DISABLE_TELEMETRY)
+        seen["xet_disabled"] = str(hf_constants.HF_HUB_DISABLE_XET)
+        seen["xet_env"] = os.environ.get("HF_HUB_DISABLE_XET")
         local = Path(kwargs["local_dir"])
         for rel, size in sizes.items():
             _sparse(local / rel, size)
@@ -472,12 +476,44 @@ def test_cache_is_derived_from_the_store_and_hf_home_is_untouched(
     assert seen["xet_cache"] == str(store / ".hf_cache" / "xet")
     assert seen["agent_path"] == str(store / ".hf_cache" / ".agent_harnesses.json")
     assert seen["telemetry_disabled"] == "True"
+    # HTTP is the default transport (D-032)
+    assert seen["xet_disabled"] == "True"
+    assert seen["xet_env"] == "1"
     # nothing was written under the workspace HF_HOME / .cache tree
     assert list(workspace_cache.rglob("*")) == []
     # the process environment and huggingface_hub constants are restored
     assert os.environ.get("HF_XET_CACHE") is None
+    assert os.environ.get("HF_HUB_DISABLE_XET") is None
     assert hf_constants.AGENT_HARNESSES_PATH == original_agent_path
     assert hf_constants.HF_HUB_DISABLE_TELEMETRY is original_telemetry
+    assert hf_constants.HF_HUB_DISABLE_XET is original_xet
+
+
+def test_xet_transport_is_opt_in(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from huggingface_hub import constants as hf_constants
+
+    _use_fake_inventory(monkeypatch)
+    store = tmp_path / "models"
+    original_xet = hf_constants.HF_HUB_DISABLE_XET
+    seen: dict[str, str] = {}
+
+    def fake_snapshot(repo_id: str, **kwargs):
+        seen["xet_disabled"] = str(hf_constants.HF_HUB_DISABLE_XET)
+        local = Path(kwargs["local_dir"])
+        for rel, size in FAKE_SIZES.items():
+            _sparse(local / rel, size)
+        return str(local)
+
+    result = download.download_model(
+        SLUG, store, snapshot_fn=fake_snapshot, use_xet=True, poll_interval=0.01
+    )
+
+    assert result.ok
+    assert seen["xet_disabled"] == "False"
+    assert hf_constants.HF_HUB_DISABLE_XET is original_xet
+    assert download.DEFAULT_USE_XET is False
 
 
 def test_resume_keeps_finished_files_and_fetches_the_rest(
@@ -643,6 +679,13 @@ def test_cli_rejects_an_unknown_slug(tmp_path: Path) -> None:
     proc = _run_cli("--slug", "not-a-model", "--verify-only", "--store", str(tmp_path))
     assert proc.returncode != 0
     assert "unknown slug" in (proc.stderr + proc.stdout)
+
+
+def test_cli_help_documents_the_xet_opt_in() -> None:
+    proc = _run_cli("--help")
+    assert proc.returncode == 0
+    assert "--xet" in proc.stdout
+    assert "HTTP" in proc.stdout
 
 
 def test_cli_preflight_reports_the_disk_state(tmp_path: Path) -> None:

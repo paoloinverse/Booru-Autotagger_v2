@@ -34,6 +34,11 @@ storage directory explicitly (``cache_dir=<store>/.hf_cache`` and
 ``$HF_HOME`` (which this sandbox sets to ``<workspace>/.cache/huggingface``).
 ``ModelStore`` ignores the ``.cache/`` folder inside a model directory.
 
+HTTP is the default transport (D-032): ``download_environment()`` patches
+``constants.HF_HUB_DISABLE_XET`` to True for the duration of a download, so the
+plain HTTP CDN path is used unless ``use_xet=True`` (CLI: ``--xet``) asks for
+the xet transport, which stays fully supported.
+
 Resumability: a completed file is skipped on the next run (its metadata records
 the commit hash / etag), so an interrupted download resumes without re-fetching
 finished files.  huggingface_hub 1.33.0 restarts the *interrupted* file itself
@@ -596,8 +601,12 @@ def _bytes_done(local_dir: Path, expected: Sequence[tuple[str, int]]) -> int:
     return min(done, total)
 
 
+#: Transport preference (D-032): HTTP by default, xet on request (``use_xet``).
+DEFAULT_USE_XET = False
+
+
 @contextlib.contextmanager
-def download_environment(cache_dir: Path):
+def download_environment(cache_dir: Path, *, use_xet: bool = DEFAULT_USE_XET):
     """Point every download cache at the model store, never at ``HF_HOME``.
 
     ``huggingface_hub`` derives several runtime paths from ``HF_HOME`` at import
@@ -609,13 +618,19 @@ def download_environment(cache_dir: Path):
     and telemetry/agent detection is disabled (``constants.HF_HUB_DISABLE_TELEMETRY``
     is read at call time) so no request goes anywhere but the Hub API itself.
 
+    **HTTP is the default transport (D-032):** ``constants.HF_HUB_DISABLE_XET``
+    (read at call time) is patched to True unless *use_xet* is true, so the
+    plain HTTP CDN path is used; the xet transport stays supported behind
+    ``use_xet=True`` (CLI ``--xet``).  Everything is restored afterwards.
+
     Note that huggingface_hub's xet session is created once per process, so the
-    first download in a process pins the xet cache directory.
+    first xet download in a process pins the xet cache directory.
     """
     cache_dir.mkdir(parents=True, exist_ok=True)
     updates = {
         "HF_XET_CACHE": str(cache_dir / "xet"),
         "HF_HUB_DISABLE_TELEMETRY": "1",
+        "HF_HUB_DISABLE_XET": "0" if use_xet else "1",
     }
     previous = {key: os.environ.get(key) for key in updates}
     os.environ.update(updates)
@@ -625,6 +640,7 @@ def download_environment(cache_dir: Path):
     patched = {
         "AGENT_HARNESSES_PATH": str(cache_dir / ".agent_harnesses.json"),
         "HF_HUB_DISABLE_TELEMETRY": True,
+        "HF_HUB_DISABLE_XET": not use_xet,
     }
     previous_constants = {name: getattr(hf_constants, name) for name in patched}
     for name, value in patched.items():
@@ -736,6 +752,7 @@ def download_model(
     *,
     exclude_patterns: Sequence[str] = DEFAULT_EXCLUDE_PATTERNS,
     snapshot_fn: Callable[..., Any] | None = None,
+    use_xet: bool = DEFAULT_USE_XET,
     poll_interval: float = 0.2,
     cancel_grace: float = 2.0,
 ) -> DownloadResult:
@@ -745,7 +762,8 @@ def download_model(
     is injectable for tests.  ``progress`` is called with
     ``(bytes_done, bytes_total)`` while the download runs; ``cancel`` is polled
     and, once it returns True, the download is stopped (a resumable partial
-    state is left behind) and the result is ``cancelled``.
+    state is left behind) and the result is ``cancelled``.  The transport is
+    HTTP by default; pass ``use_xet=True`` for the xet transport (D-032).
     """
     spec = registry.get(slug)
     root = Path(store).expanduser() if store is not None else paths.default_model_dir()
@@ -816,7 +834,7 @@ def download_model(
 
     cancelled = False
     cancel_deadline: float | None = None
-    with download_environment(cache_dir):
+    with download_environment(cache_dir, use_xet=use_xet):
         worker = threading.Thread(target=_worker, name=f"download-{slug}", daemon=True)
         worker.start()
         last_emit = time.monotonic()
@@ -895,6 +913,7 @@ def download_model(
 __all__ = [
     "CACHE_DIRNAME",
     "DEFAULT_EXCLUDE_PATTERNS",
+    "DEFAULT_USE_XET",
     "DOWNLOAD_ORDER",
     "DownloadCancelled",
     "DownloadResult",
