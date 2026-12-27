@@ -202,3 +202,5 @@ Short entries: date · goal · what was asked · what was done · files touched 
 **Open questions.** D-033 (`proposed`) — the merged-tag category rule when model vocabularies disagree; everything else follows the SPEC/DESIGN/D-001/D-003/D-005/D-016/D-017/D-030.
 
 **First step for the next session.** Review/confirm D-033, then start subplan 08 (`plan/08_hardware_devices.md`) — device detection, placement, budgets, batching, scheduling.
+
+**Follow-up (2026-12-27, same chat).** The user approved D-033 (merged-tag category rule: first active model in ascending slug order). `DECISION_LOG.md` D-033 is now `accepted`; the *proposed* markers were dropped in `DESIGN.md` §4.2, `LEARNINGS.md`, `PLAN.md` and `plan/07_inference_core.md`. The subplan 07 prompt was archived to `old/NEXT_CHAT_PROMPT_subplan07.md` and the subplan 08 prompt written to `NEXT_CHAT_PROMPT.md`. No code changed.

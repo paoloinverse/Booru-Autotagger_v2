@@ -39,4 +39,4 @@ The pure decision pipeline of `DESIGN.md` §4: dense probabilities in, ordered `
 - Max tag count is applied after category filtering and the negative filter.
 - MCut's cutoff is computed before promotion; promotion only lifts a tag relative to it.
 - A promoted tag beats a negative entry: that collision is resolved in the list editor (D-002), not per image.
-- The merged tag's category follows D-033 (**proposed**): the first active model in ascending slug order whose vocabulary contains the tag (the 17 vocabularies disagree for 4,470 shared tags).
+- The merged tag's category follows D-033 (accepted 2026-12-27): the first active model in ascending slug order whose vocabulary contains the tag (the 17 vocabularies disagree for 4,470 shared tags).

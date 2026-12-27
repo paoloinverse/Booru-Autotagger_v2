@@ -87,7 +87,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | 04 | [Model downloads](plan/04_model_downloads.md) | DONE | 01, 02, 03 | evidence: `plan/04_model_downloads.md` checklist (all boxes); `core/download.py`, `scripts/download_models.py`, `tests/test_token.py`, `tests/test_download_verify.py`; `--all` 17/17 `ok` (65,431,954,576 bytes); pytest 154 passed |
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | DONE | 01, 02 (04 for acceptance) | evidence: `plan/05_abstraction_preprocess_backends.md` checklist (all 11 boxes); `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/*`, `scripts/load_check.py`; `tests/test_{interfaces,preprocess,layout,backends,factory}.py`; `pytest` 278 passed (+6 weight tests with `BDT_WEIGHT_TESTS=1`); `load_check.py --all` 17/17 |
 | 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | DONE | 02, 05 | evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`, `scripts/capability_check.py`; `tests/test_{decoders,thresholds,embeddings,adapters}.py` + `tests/synth_metadata.py`; `capability_check.py` 17/17; `pytest` 364 passed (+9 weight tests) |
-| 07 | [Inference core](plan/07_inference_core.md) | DONE | 02, 06 | evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pipeline_check.py` 17/17 models, 102/102 fixtures; `pytest` 441 passed (+9 weight tests); D-033 `proposed` (merged-tag category rule) awaits the user |
+| 07 | [Inference core](plan/07_inference_core.md) | DONE | 02, 06 | evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pipeline_check.py` 17/17 models, 102/102 fixtures; `pytest` 441 passed (+9 weight tests); D-033 accepted (merged-tag category rule) |
 | 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | TODO | 02 | |
 | 09 | [InferenceEngine + TaggerWorker](plan/09_engine_worker.md) | TODO | 05, 06, 07, 08 | |
 | 10 | [Configuration persistence](plan/10_configuration.md) | TODO | 02, 07, 08 | |
@@ -161,7 +161,7 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | M5 — GUI | 13, 14, 15 | the app is usable end to end offscreen |
 | M6 — verification | 16 | parity vs `reports/outputs/`, clean install |
 
-**Next up:** 08 (hardware: devices, placement, batching) — the decision pipeline is complete (07); review D-033 (merged-tag category rule) first.
+**Next up:** 08 (hardware: devices, placement, batching) — the decision pipeline is complete (07) and D-033 is accepted.
 
 ## 6. Resolved questions (approved 2026-12-26)
 

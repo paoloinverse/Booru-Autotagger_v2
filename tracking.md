@@ -279,3 +279,9 @@ pipeline_check: 17/17 models, 102/102 fixtures reproduced (top-50 names + scores
 - result: subplan 07 DONE and pushed; D-033 (merged-tag category rule) is `proposed` and awaits the user's review
 - artifacts: `tracking.md`
 - next: user review of D-033; then subplan 08 (`plan/08_hardware_devices.md` — device detection, placement, budgets, batching)
+
+## [2026-12-27 09:49 UTC] 09/answer — D-033 accepted; NEXT_CHAT_PROMPT for subplan 08
+- did: flipped D-033 to `accepted` in `DECISION_LOG.md` (table, entry status, confirmation line, intro) and dropped the proposed markers in `DESIGN.md` §4.2, `LEARNINGS.md`, `PLAN.md` row 07/next-up and `plan/07_inference_core.md`; archived the subplan 07 prompt to `old/NEXT_CHAT_PROMPT_subplan07.md`; wrote `NEXT_CHAT_PROMPT.md` for session 9 (subplan 08 — hardware: device probe, device list/config shape, placement + ORT providers + torch `.to(device)`, budgets, batch clamp, concurrent/serial scheduling, experimental AMD, GPU paths untested); appended the session 8 follow-up to `SESSIONS.md`
+- result: D-033 accepted (no `proposed` entry left); prompt ready for the next chat; no code changed; `pytest` state untouched (441 passed + 9 skipped)
+- artifacts: `DECISION_LOG.md`, `DESIGN.md`, `LEARNINGS.md`, `PLAN.md`, `plan/07_inference_core.md`, `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan07.md`, `SESSIONS.md`, `tracking.md`
+- next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 08 (`plan/08_hardware_devices.md`)

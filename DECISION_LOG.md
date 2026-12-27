@@ -3,7 +3,7 @@
 Append-only ADR log. One entry per non-obvious decision: **what** was decided, **why**, what else was considered, what follows from it.
 
 - IDs are sequential (`D-001` …) and never reused. **Never delete a superseded entry** — set its status to `superseded by D-0NN` and add the new one.
-- Status values: `accepted` · `proposed` (decided in the plan, **awaiting the user's review**) · `superseded`. The five `proposed` entries (D-016, D-017, D-018, D-020, D-028) were **approved by the user on 2026-12-26** and are now `accepted`; D-030 was confirmed as written; D-031 (raised during subplan 03) was **approved by the user on 2026-12-26** and is now `accepted`; D-032 (raised during subplan 04, the cache layout with `local_dir` and the HTTP default transport) was **approved by the user on 2026-12-26** and is now `accepted`; D-033 (raised during subplan 07, the merged-tag category rule) is `proposed` — awaiting the user's review.
+- Status values: `accepted` · `proposed` (decided in the plan, **awaiting the user's review**) · `superseded`. The five `proposed` entries (D-016, D-017, D-018, D-020, D-028) were **approved by the user on 2026-12-26** and are now `accepted`; D-030 was confirmed as written; D-031 (raised during subplan 03) was **approved by the user on 2026-12-26** and is now `accepted`; D-032 (raised during subplan 04, the cache layout with `local_dir` and the HTTP default transport) was **approved by the user on 2026-12-26** and is now `accepted`; D-033 (raised during subplan 07, the merged-tag category rule) was **approved by the user on 2026-12-27** and is now `accepted`.
 - `D-001 … D-010` are the ten design decisions confirmed at the end of phase 1 and carried in `SPEC.md` Appendix B. `D-011 …` are the decisions taken while turning the specification into the build plan.
 - A change to `SPEC.md` must come with an entry here (rule set by D-011).
 
@@ -41,7 +41,7 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 | D-030 | 2026-12-25 | Threshold precedence order (per-tag layer above the user category value) | accepted |
 | D-031 | 2026-12-26 | ashen family signature (omitted from the SPEC §1.2 signature list) | accepted |
 | D-032 | 2026-12-26 | Download cache layout with `local_dir`; HTTP is the default transport (xet opt-in) | accepted |
-| D-033 | 2026-12-26 | Merged tag category and spelling when model vocabularies disagree | proposed |
+| D-033 | 2026-12-26 | Merged tag category and spelling when model vocabularies disagree | accepted |
 
 ---
 
@@ -338,9 +338,10 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 
 ## D-033 — Merged tag category and spelling when model vocabularies disagree
 
-- **Date:** 2026-12-26 · **Status:** proposed (raised while implementing subplan 07 — awaiting the user's review)
+- **Date:** 2026-12-26 · **Status:** accepted (raised while implementing subplan 07; approved by the user 2026-12-27)
 - **Context:** D-017 fixes the ensemble score (the arithmetic mean over the active models whose vocabulary contains the tag) and the per-model threshold rule, but not which model's **category** a merged `TagResult` carries. The 17 vocabularies disagree for 4,470 shared tag names: `asian` is `general` in animetimm/WD v3/camie and `meta` in cl-tagger/cl-tagger-v2; `chocobo` is `general` in 12 models and `character` in the 5 WD v3 models; `doctor_(arknights)` is `character` in 14 models and `general` in cl-tagger. `rating:s` exists only in pixai. The docs do not say which model's category wins.
-- **Decision (proposed):** the category — and the vocabulary spelling — of the first active model in **ascending slug order** whose vocabulary contains the tag. `TagResult.sources` lists the contributing slugs in the same ascending order. The rule is a pure function of the set of active models: shuffling `per_model` (or running models concurrently vs serially) can never change a row, as D-017 requires for the mean.
+- **Decision:** the category — and the vocabulary spelling — of the first active model in **ascending slug order** whose vocabulary contains the tag. `TagResult.sources` lists the contributing slugs in the same ascending order. The rule is a pure function of the set of active models: shuffling `per_model` (or running models concurrently vs serially) can never change a row, as D-017 requires for the mean.
 - **Alternatives considered:** the order of `per_model` / the request's active-model list (rejected: dict insertion order could follow completion order under concurrent scheduling, so the category would change with the schedule; a request's model list is not defined as a priority order); the majority category across models (rejected: ties and arbitrary — a model's category for a tag is not a vote); a per-model category on the result (rejected: `TagResult.category` is a single canonical id in DESIGN §4.8 and the D-016 bins need one).
 - **Consequences:** `core/pipeline.py` sorts the active models by slug before merging; the category comes from the first model that contains the tag; `tests/test_ensemble.py::test_merged_category_and_sources_follow_ascending_slug_order` covers the rule with a tag whose category differs between two models. If the user prefers a user-visible model priority, an explicit order field can be added to `PredictOptions` later (the change is local to `_ensemble_from_views`).
 - **Source:** `SPEC.md` §1.1 *Category Filtering & Tag Topology* · §1.2 *Decoding, thresholds and MCut*; `DESIGN.md` §4.2/§4.7/§4.8; D-016, D-017. Affects `plan/07`, `plan/09`, `plan/12`.
+- **Confirmed:** 2026-12-27 by the user — approved as written.
