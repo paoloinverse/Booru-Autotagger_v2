@@ -240,3 +240,36 @@ matched 17/17 rows against model_matrix.md (+ findings §2 batching)
 - result: prompt ready for the next chat; it carries the workspace state after subplan 06 (364 passed + 9 skipped, commit `56bf150`), the read-first list (DESIGN §4.1–§4.8, D-001/D-002/D-003/D-005/D-016/D-017/D-030, SPEC §1.2 decoding/promotion/immunity), the deliverables and the traps (D-017 per-model threshold rule, MCut on un-promoted scores, the D-003 curve, D-016 order + `max_tags` after filters, the merged-tag category ambiguity → DECISION_LOG if not derivable, the recorded `.npy` matrices are probabilities → `apply_sigmoid=False`, `pipeline_check.py` needs no weights), the rules and the definition of done
 - artifacts: `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan06.md`, `SESSIONS.md`, `tracking.md`
 - next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 07 (`plan/07_inference_core.md`)
+
+## [2026-12-26 23:53 UTC] 09/start — subplan 07: inference core (thresholds, MCut, ensemble, promotion, filters, ordering)
+- did: started session 8; read PLAN.md §0/§0.1/§3/§4/§5, plan/07_inference_core.md, DESIGN.md §2/§4.1–§4.8/§5/§14, DECISION_LOG.md D-001/D-002/D-003/D-005/D-016/D-017/D-030, SPEC.md §1.1/§1.2 (decoding, thresholds, MCut, promotion, immunity, MCP request), the tail of tracking.md, SESSIONS.md session 7, LEARNINGS.md, core/{thresholds,decoders,categories,adapters}.py, tests/{test_thresholds,conftest,synth_metadata}.py, the 17 recorded handoff outputs (`reports/outputs/<slug>.npy` + `.json`) and `fixtures/fixtures.json`
+- result: subplans 01–06 DONE, working tree clean at a4c5266, 364 passed + 9 skipped; verified metadata facts: 17 decoders build from `models/<slug>/` (no weights), all 17 `.npy` matrices are `[6, n_classes]` float32 probabilities and their stable top-50 matches the recorded `top50` (max |Δ| 5e-7 from 6-decimal JSON rounding, no ties at rank 50); 4,470 shared tags have differing categories across the 17 vocabularies (`asian` general vs meta, `chocobo` general vs character, `doctor_(arknights)` character vs general) → D-033 (proposed) for the merged-tag category rule; no case collisions across vocabularies
+- artifacts: none yet
+- next: `core/pipeline.py` (dataclasses, resolve_thresholds, mcut, ensemble_average, promote, filter_negatives, apply_categories, order_and_cap, effective_flags, validate_positives, run_pipeline), `scripts/pipeline_check.py`, tests; then checklist + status; commit/push
+
+## [2026-12-26 23:58 UTC] 09/end — subplan 07 DONE: inference core (thresholds, MCut, ensemble, promotion, filters, ordering)
+- did: wrote `core/pipeline.py` — result/request dataclasses (`ModelOutput` with the optional `artifacts` field, `TagResult`, `ImageResult`, `PredictOptions`, `EnsembleEntry`, `PipelineOutcome`, `ImmunityFlags`, `PositiveValidation`/`RejectedPositive`), `resolve_threshold`/`resolve_thresholds` (wrap `core.thresholds.resolve`, D-030), `mcut` (filter ≥ 0.05, descending, midpoint of the largest gap, 0.5 fallback, first/highest gap on ties, common value when all equal), `ensemble_average` (D-017 mean over the models containing the tag, ascending-slug float64 accumulation, `sources`), `promote` (D-003 curve; c=0 identity; c=1 doubles below the knee; float64 tail clamped to `math.nextafter(1.0, 0.0)` so never ≥ 1.0), `filter_negatives`, `apply_categories`, `order_and_cap` (D-016 bins, tie by tag name, cap; `max_tags=None` internal no cap; `clamp_max_tags` 10–300), `normalize_positives`/`validate_positives`, `effective_flags` (D-001 nearest ancestor-or-self per flag, POSIX relative paths, optional `root`), `evaluate_pipeline` (tags + recorded MCut cutoff) and `run_pipeline`; wrote `scripts/pipeline_check.py` (decoder from `models/<slug>/` metadata, `apply_sigmoid=False`, neutral request `static_threshold=0.0`, all categories, `max_tags=None`; top-50 by `(-score, vocabulary index)` vs the recorded `.json`); tests `tests/{pipeline_helpers,test_mcut,test_ensemble,test_promotion,test_order,test_pipeline,test_immunity}.py` + 4 new tests in `tests/test_thresholds.py`; ticked all 12 boxes in `plan/07_inference_core.md` (Status DONE); updated `PLAN.md` (row 07 DONE, master checklist line, header, next-up 08), `DESIGN.md` §4.2–§4.8/§5/§13/§14, `DECISION_LOG.md` (D-033 proposed), `LEARNINGS.md` (5 bullets), `SESSIONS.md` session 8; committed `subplan 07: inference core — thresholds, MCut, ensemble, promotion, filters, ordering` and pushed to `main`
+- result: `pytest` → **441 passed, 9 skipped** in ~17 s (no weights loaded; 364 existing + 77 new tests; the 9 skips are the opt-in weight tests); `python scripts/pipeline_check.py` → **17/17 models, 102/102 fixtures reproduced**, max |Δ| 5.00e-07, exit 0 (12.6 s, metadata only — no weights); `python scripts/sync_model_specs.py --check` → `OK: 22 bundled files match INDEX.json and their handoff sources`; `git diff -- booru_taggers_abstraction_layer_handoff` → 0 lines; D-033 (merged-tag category rule: first active model in ascending slug order; 4,470 shared tags disagree) is `proposed` and awaits the user's review
+- result (`python scripts/pipeline_check.py`, exit 0):
+```text
+animetimm-caformer-b36             6/6 fixtures  max |Δ| 4.97e-07  top-50 match 6/6  OK
+animetimm-convnextv2-huge          6/6 fixtures  max |Δ| 4.98e-07  top-50 match 6/6  OK
+animetimm-eva-giant-560            6/6 fixtures  max |Δ| 4.94e-07  top-50 match 6/6  OK
+animetimm-eva02-large-448          6/6 fixtures  max |Δ| 4.97e-07  top-50 match 6/6  OK
+animetimm-swinv2-base-256          6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+animetimm-vit-giantopt-siglip-384  6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+ashen-wd-eva02-2026-canary         6/6 fixtures  max |Δ| 4.98e-07  top-50 match 6/6  OK
+camie-tagger-v2                    6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+cl-tagger                          6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+cl-tagger-v2                       6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+danbooru-tagger-v1                 6/6 fixtures  max |Δ| 4.97e-07  top-50 match 6/6  OK
+pixai-tagger-v1                    6/6 fixtures  max |Δ| 4.99e-07  top-50 match 6/6  OK
+wd-convnext-v3                     6/6 fixtures  max |Δ| 4.96e-07  top-50 match 6/6  OK
+wd-eva02-large-v3                  6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+wd-swinv2-v3                       6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+wd-vit-large-v3                    6/6 fixtures  max |Δ| 4.99e-07  top-50 match 6/6  OK
+wd-vit-v3                          6/6 fixtures  max |Δ| 5.00e-07  top-50 match 6/6  OK
+pipeline_check: 17/17 models, 102/102 fixtures reproduced (top-50 names + scores, |Δ| ≤ 0.0001)
+```
+- artifacts: `src/booru_dataset_tagger/core/pipeline.py`, `scripts/pipeline_check.py`, `tests/{pipeline_helpers,test_mcut,test_ensemble,test_promotion,test_order,test_pipeline,test_immunity,test_thresholds}.py`, `plan/07_inference_core.md`, `PLAN.md`, `DESIGN.md`, `DECISION_LOG.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`, `unsloth-tmp/pipeline_check_output.txt` (gitignored)
+- next: user review of D-033 (merged-tag category rule); then subplan 08 (`plan/08_hardware_devices.md` — devices, placement, budgets, batching)

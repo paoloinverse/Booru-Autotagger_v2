@@ -474,3 +474,87 @@ def test_real_threshold_artifacts() -> None:
             },
             abs=1e-9,
         )
+
+
+# ---------------------------------------------------------------------------
+# subplan 07: user values override the artifact, clearing restores it, and
+# the pipeline's resolve_thresholds() vector uses the same D-030 chain
+# ---------------------------------------------------------------------------
+
+
+def test_user_value_overrides_the_artifact_default_and_clearing_restores_it() -> None:
+    model = _chain_model()
+    # no user value: the per-category artifact (tag 0) / operating point (tag 1)
+    assert resolve(model, 0) == pytest.approx(0.4)
+    assert resolve(model, 1) == pytest.approx(0.6)
+    # the user value overrides the artifact default
+    assert resolve(model, 0, {"general": 0.25}) == pytest.approx(0.25)
+    assert resolve(model, 0, {("m", "general"): 0.22}) == pytest.approx(0.22)
+    assert resolve(model, 1, {"character": 0.33}) == pytest.approx(0.33)
+    # clearing the value (absent / None) restores the artifact value
+    assert resolve(model, 0, {}) == pytest.approx(0.4)
+    assert resolve(model, 0, {"general": None}) == pytest.approx(0.4)
+    assert resolve(model, 1, {"character": None}) == pytest.approx(0.6)
+    assert resolve(model, 0, {("m", "general"): None}) == pytest.approx(0.4)
+    # a cleared pair falls back to the bare category value, then to the artifact
+    assert resolve(model, 0, {("m", "general"): None, "general": 0.25}) == pytest.approx(0.25)
+    assert resolve(model, 0, {("m", "general"): None, "general": None}) == pytest.approx(0.4)
+
+
+def test_pipeline_resolve_thresholds_returns_the_whole_vector() -> None:
+    from booru_dataset_tagger.core.pipeline import resolve_threshold, resolve_thresholds
+
+    model = _chain_model()
+    # tag 0 general -> per-category 0.4; tag 1 character -> operating point 0.6;
+    # tag 2 general -> 0.4; tag 3 rating -> operating point 0.6
+    assert list(resolve_thresholds(model)) == pytest.approx([0.4, 0.6, 0.4, 0.6])
+    assert resolve_threshold(model, 0) == pytest.approx(0.4)
+    assert resolve_threshold(model, 1) == pytest.approx(0.6)
+    with pytest.raises(IndexError):
+        resolve_threshold(model, 4)
+
+
+def test_pipeline_resolve_thresholds_user_override_and_clearing() -> None:
+    from booru_dataset_tagger.core.pipeline import resolve_thresholds
+
+    model = _chain_model()
+    assert list(resolve_thresholds(model, {"general": 0.3, "character": 0.25})) == pytest.approx(
+        [0.3, 0.25, 0.3, 0.6]
+    )
+    # the (slug, category) pair wins over the bare category
+    assert list(resolve_thresholds(model, {("m", "general"): 0.21, "general": 0.3})) == (
+        pytest.approx([0.21, 0.6, 0.21, 0.6])
+    )
+    # clearing the values restores the artifact defaults
+    cleared = {"general": None, "character": None}
+    assert list(resolve_thresholds(model, cleared)) == pytest.approx([0.4, 0.6, 0.4, 0.6])
+    assert list(resolve_thresholds(model, {})) == pytest.approx([0.4, 0.6, 0.4, 0.6])
+
+
+def test_pipeline_resolve_thresholds_reads_a_model_outputs_artifacts() -> None:
+    from booru_dataset_tagger.core.pipeline import ModelOutput, resolve_thresholds
+
+    output = ModelOutput(
+        slug="m",
+        probs=np.array([0.5, 0.5, 0.5, 0.5], dtype=np.float32),
+        names=["a", "b", "c", "d"],
+        categories=np.asarray(["general", "character", "general", "rating"], dtype=object),
+        artifacts=_chain_artifacts(),
+    )
+    assert list(resolve_thresholds(output)) == pytest.approx([0.4, 0.6, 0.4, 0.6])
+    assert list(resolve_thresholds(output, {"general": 0.3})) == pytest.approx(
+        [0.3, 0.6, 0.3, 0.6]
+    )
+    # the per-tag layer toggle still follows D-030 (layer on -> tag 0 = 0.2)
+    assert list(resolve_thresholds(output, per_tag_layer=True)) == pytest.approx(
+        [0.2, 0.6, 0.4, 0.6]
+    )
+    # a ModelOutput without artifacts resolves to 0.5 / the user value
+    bare = ModelOutput(
+        slug="m",
+        probs=np.array([0.5, 0.5], dtype=np.float32),
+        names=["a", "b"],
+        categories=np.asarray(["general", "rating"], dtype=object),
+    )
+    assert list(resolve_thresholds(bare)) == pytest.approx([0.5, 0.5])
+    assert list(resolve_thresholds(bare, {"general": 0.2})) == pytest.approx([0.2, 0.5])

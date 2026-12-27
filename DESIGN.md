@@ -224,6 +224,8 @@ Pure functions over numpy arrays; no Qt, no model objects. One `ImageResult` per
 For every tag name `t` in the union of the active models' vocabularies:
 `score(t) = mean over the active models whose vocabulary contains t of p_m(t)` (D-017). Single-model runs reduce to that model's vector. The merge is order-independent (the mean), so the schedule (concurrent / serial) never changes the result.
 
+`core.pipeline.ensemble_average(per_model)` validates the `ModelOutput`s, sorts the active models by slug, accumulates in float64 and returns an `EnsembleEntry(tag, score, category, sources)` per tag; `sources` lists the contributing slugs in ascending order. The merged `TagResult` takes its **category and vocabulary spelling** from the first active model in ascending slug order whose vocabulary contains the tag (D-033, **proposed** — the 17 vocabularies disagree for 4,470 shared tag names, e.g. `asian` is `general` in animetimm/WD v3/camie and `meta` in cl-tagger/cl-tagger-v2); the rule is a pure function of the set of active models, so shuffling `per_model` or running concurrently never changes a row.
+
 ### 4.3 Threshold resolution (D-005, D-030)
 
 Per model `m`, canonical category `c`, tag index `i` — first match wins:
@@ -236,15 +238,19 @@ Per model `m`, canonical category `c`, tag index `i` — first match wins:
 
 `thresholds.resolve(model, tag_index, user_values, per_tag_layer) -> float` is a pure function; the panel calls it to show effective values. `model` is the decoder (anything with `categories`, `threshold_artifacts()` and optionally `slug`); `user_values` maps canonical category ids (or `(slug, category)` pairs, which win) to the user's value, `None`/absent = unset; `per_tag_layer=None` uses the artifact's default (on only for cl-tagger-v2, off for animetimm) and `True`/`False` overrides it. `ThresholdArtifacts` carries `kind` (`per_category+per_tag`, `per_category`, `operating_point`, `per_tag`, `none`), `per_category`, `operating_point`, `profiles` (named presets: danbooru `macro_f1`/`micro_f1`, camie `MACRO OPT`/`MICRO OPT`/`BALANCED`), `per_tag` (float32, NaN where missing), `per_tag_column`, `per_tag_enabled_by_default`, and the cl-tagger-v2 `calibration_table`/`calibration_method` (exposed, never applied).
 
+`core.pipeline.resolve_threshold(model, tag_index, user_values, per_tag_layer)` wraps it for one tag and `resolve_thresholds(model, user_values, per_tag_layer)` returns the whole `[n_tags]` float64 vector; `model` is a decoder or a `ModelOutput` (whose `artifacts` carry the model's `ThresholdArtifacts`, `None` = artifact-free 0.5). A user value overrides the artifact default and clearing it (absent / `None`) restores the artifact value. In the pipeline the comparison is the D-017 rule: each active model compares **its own** probability with **its own** resolved threshold (a `(slug, category)` pair in `user_values` wins over the bare category; `PredictOptions.per_tag_layers` toggles the per-tag layer per slug), a tag is emitted when at least one model clears its own threshold, and a request-level `static_threshold` (MCP `{"mode": "static", "value": ...}`) replaces every model's resolved threshold for that request.
+
 ### 4.4 MCut (dynamic threshold)
 
-When enabled it replaces the threshold comparison for the image and overrides the per-model values (which are left untouched and come back when MCut is off). Computed on the **un-promoted** ensemble scores:
+When enabled it replaces the threshold comparison for the image and overrides the per-model values (which are left untouched and come back when MCut is off). Computed on the **un-promoted** ensemble scores (the whole union of the active vocabularies, before promotion, negatives and categories):
 
 ```
 p = [s for s in scores if s >= 0.05], sorted descending
 if len(p) >= 2:  k = argmax(p[i] - p[i+1]);  dynamic_thresh = (p[k] + p[k+1]) / 2
 else:            dynamic_thresh = 0.5 (documented fallback)
 ```
+
+`core.pipeline.mcut(scores)` defines the edge cases: fewer than two values >= 0.05 (empty, single value, all below the floor) -> 0.5; all values equal -> the common value (every gap is 0, `argmax` picks index 0); tied largest gaps -> the first gap in descending order, i.e. the one at the highest scores (`np.argmax` returns the first index). `evaluate_pipeline(per_model, request) -> PipelineOutcome(tags, mcut_threshold)` records the cutoff (`None` when off) for `ImageResult.mcut_threshold`; `run_pipeline(per_model, request)` returns just the `list[TagResult]`. With MCut on, a non-promoted tag is emitted when its ensemble score is >= the cutoff; a promoted tag is kept regardless.
 
 ### 4.5 Positive promotion (D-003)
 
@@ -258,18 +264,24 @@ promoted = 0.9 + 0.1 * (1 - exp(-(s-0.9)/0.1)) if s > 0.9
 
 A promoted tag is kept even when it would miss the threshold; its reported score is the promoted score and it is flagged `promoted`. Entry validation: the tag must exist in the vocabulary of at least one loaded model (exact name, case-insensitive) or the entry is rejected with a warning.
 
+`core.pipeline.promote(score, coefficient)` is the pure curve: `c = 0` is the identity (including above the knee — the cap exists only to absorb a boost), `c = 1` doubles below the knee, the slope is 1 at 0.9 on both sides, and when a huge boost makes the float64 tail round to exactly 1.0 the result is clamped to `math.nextafter(1.0, 0.0)` so the asymptote is never reached. `validate_positives(positives, vocabularies)` returns `PositiveValidation(valid, rejected, warnings)`: valid entries are `(vocabulary_spelling, coefficient)` pairs, rejected entries carry a message, and a tag not in any loaded vocabulary (or an empty tag / invalid coefficient) is rejected with a warning. The collision with the negative list stays an entry-time rule of the list editor (D-002); the per-image filter is mechanical.
+
 ### 4.6 Negatives and immunity
 
 `immune_negatives` on the image (nearest ancestor-or-self in the dataset tree, D-001) skips the negative substring filter for that image. The filter drops any tag whose name **contains** a negative substring, case-insensitive. `immune_positives` skips §4.5 for that image. The lists themselves are global.
+
+`core.pipeline.effective_flags(path, immunity_map, *, root=None) -> ImmunityFlags` resolves each flag independently to the nearest ancestor-or-self entry that sets it (`False` when none does; a child overrides its folder; an entry may carry both keys or only one). Paths are relative to the dataset root: backslashes become `/`, `.`/`..` and repeated separators collapse, the root is the empty key (`""` or `"."`); an absolute path is made relative to `root` when given and rejected otherwise, map keys must be relative, and paths escaping the root are rejected. `filter_negatives(tags, negatives, *, immune=False)` skips the filter when `immune`; empty/whitespace negatives are ignored.
 
 ### 4.7 Categories, ordering, max tag count (D-016)
 
 1. category toggles drop disabled categories (canonical id, plus per-model extras);
 2. bins in canonical order: `general → quality → character → copyright → rating → meta → model → extras (alphabetical)`;
-3. within a bin, descending score;
+3. within a bin, descending score (ties broken by tag name ascending);
 4. truncate to `max_tags` (10–300, default 75).
 
 The caption text is the same list joined with `", "`.
+
+`core.pipeline.apply_categories(tags, enabled)` accepts `None` (all), a collection of canonical ids, a single id, or the config's `{category: bool}` mapping; an unknown id raises `ValueError` (D-016). `order_and_cap(tags, max_tags)` applies the bins and the cap **after** the category and negative filters; `max_tags=None` means no cap (internal, used by the recorded-output check), while the user-configurable 10–300 range is clamped by `clamp_max_tags` / the config and GUI layers (`DEFAULT_MAX_TAGS = 75`). A promoted tag behaves like any other tag from here on.
 
 ### 4.8 Result objects
 
@@ -277,7 +289,8 @@ The caption text is the same list joined with `", "`.
 @dataclass
 class ModelOutput:
     slug: str; probs: np.ndarray; names: list[str]; categories: np.ndarray
-    embedding: np.ndarray | None
+    embedding: np.ndarray | None = None
+    artifacts: ThresholdArtifacts | None = None   # from the decoder; None = 0.5 default
 
 @dataclass
 class TagResult:
@@ -288,16 +301,38 @@ class ImageResult:
     path: Path
     tags: list[TagResult]
     per_model: dict[str, ModelOutput]
-    mcut_threshold: float | None
-    errors: list[str]
+    mcut_threshold: float | None = None
+    errors: list[str] = field(default_factory=list)
+
+@dataclass
+class PredictOptions:                 # the request type of §5 (DESIGN §5 calls it PredictOptions)
+    user_thresholds: Mapping[Any, float] | None = None       # category or (slug, category) -> value
+    per_tag_layers: Mapping[str, bool | None] | None = None  # slug -> bool; None = artifact default
+    mcut: bool = False
+    enabled_categories: Collection[str] | Mapping[str, bool] | None = None  # None = all
+    max_tags: int | None = 75                                # 10–300; None = no cap (internal)
+    positives: Sequence[tuple[str, float] | Mapping[str, Any]] = ()
+    negatives: Sequence[str] = ()
+    immune_negatives: bool = False
+    immune_positives: bool = False
+    static_threshold: float | None = None                    # request-level override; MCut wins if both
+
+@dataclass
+class PipelineOutcome:
+    tags: list[TagResult]
+    mcut_threshold: float | None = None
 ```
 
-`ImageResult.per_model` keeps the dense vectors so the raw export and a threshold change never need a second inference run.
+`ImageResult.per_model` keeps the dense vectors so the raw export and a threshold change never need a second inference run. `ModelOutput.probs` is the 1-D `[n_tags]` float32 vector (a `[1, n_tags]` row is squeezed); `ModelOutput.artifacts` carries the decoder's `ThresholdArtifacts` so re-filtering an `ImageResult` needs no decoder lookup. `evaluate_pipeline(per_model, request)` returns the `PipelineOutcome` (tags + recorded cutoff); `run_pipeline(per_model, request)` returns the `list[TagResult]`. The engine (subplan 09) fills `ImageResult` from the outcome and the per-model outputs.
 
 ## 5. `InferenceEngine` and `TaggerWorker`
 
 ```python
 class InferenceEngine:
+    # PredictOptions lives in core/pipeline.py (user_thresholds, per_tag_layers,
+    # mcut, enabled_categories, max_tags, positives, negatives, immune flags,
+    # static_threshold); predict() calls evaluate_pipeline() for the tags and the
+    # recorded mcut_threshold.
     def load_model(self, slug: str, device: str, batch_size: int = 1) -> None: ...
     def unload_model(self, slug: str) -> None: ...
     def loaded(self) -> list[LoadedModel]: ...
@@ -470,7 +505,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 13. Testing and verification
 
-* **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas). Decoder/threshold/adapter tests use synthetic metadata files written into `tmp_path` (`tests/synth_metadata.py`), so the default run never needs `models/`; real-metadata checks skip when the model directory is absent. `scripts/capability_check.py` prints the 17-row capability matrix and compares it row by row with the handoff `docs/model_matrix.md` (read-only) plus the findings §2 batching column.
+* **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas). Decoder/threshold/adapter tests use synthetic metadata files written into `tmp_path` (`tests/synth_metadata.py`), so the default run never needs `models/`; real-metadata checks skip when the model directory is absent. `scripts/capability_check.py` prints the 17-row capability matrix and compares it row by row with the handoff `docs/model_matrix.md` (read-only) plus the findings §2 batching column. `scripts/pipeline_check.py` replays the recorded `reports/outputs/<slug>.npy` probability matrices through `core.pipeline.run_pipeline` (neutral request, `apply_sigmoid=False`, metadata only — no weights) and checks the top-50 names + scores against the recorded `.json` for all 6 fixtures of every model.
 * **Fake providers** for devices (D-025) and for backends (a deterministic fake backend returns a known probability matrix).
 * **Weight-loading tests** are opt-in: `@pytest.mark.weights` tests skip unless `BDT_WEIGHT_TESTS=1` (and skip per test when `models/<slug>/` is not ready), so the default `pytest` run never loads weights. The live `scripts/load_check.py --all` runs one subprocess per model (RLIMIT_CPU isolation).
 * **Regression baseline** (D-024): `tests/test_parity.py` runs the 6 handoff fixtures through the app pipeline for every model whose weights are present and compares against `reports/outputs/<slug>.json` + `.npy` — top-50 set identical, `max |Δp| ≤ 1e-4`.
@@ -479,7 +514,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–06 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–07 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
@@ -489,7 +524,7 @@ Subplans 01–06 (skeleton, model facts registry, model library inspection, mode
 | downloads | `core/download.py`, `scripts/download_models.py` | 04 | DONE |
 | preprocessing, layout, backends | `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/`, `scripts/load_check.py` | 05 | DONE |
 | decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py`, `scripts/capability_check.py` | 06 | DONE |
-| decision pipeline | `core/pipeline.py` | 07 | TODO |
+| decision pipeline | `core/pipeline.py`, `scripts/pipeline_check.py` | 07 | DONE |
 | devices, placement, budgets | `core/devices.py` | 08 | TODO |
 | engine, worker | `core/engine.py`, `core/worker.py` | 09 | TODO |
 | config | `core/config.py` | 10 | TODO |

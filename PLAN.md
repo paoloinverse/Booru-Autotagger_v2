@@ -1,6 +1,6 @@
 # PLAN.md — Booru Dataset Tagger build plan
 
-**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **06 `DONE`; 10 subplans `TODO` — next up: 07.**
+**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **07 `DONE`; 9 subplans `TODO` — next up: 08.**
 
 This is the single master plan. `plan/NN_<name>.md` holds one work package per subplan — there is no second master (D-012).
 
@@ -60,7 +60,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 - [x] `plan/06_abstraction_decoders_embeddings.md` — 5 decoders, sigmoid policy, threshold artifacts, embeddings, adapter registry — evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`; `scripts/capability_check.py` 17/17; `pytest` 364 passed + 9 weight tests (`BDT_WEIGHT_TESTS=1 pytest tests/test_embeddings.py` → 13 passed); commit `subplan 06: abstraction layer — decoders, thresholds, embeddings, adapters`
 
 **M3 — core**
-- [ ] `plan/07_inference_core.md` — thresholds, MCut, ensemble, promotion, negatives, immunity, categories, ordering, max count
+- [x] `plan/07_inference_core.md` — thresholds, MCut, ensemble, promotion, negatives, immunity, categories, ordering, max count — evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pytest` 441 passed + 9 weight tests; `pipeline_check.py` 17/17 models × 6 fixtures; commit `subplan 07: inference core`
 - [ ] `plan/08_hardware_devices.md` — detection, placement, budgets, batch size, scheduling, experimental AMD
 - [ ] `plan/09_engine_worker.md` — `InferenceEngine`, `TaggerWorker`, cancellation, progress, device locks
 - [ ] `plan/10_configuration.md` — one versioned JSON, validation on load, immunity storage, negatives `.txt`
@@ -87,7 +87,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | 04 | [Model downloads](plan/04_model_downloads.md) | DONE | 01, 02, 03 | evidence: `plan/04_model_downloads.md` checklist (all boxes); `core/download.py`, `scripts/download_models.py`, `tests/test_token.py`, `tests/test_download_verify.py`; `--all` 17/17 `ok` (65,431,954,576 bytes); pytest 154 passed |
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | DONE | 01, 02 (04 for acceptance) | evidence: `plan/05_abstraction_preprocess_backends.md` checklist (all 11 boxes); `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/*`, `scripts/load_check.py`; `tests/test_{interfaces,preprocess,layout,backends,factory}.py`; `pytest` 278 passed (+6 weight tests with `BDT_WEIGHT_TESTS=1`); `load_check.py --all` 17/17 |
 | 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | DONE | 02, 05 | evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`, `scripts/capability_check.py`; `tests/test_{decoders,thresholds,embeddings,adapters}.py` + `tests/synth_metadata.py`; `capability_check.py` 17/17; `pytest` 364 passed (+9 weight tests) |
-| 07 | [Inference core](plan/07_inference_core.md) | TODO | 02, 06 | |
+| 07 | [Inference core](plan/07_inference_core.md) | DONE | 02, 06 | evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pipeline_check.py` 17/17 models, 102/102 fixtures; `pytest` 441 passed (+9 weight tests); D-033 `proposed` (merged-tag category rule) awaits the user |
 | 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | TODO | 02 | |
 | 09 | [InferenceEngine + TaggerWorker](plan/09_engine_worker.md) | TODO | 05, 06, 07, 08 | |
 | 10 | [Configuration persistence](plan/10_configuration.md) | TODO | 02, 07, 08 | |
@@ -161,7 +161,7 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | M5 — GUI | 13, 14, 15 | the app is usable end to end offscreen |
 | M6 — verification | 16 | parity vs `reports/outputs/`, clean install |
 
-**Next up:** 07 (inference core) — the abstraction layer is complete: preprocessing/layout/backends (05) and decoders/thresholds/embeddings/adapters (06).
+**Next up:** 08 (hardware: devices, placement, batching) — the decision pipeline is complete (07); review D-033 (merged-tag category rule) first.
 
 ## 6. Resolved questions (approved 2026-12-26)
 
