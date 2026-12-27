@@ -1,6 +1,6 @@
 # DESIGN.md — how the Booru Dataset Tagger is built
 
-**Status (2026-12-27): subplans 01–08 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+**Status (2026-12-27): subplans 01–09 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
 
 Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
 
@@ -327,24 +327,70 @@ class PipelineOutcome:
 
 ## 5. `InferenceEngine` and `TaggerWorker`
 
+`core/engine.py` is pure Python + numpy + PIL (no Qt; importing it imports neither PySide6 nor torch/onnxruntime/psutil — guarded by `tests/test_engine.py::test_engine_import_does_not_import_qt_or_the_heavy_runtimes`). `core/worker.py` is the only module in `core/` that imports PySide6 (DESIGN §1).
+
 ```python
+@dataclass(frozen=True)
+class LoadedModel:
+    slug: str; device: str; batch_size: int = 1
+    state: Literal["ready", "error"] = "ready"
+    error: str | None = None
+    threads: int | None = None
+    @property
+    def ok(self) -> bool: ...        # state == "ready"
+
+class ResultStore:                   # thread-safe: the worker writes, the GUI reads
+    def update(self, result: ImageResult) -> None: ...          # upsert by path
+    def update_many(self, results: Iterable[ImageResult]) -> None: ...
+    def replace(self, results: Iterable[ImageResult]) -> None:  # whole-store swap (older paths dropped)
+    def clear(self) -> None: ...
+    def get(self, path) -> ImageResult | None: ...
+    def paths(self) -> list[Path]; def results(self) -> list[ImageResult]
+    def items(self) -> list[tuple[Path, ImageResult]]; __len__, __contains__, __iter__
+
 class InferenceEngine:
     # PredictOptions lives in core/pipeline.py (user_thresholds, per_tag_layers,
     # mcut, enabled_categories, max_tags, positives, negatives, immune flags,
     # static_threshold); predict() calls evaluate_pipeline() for the tags and the
     # recorded mcut_threshold.
-    def load_model(self, slug: str, device: str, batch_size: int = 1) -> None: ...
+    def __init__(self, *, device_list: DeviceList | None = None, probe=None,
+                 ram_budget_mb: float | None = None, cpu_threads: int | None = None,
+                 model_root: Path | None = None,
+                 bundle_factory: Callable[..., AdapterBundle] | None = None,   # default adapters.build_adapter
+                 confirm_budget: Callable[[BudgetCheck], bool] | None = None,
+                 amd_bug_report_hook: Callable[[AmdBugReport], None] | None = None,
+                 experimental_amd: bool = False,
+                 schedule_mode: Literal["concurrent", "serial"] = "concurrent") -> None: ...
+    def load_model(self, slug: str, device: str | Sequence[str], batch_size: int = 1) -> LoadedModel: ...
     def unload_model(self, slug: str) -> None: ...
-    def loaded(self) -> list[LoadedModel]: ...
-    def predict(self, image: Path, *, request: PredictOptions) -> ImageResult: ...
-    def predict_batch(self, images: Sequence[Path], *, request: PredictOptions,
+    def loaded(self) -> list[LoadedModel]: ...          # ready models, sorted by slug
+    def status(self, slug: str) -> LoadedModel | None: ...   # ready or error record
+    def errors(self) -> dict[str, str]: ...             # slug -> error message
+    def predict(self, image, *, request: PredictOptions | None = None,
+                with_embeddings: bool = False,
+                models: Sequence[str] | None = None) -> ImageResult: ...
+    def predict_batch(self, images, *, request: PredictOptions | None = None,
                       progress: Callable[[int, int], None] | None = None,
-                      cancel: Callable[[], bool] | None = None) -> Iterator[ImageResult]: ...
+                      cancel: Callable[[], bool] | None = None,
+                      with_embeddings: bool = False,
+                      models: Sequence[str] | None = None) -> Iterator[ImageResult]: ...
+    def refilter(self, result: ImageResult, request: PredictOptions | None = None) -> ImageResult: ...
+    results: ResultStore                               # the batch path commits here
+    schedule_mode: Literal["concurrent", "serial"]     # settable property
 ```
 
-* Owns the loaded models, the per-device locks (D-027), the device placement map and the batch size per model.
-* `predict_batch` chunks the image list by the model's batch size, runs each active model under its device lock, merges with §4.
-* Models stay loaded across runs and across MCP requests.
+* **Model lifecycle.** `load_model(slug, device, batch_size=1)` resolves the device preference with `devices.resolve_device` (a device id or an ordered list; unavailable devices fall back to `"cpu"`), clamps the batch size with `devices.clamp_batch_size` (default 1, never below 1), then runs `devices.budget_check` at the clamped size: `refuse` → error state; `warn` → the injectable `confirm_budget(BudgetCheck) -> bool` callback must confirm (no callback / `False` → error state, message suffixed `(not confirmed)`). The adapter is built through `bundle_factory(slug, model_dir, threads=..., providers=..., device=...)` (default `adapters.build_adapter`): ONNX frameworks get `providers=devices.build_ort_providers(device, probe, experimental_amd=device_list.experimental_amd)`, the torch backends get `device=device`; `threads` defaults to `device_list.default_cpu_threads()` (physical cores, approved 2026-12-27). `backend.load(model_dir, spec)` then loads the weights. Loading a slug that is already loaded replaces it (the old bundle is closed first); an unknown slug raises `KeyError`.
+* **Error state.** Any load failure — budget refuse, unconfirmed warn, adapter/decoder exception, backend exception, experimental AMD failure — returns a `LoadedModel` with `state="error"` and the message (never raises for a known slug); the model is not loaded, its failed bundle is closed, and other models keep working. Backend load failures go through `devices.handle_load_failure(slug, device_id, exc, device_list=..., hook=amd_bug_report_hook)`: on an experimental AMD device the hook runs and `ExperimentalAmdLoadError` is raised (D-004 — **no silent CPU fallback**: the engine never retries on `cpu`); elsewhere the error is re-raised and captured into the error state. `status(slug)` returns the error record, `errors()` maps slug → message, `unload_model` removes it.
+* **Unload.** `unload_model(slug)` pops the model and its record, acquires the device lock (waiting for an in-flight backend call), calls `bundle.close()` (backend + embedding capability) and releases the device-lock entry when no model remains pinned to that device.
+* **Probe snapshot.** `budget_check` and `build_ort_providers` read a `ProbeResult`; when the caller passes a `DeviceList` without a probe, the engine rebuilds the snapshot from the list (`probe_result_from_device_list`); `InferenceEngine(probe=...)` or no device list at all (live `devices.probe_system()`) also work.
+* **Per-device locks (D-027).** One `threading.Lock` per device id (`_device_locks`), created at load and held by a model's `_ModelEntry`; every `backend.predict_batch` call (and the embedding `extract` next to it) runs under its device's lock, decoding runs outside it. Two concurrent callers on one device serialize (`max_active == 1`), two devices do not block each other (`max_active == 2`). A result is never yielded while the lock is held, and the worker emits its signals only after the engine call returns — no lock is held while emitting to the GUI.
+* **Inference.** `predict` runs one image through the active models; `predict_batch` is an iterator over images in windows of `max(batch_size)` images, each model running its sub-batches of at most its own budget-clamped batch size (`[B, ...]` float32, stacked after `preprocessor(image)` + `layout.apply`). Each model decodes with `decoder.decode(raw, apply_sigmoid=sigmoid_policy(spec))` and fills a `ModelOutput(slug, probs, names, categories, embedding=None, artifacts=decoder.threshold_artifacts())`; `evaluate_pipeline(per_model, request)` gives `tags` + `mcut_threshold`; the row is `ImageResult(path, tags, per_model, mcut_threshold, errors)`. `predict_batch` calls `progress(done, total)` once per yielded image. `models=[...]` restricts a call to a subset of the loaded slugs (the MCP `models` field); an unknown/unloaded slug raises `ValueError`; no loaded model raises `RuntimeError("no models loaded")`. Models stay loaded across runs and across MCP requests.
+* **Errors per image.** An image that cannot be opened (`preprocess.load_image` raises) yields an `ImageResult` with empty `tags`/`per_model`, `mcut_threshold=None` and `errors=[f"{path}: {Type}: {message}"]`; the batch continues. A model failure (preprocess/layout/backend/decode) is recorded as `f"{path}: {slug}: {Type}: {message}"` in `errors` and that model is skipped for those images while the others still contribute; an embedding failure is recorded and leaves `embedding=None` without dropping the tags. If every model failed for an image the row has empty `per_model`/`tags` and `mcut_threshold=None`.
+* **Cancellation.** `predict_batch` checks `cancel()` between windows: when every model uses batch size 1 a window is one image, so the in-flight image finishes completely, its complete `ImageResult` is yielded and committed, and the loop stops before the next image. With a larger batch the in-flight window (one batch) finishes and its complete results are yielded. No partial result is ever produced, and `cancel()` before the first window yields nothing.
+* **Threshold re-application.** `refilter(result, request)` re-runs `evaluate_pipeline(result.per_model, request)` — `per_model` carries the dense vectors and the decoder's `ThresholdArtifacts` — so no backend is called; `path`, `per_model` and `errors` are kept, `tags` and `mcut_threshold` are recomputed, and when the image is in `results` the stored row is replaced. Works without any loaded model.
+* **Results store.** `engine.results` (`ResultStore`): `predict_batch` upserts every yielded result by path, so a new run replaces the stored result for every image it processed; results of an older run whose image the new run did **not** process stay in the store until `ResultStore.replace(results)` (a new run's snapshot — the store becomes exactly those results, older paths are dropped) or `clear()`. `predict` (the single-shot / MCP path) does not touch the store.
+* **Schedules.** `devices.schedule(placement_map, device_list, mode=...)` gives the pins (`plan.assignments` → `load_model(slug, device_id)`); `engine.schedule_mode` chooses how the loaded models run: `"concurrent"` = one worker thread per device group (devices in device-list order, models by slug), `"serial"` = one queue in slug order. The ensemble merge is order-independent (D-017/D-033), so both schedules give identical rows.
+* **Embeddings.** `with_embeddings=True` on `predict`/`predict_batch` calls `bundle.embedding.extract(batch)` under the device lock for the models that expose an embedding capability (13/17) and stores the `[dim]` row in `ModelOutput.embedding`; models without one get `None` (no error). The temporary embedding models (WD v3's lazy torch model, pixai's head hook) are released (`embedding.close()`) when the call that requested them returns — `predict_batch` once after the whole run, `predict` after the single call. `PredictOptions` is untouched.
 
 `TaggerWorker(QThread)` (`core/worker.py`):
 
@@ -352,13 +398,18 @@ class InferenceEngine:
 class TaggerWorker(QThread):
     progress = Signal(int, int)      # done, total
     diag = Signal(str)               # warnings, per-image errors
-    finished = Signal()              # after the last result
-    def __init__(self, engine, images, request): ...
-    def run(self): ...               # loops predict_batch, emits imageResult via callback
+    imageResult = Signal(object)     # each complete ImageResult (queued to the GUI thread)
+    finished = Signal()              # QThread's own signal: emitted once when run() returns
+    def __init__(self, engine, images, request=None, *, with_embeddings=False, parent=None): ...
+    def run(self): ...               # loops engine.predict_batch, emits diag / imageResult
     def request_cancel(self): self._is_running = False   # SPEC names this attribute
+    is_running: bool                 # property (the `_is_running` flag)
 ```
 
-Cancellation is graceful: the in-flight image finishes, the loop exits between images, no partial result is committed. The GUI's `InferenceController` coalesces `imageResult` signals on a timer (~50 ms) so a finished batch does not flood the event loop; only visible rows are refreshed.
+* `run()` iterates `engine.predict_batch(images, request=..., progress=self.progress.emit, cancel=lambda: not self._is_running, with_embeddings=...)`; per-image errors go out as `diag` lines (the `ImageResult.errors` strings) and each result is delivered through the `imageResult` signal (DESIGN §5's "emits imageResult via callback" — a queued Qt signal, which is what the GUI's `InferenceController` consumes on its timer). An exception from the engine (e.g. no models loaded) becomes one `diag` line; `run()` always returns, so `finished` is always emitted.
+* `finished` is `QThread`'s built-in signal (same name/signature as the declared one): emitting it by hand would deliver it twice, so `run()` never calls `self.finished.emit()`.
+* Cancellation is graceful: `request_cancel()` sets `_is_running = False`; the engine checks it between images, the in-flight image finishes completely, its complete result is delivered and committed, the loop exits cleanly before the next image, no partial result is committed, and `finished` is still emitted. `run()` sets `_is_running = False` when it returns.
+* Qt signals emitted from `run()` are queued to the receiver's thread — the worker never touches a widget. Tests drive it with a `QCoreApplication` / `QEventLoop` (`QT_QPA_PLATFORM=offscreen` is set by `tests/conftest.py`).
 
 ## 6. Devices, placement, batching, scheduling — `core/devices.py`
 
@@ -559,7 +610,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 ## 13. Testing and verification
 
 * **Unit tests** per module: `tests/test_*.py` (pure functions: preprocess pixels, layout, decoder counts, threshold resolution, MCut, promotion curve, categories/order, config round-trip, immunity, bind list, export schemas). Decoder/threshold/adapter tests use synthetic metadata files written into `tmp_path` (`tests/synth_metadata.py`), so the default run never needs `models/`; real-metadata checks skip when the model directory is absent. `scripts/capability_check.py` prints the 17-row capability matrix and compares it row by row with the handoff `docs/model_matrix.md` (read-only) plus the findings §2 batching column. `scripts/pipeline_check.py` replays the recorded `reports/outputs/<slug>.npy` probability matrices through `core.pipeline.run_pipeline` (neutral request, `apply_sigmoid=False`, metadata only — no weights) and checks the top-50 names + scores against the recorded `.json` for all 6 fixtures of every model.
-* **Fake providers** for devices (D-025) and for backends (a deterministic fake backend returns a known probability matrix).
+* **Fake providers** for devices (D-025) and for backends (a deterministic fake backend returns a known probability matrix). The engine and worker tests (`tests/test_engine.py`, `tests/test_worker.py`) drive `InferenceEngine` / `TaggerWorker` with `tests/engine_helpers.py::FakeFactory` — hand-made `AdapterBundle`s (deterministic fake backend, tiny `BaseTagDecoder` vocabulary, 4x4 preprocessor, NCHW `[0,255]` layout, optional fake embedding) injected as `bundle_factory` — so they never load weights and never import torch/onnxruntime; the worker tests run a `QCoreApplication` + `QEventLoop` (queued signals).
 * **Weight-loading tests** are opt-in: `@pytest.mark.weights` tests skip unless `BDT_WEIGHT_TESTS=1` (and skip per test when `models/<slug>/` is not ready), so the default `pytest` run never loads weights. The live `scripts/load_check.py --all` runs one subprocess per model (RLIMIT_CPU isolation).
 * **Regression baseline** (D-024): `tests/test_parity.py` runs the 6 handoff fixtures through the app pipeline for every model whose weights are present and compares against `reports/outputs/<slug>.json` + `.npy` — top-50 set identical, `max |Δp| ≤ 1e-4`.
 * **End-to-end**: batch run on the fixtures → captions / embeddings / raw files validate against the schemas; an MCP request returns the same `tags_csv` as the batch caption; a config save/load round-trip.
@@ -567,7 +618,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–08 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline, hardware layer) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–09 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline, hardware layer, engine and worker) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
@@ -579,7 +630,7 @@ Subplans 01–08 (skeleton, model facts registry, model library inspection, mode
 | decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py`, `scripts/capability_check.py` | 06 | DONE |
 | decision pipeline | `core/pipeline.py`, `scripts/pipeline_check.py` | 07 | DONE |
 | devices, placement, budgets | `core/devices.py`, `scripts/device_check.py` | 08 | DONE |
-| engine, worker | `core/engine.py`, `core/worker.py` | 09 | TODO |
+| engine, worker | `core/engine.py`, `core/worker.py` | 09 | DONE |
 | config | `core/config.py` | 10 | TODO |
 | exports | `core/exports.py` | 11 | TODO |
 | MCP server | `mcp/server.py`, `mcp/protocol.py` | 12 | TODO |
