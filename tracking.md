@@ -332,3 +332,9 @@ device_check: OK (exit 0)
 ```
 - artifacts: `src/booru_dataset_tagger/core/devices.py`, `src/booru_dataset_tagger/core/backends/{onnx_backend,timm_backend,transformers_backend,factory}.py`, `src/booru_dataset_tagger/core/adapters.py`, `scripts/device_check.py`, `tests/{test_devices,test_factory,test_backends,test_adapters}.py`, `plan/08_hardware_devices.md`, `PLAN.md`, `DESIGN.md`, `DECISION_LOG.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`, `unsloth-tmp/device_check_output.txt` (gitignored)
 - next: user review of D-034; then subplan 09 (`plan/09_engine_worker.md` — `InferenceEngine`, `TaggerWorker`, per-device locks, progress, cancellation)
+
+## [2026-12-27 10:20 UTC] 10/verify — subplan 08 commit pushed
+- did: committed `subplan 08: hardware — device probe, placement, budgets, batching, scheduling` (`8ae8b40`), pushed to `origin main` with the transient credential helper, verified `git ls-remote origin refs/heads/main` → `8ae8b4078187365909af3db45187185a2f2a820a`; `git status` clean; `git diff dc4ceb5..HEAD -- booru_taggers_abstraction_layer_handoff` → 0 lines; `pytest tests/test_no_secrets.py` → 2 passed; `python scripts/sync_model_specs.py --check` → OK (22 files); `pytest` → 488 passed, 9 skipped
+- result: subplan 08 DONE and pushed; D-034 (`either` placement list shape) is `proposed` and awaits the user's review; GPU paths remain **untested here** (D-025)
+- artifacts: `tracking.md`
+- next: user review of D-034; then subplan 09 (`plan/09_engine_worker.md` — `InferenceEngine`, `TaggerWorker`, per-device locks, progress, cancellation)
