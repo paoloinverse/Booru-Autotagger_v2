@@ -273,3 +273,9 @@ pipeline_check: 17/17 models, 102/102 fixtures reproduced (top-50 names + scores
 ```
 - artifacts: `src/booru_dataset_tagger/core/pipeline.py`, `scripts/pipeline_check.py`, `tests/{pipeline_helpers,test_mcut,test_ensemble,test_promotion,test_order,test_pipeline,test_immunity,test_thresholds}.py`, `plan/07_inference_core.md`, `PLAN.md`, `DESIGN.md`, `DECISION_LOG.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`, `unsloth-tmp/pipeline_check_output.txt` (gitignored)
 - next: user review of D-033 (merged-tag category rule); then subplan 08 (`plan/08_hardware_devices.md` — devices, placement, budgets, batching)
+
+## [2026-12-27 00:01 UTC] 09/verify — subplan 07 commit pushed
+- did: committed `subplan 07: inference core — thresholds, MCut, ensemble, promotion, filters, ordering` (`456456b`), pushed to `origin main` with the transient credential helper, verified `git ls-remote origin refs/heads/main` → `456456b599da7d7fa69cb64114edc0dde10a12e2`; `git status` clean; `git diff a4c5266..HEAD -- booru_taggers_abstraction_layer_handoff` → 0 lines; `pytest tests/test_no_secrets.py` → 2 passed
+- result: subplan 07 DONE and pushed; D-033 (merged-tag category rule) is `proposed` and awaits the user's review
+- artifacts: `tracking.md`
+- next: user review of D-033; then subplan 08 (`plan/08_hardware_devices.md` — device detection, placement, budgets, batching)
