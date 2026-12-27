@@ -1,6 +1,6 @@
 # PLAN.md — Booru Dataset Tagger build plan
 
-**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **07 `DONE`; 9 subplans `TODO` — next up: 08.**
+**Status:** phase 2 written 2026-12-25 (documents only, no code); the five open decisions were approved by the user on 2026-12-26. **08 `DONE`; 8 subplans `TODO` — next up: 09.**
 
 This is the single master plan. `plan/NN_<name>.md` holds one work package per subplan — there is no second master (D-012).
 
@@ -61,7 +61,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 
 **M3 — core**
 - [x] `plan/07_inference_core.md` — thresholds, MCut, ensemble, promotion, negatives, immunity, categories, ordering, max count — evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pytest` 441 passed + 9 weight tests; `pipeline_check.py` 17/17 models × 6 fixtures; commit `subplan 07: inference core`
-- [ ] `plan/08_hardware_devices.md` — detection, placement, budgets, batch size, scheduling, experimental AMD
+- [x] `plan/08_hardware_devices.md` — detection, placement, budgets, batch size, scheduling, experimental AMD — evidence: `plan/08_hardware_devices.md` checklist (all 9 boxes); `core/devices.py`, `scripts/device_check.py`; `tests/test_devices.py` (43 tests) + `device` pass-through tests in `tests/{test_factory,test_backends,test_adapters}.py`; `pytest` 488 passed (+9 skipped); `device_check.py` → 12 logical / 6 physical cores, 93.9 GB RAM, no GPU, ORT `AzureExecutionProvider, CPUExecutionProvider`; commit `subplan 08: hardware — device probe, placement, budgets, batching, scheduling`
 - [ ] `plan/09_engine_worker.md` — `InferenceEngine`, `TaggerWorker`, cancellation, progress, device locks
 - [ ] `plan/10_configuration.md` — one versioned JSON, validation on load, immunity storage, negatives `.txt`
 
@@ -88,7 +88,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | DONE | 01, 02 (04 for acceptance) | evidence: `plan/05_abstraction_preprocess_backends.md` checklist (all 11 boxes); `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/*`, `scripts/load_check.py`; `tests/test_{interfaces,preprocess,layout,backends,factory}.py`; `pytest` 278 passed (+6 weight tests with `BDT_WEIGHT_TESTS=1`); `load_check.py --all` 17/17 |
 | 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | DONE | 02, 05 | evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`, `scripts/capability_check.py`; `tests/test_{decoders,thresholds,embeddings,adapters}.py` + `tests/synth_metadata.py`; `capability_check.py` 17/17; `pytest` 364 passed (+9 weight tests) |
 | 07 | [Inference core](plan/07_inference_core.md) | DONE | 02, 06 | evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pipeline_check.py` 17/17 models, 102/102 fixtures; `pytest` 441 passed (+9 weight tests); D-033 accepted (merged-tag category rule) |
-| 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | TODO | 02 | |
+| 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | DONE | 02 | evidence: `plan/08_hardware_devices.md` checklist (all 9 boxes); `core/devices.py`, `scripts/device_check.py`; `tests/test_devices.py` (43 tests) + `device` pass-through tests in `tests/{test_factory,test_backends,test_adapters}.py`; `pytest` 488 passed (+9 skipped); `device_check.py` → 12 logical / 6 physical cores, 93.9 GB RAM, no GPU, ORT `AzureExecutionProvider, CPUExecutionProvider`; GPU paths marked untested here (D-025), manual GPU check in `DESIGN.md` §6; D-034 (proposed, `either` placement list shape) |
 | 09 | [InferenceEngine + TaggerWorker](plan/09_engine_worker.md) | TODO | 05, 06, 07, 08 | |
 | 10 | [Configuration persistence](plan/10_configuration.md) | TODO | 02, 07, 08 | |
 | 11 | [Exports](plan/11_exports.md) | TODO | 06, 07, 09 | |
@@ -161,7 +161,7 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | M5 — GUI | 13, 14, 15 | the app is usable end to end offscreen |
 | M6 — verification | 16 | parity vs `reports/outputs/`, clean install |
 
-**Next up:** 08 (hardware: devices, placement, batching) — the decision pipeline is complete (07) and D-033 is accepted.
+**Next up:** 09 (InferenceEngine + TaggerWorker) — the hardware layer (08) is complete; D-034 (proposed, `either` placement list shape) awaits the user's review.
 
 ## 6. Resolved questions (approved 2026-12-26)
 

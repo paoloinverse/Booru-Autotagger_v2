@@ -285,3 +285,50 @@ pipeline_check: 17/17 models, 102/102 fixtures reproduced (top-50 names + scores
 - result: D-033 accepted (no `proposed` entry left); prompt ready for the next chat; no code changed; `pytest` state untouched (441 passed + 9 skipped)
 - artifacts: `DECISION_LOG.md`, `DESIGN.md`, `LEARNINGS.md`, `PLAN.md`, `plan/07_inference_core.md`, `NEXT_CHAT_PROMPT.md`, `old/NEXT_CHAT_PROMPT_subplan07.md`, `SESSIONS.md`, `tracking.md`
 - next: user hands `NEXT_CHAT_PROMPT.md` to the next chat; that chat executes subplan 08 (`plan/08_hardware_devices.md`)
+
+## [2026-12-27 10:10 UTC] 10/start — subplan 08: hardware (detection, placement, budgets, batching, scheduling)
+- did: started session 9; read PLAN.md §0/§0.1/§3/§4/§5, plan/08_hardware_devices.md, DESIGN.md §2/§3.2/§6/§8/§11/§12/§13/§14, DECISION_LOG.md D-004/D-008/D-021/D-025/D-027, SPEC.md §1.1/§1.2 (devices, placement and batching), the tail of tracking.md, SESSIONS.md session 8, LEARNINGS.md, core/{registry,model_specs,interfaces,adapters,pipeline}.py, core/backends/{factory,onnx_backend,timm_backend,transformers_backend}.py, tests/{conftest,test_factory,test_backends,test_placement_rule,test_adapters}.py, scripts/check_env.py and data/{cpu_profile,batching_check}.json
+- result: subplans 01–07 DONE, working tree clean at `dc4ceb5`; 441 passed + 9 skipped; no GPU here (`torch.cuda.is_available()` False, ORT providers `AzureExecutionProvider, CPUExecutionProvider`, 12 logical / 6 physical cores, 93.9 GB RAM)
+- artifacts: none yet
+- next: `core/devices.py` (probe, device list/config shape, placement, ORT providers, budgets, batch clamp, schedule, experimental AMD), torch backend `device` pass-through, `scripts/device_check.py`, `tests/test_devices.py`; then checklist + status; commit/push
+
+## [2026-12-27 10:17 UTC] 10/end — subplan 08 DONE: hardware (device probe, placement, budgets, batching, scheduling)
+- did: wrote `core/devices.py` — `GpuInfo` / `ProbeResult` / `DeviceProbe` / `SystemDeviceProbe` / `probe_system()` (torch.cuda → pynvml → nvidia-smi with a 5 s subprocess timeout, `parse_nvidia_smi_output`, ROCm via `torch.version.hip` / `ROCMExecutionProvider`, DirectML via `DmlExecutionProvider`, ORT providers, psutil RAM, CPU logical/physical; every failure degrades to empty/zero), `DeviceEntry` / `DeviceList` (`to_config()` D-021 shape, `from_config()` keeps configured-but-undetected ids unavailable, appends detected-but-unconfigured devices, hides AMD while `experimental_amd` is off), `suggest_placement()` (reuses `registry.suggested_device`: cpu → `["cpu"]`, either → `["cpu", *enabled GPUs]`, gpu → `[*enabled GPUs, "cpu"]`), `resolve_device()`, `build_ort_providers()` (`(name, options)` tuples, `device_id` per GPU provider, TensorRT → CUDA → CPU, always ending `("CPUExecutionProvider", {})`, AMD only with the flag, unknown providers ignored), `weights_estimate_mb` / `activation_share_mb` / `estimated_peak_mb` (`peak_rss_mb + max(0, peak_rss_mb − loader.peak_rss_mb) × (batch − 1)`), `BudgetCheck` / `budget_check()` (CPU: RAM budget warn / available RAM refuse; GPU: free VRAM warn / total VRAM refuse; unknown RAM/VRAM warns; unavailable/disabled refused), `clamp_batch_size()` (binary search, never below 1, unsupported batching → 1), `ScheduledModel` / `ScheduleGroup` / `SchedulePlan` / `schedule()` (concurrent one group per device in device-list order, models by slug; serial one queue in slug order with pins), `AmdBugReport` / `ExperimentalAmdLoadError` / `default_amd_bug_report_hook` / `handle_load_failure()` (hook + raise on experimental AMD, no silent CPU fallback); added `device: str = "cpu"` to `TimmBackend` / `TransformersTrustRemoteCodeBackend` (`model.to(device)` at `load()`, input `.to(device)` in `predict_batch()`, output back on CPU) and threaded it through `create_backend` / `build_adapter` / `build_all`; widened `OnnxBackend` providers to accept the `(name, options)` tuples; wrote `scripts/device_check.py` (live probe report + device list off/on + placement for all 17); wrote `tests/test_devices.py` (43 tests) + `tests/test_factory.py` (device pass-through), `tests/test_backends.py` (default device + fake torch/timm/transformers `.to(device)` test), `tests/test_adapters.py` (`build_adapter(..., device=...)`); ticked all 9 boxes in `plan/08_hardware_devices.md` (Status DONE) and added the untested-here note + manual GPU check; updated `PLAN.md` (row 08 DONE, master checklist line, header, next-up 09), `DESIGN.md` (§3.2 backend table, §6 actual API + budget formula + untested GPU paths + manual GPU check, §8 device list/cpu_threads note, §14 row, status line), `DECISION_LOG.md` (D-034 proposed: `either` placement list shape), `LEARNINGS.md` (7 bullets), `SESSIONS.md` (session 9)
+- result: `pytest` → **488 passed, 9 skipped** in ~17 s (441 existing + 47 new; no weights loaded; 9 skips are the opt-in weight tests); `python scripts/device_check.py` → exit 0 (output below); `python scripts/sync_model_specs.py --check` → `OK: 22 bundled files match INDEX.json and their handoff sources`; `git diff -- booru_taggers_abstraction_layer_handoff` → 0 lines; GPU paths (CUDA / TensorRT / ROCm / DirectML) are **untested here** (no GPU; fake probes/provider lists/torch modules only), manual GPU check written in `DESIGN.md` §6; D-034 (`either` placement list shape) is `proposed` and awaits the user's review
+- result (`python scripts/device_check.py`, exit 0):
+```text
+booru-dataset-tagger 0.1.0 — device check
+hardware probe:
+  cpu_logical: 12
+  cpu_physical: 6
+  default_cpu_threads: 6
+  ram_total: 96135 MB (93.9 GB)
+  ram_available: 45895 MB (44.8 GB)
+  ort_providers: AzureExecutionProvider, CPUExecutionProvider
+  gpus: none
+device list (experimental AMD off): experimental_amd=False
+  cpu          kind=cpu      priority=0 enabled  available=True label='CPU'
+device list (experimental AMD on): experimental_amd=True
+  cpu          kind=cpu      priority=0 enabled  available=True label='CPU'
+placement suggestions (experimental_amd=False):
+  animetimm-caformer-b36              cpu    ['cpu']
+  animetimm-convnextv2-huge           gpu    ['cpu']
+  animetimm-eva-giant-560             gpu    ['cpu']
+  animetimm-eva02-large-448           gpu    ['cpu']
+  animetimm-swinv2-base-256           cpu    ['cpu']
+  animetimm-vit-giantopt-siglip-384   gpu    ['cpu']
+  ashen-wd-eva02-2026-canary          gpu    ['cpu']
+  camie-tagger-v2                     cpu    ['cpu']
+  cl-tagger                           either ['cpu']
+  cl-tagger-v2                        either ['cpu']
+  danbooru-tagger-v1                  gpu    ['cpu']
+  pixai-tagger-v1                     gpu    ['cpu']
+  wd-convnext-v3                      cpu    ['cpu']
+  wd-eva02-large-v3                   either ['cpu']
+  wd-swinv2-v3                        cpu    ['cpu']
+  wd-vit-large-v3                     gpu    ['cpu']
+  wd-vit-v3                           cpu    ['cpu']
+device_check: OK (exit 0)
+```
+- artifacts: `src/booru_dataset_tagger/core/devices.py`, `src/booru_dataset_tagger/core/backends/{onnx_backend,timm_backend,transformers_backend,factory}.py`, `src/booru_dataset_tagger/core/adapters.py`, `scripts/device_check.py`, `tests/{test_devices,test_factory,test_backends,test_adapters}.py`, `plan/08_hardware_devices.md`, `PLAN.md`, `DESIGN.md`, `DECISION_LOG.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`, `unsloth-tmp/device_check_output.txt` (gitignored)
+- next: user review of D-034; then subplan 09 (`plan/09_engine_worker.md` — `InferenceEngine`, `TaggerWorker`, per-device locks, progress, cancellation)

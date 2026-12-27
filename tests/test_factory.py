@@ -73,6 +73,17 @@ def test_unknown_slug_raises() -> None:
         create_backend("no-such-model")
 
 
+def test_create_backend_passes_device_to_torch_backends_and_defaults_to_cpu() -> None:
+    for slug in ("animetimm-caformer-b36", "ashen-wd-eva02-2026-canary", "pixai-tagger-v1"):
+        assert create_backend(slug).device == "cpu", slug
+        assert create_backend(slug, device="cuda:0").device == "cuda:0", slug
+    # ONNX placement goes through the provider list; device is not used there.
+    providers = [("CUDAExecutionProvider", {"device_id": 0}), ("CPUExecutionProvider", {})]
+    onnx = create_backend("wd-vit-v3", providers=providers, device="cuda:0")
+    assert isinstance(onnx, OnnxBackend)
+    assert onnx.providers == providers
+
+
 def test_factory_import_does_not_import_the_heavy_runtimes() -> None:
     """Importing the factory/backends must not import torch, onnxruntime, timm or transformers."""
     script = (

@@ -10,8 +10,8 @@ runtime.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import Union
+from collections.abc import Mapping, Sequence
+from typing import Any, Union
 
 from .. import registry
 from ..interfaces import TaggerBackend
@@ -48,9 +48,16 @@ def create_backend(
     slug_or_spec: SlugOrSpec,
     *,
     threads: int | None = None,
-    providers: Sequence[str] | None = None,
+    providers: Sequence[str | tuple[str, Mapping[str, Any]]] | None = None,
+    device: str | None = None,
 ) -> TaggerBackend:
-    """Build (but do not load) the backend for a slug or a :class:`ModelSpec`."""
+    """Build (but do not load) the backend for a slug or a :class:`ModelSpec`.
+
+    ``providers`` is the ONNX Runtime provider list (from
+    ``core.devices.build_ort_providers``); ``device`` is the torch device
+    string (``"cpu"`` by default, e.g. ``"cuda:0"``) for the timm and
+    transformers backends.  ONNX placement goes through ``providers``.
+    """
     if isinstance(slug_or_spec, ModelSpec):
         spec = slug_or_spec
     else:
@@ -64,7 +71,13 @@ def create_backend(
             providers=providers,
             threads=threads,
         )
-    return backend_class(spec.slug, spec.output_kind, spec.n_classes, threads=threads)
+    return backend_class(
+        spec.slug,
+        spec.output_kind,
+        spec.n_classes,
+        threads=threads,
+        device=device or "cpu",
+    )
 
 
 __all__ = [

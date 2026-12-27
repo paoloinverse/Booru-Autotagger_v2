@@ -1,6 +1,6 @@
 # DESIGN.md — how the Booru Dataset Tagger is built
 
-**Status (2026-12-26): subplans 01–04 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+**Status (2026-12-27): subplans 01–08 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
 
 Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
 
@@ -136,9 +136,9 @@ class TaggerBackend(Protocol):
 
 | backend | used by | notes |
 |---|---|---|
-| `OnnxBackend` | 5 WD v3, danbooru, cl-tagger, camie, cl-tagger-v2 | provider list from `core/devices.py` ending in `CPUExecutionProvider` (default here: `["CPUExecutionProvider"]`); `ort.InferenceSession(<local_dir>/<weights_file>)` so external data (`cl-tagger-v2`) resolves from the local dir; `intra_op_num_threads` = CPU threads; output index chosen per spec (camie: `refined_predictions` = outputs[1], parsed from `main_output`); `predict_batch` returns the main output as `[B, n_classes]` float32 |
-| `TimmBackend` | 6 animetimm, ashen | `timm.create_model(arch, pretrained=False, num_classes=n, **model_args)` + `safetensors.torch.load_file` + `load_state_dict(strict=True)`; `torch.inference_mode()`; `forward_head(forward_features(x), pre_logits=True)` for embeddings (subplan 06) |
-| `TransformersTrustRemoteCodeBackend` | pixai | `AutoModel.from_pretrained(local_dir, trust_remote_code=True, local_files_only=True)` + `AutoImageProcessor.from_pretrained(...)`; the repo's `tagger_pipeline.py`; a forward hook on `model.head` input gives the 1024-d embedding (subplan 06) |
+| `OnnxBackend` | 5 WD v3, danbooru, cl-tagger, camie, cl-tagger-v2 | provider list from `core.devices.build_ort_providers` — `(name, options)` tuples with `device_id`, always ending in `("CPUExecutionProvider", {})` (default here: `["CPUExecutionProvider"]`); `ort.InferenceSession(<local_dir>/<weights_file>)` so external data (`cl-tagger-v2`) resolves from the local dir; `intra_op_num_threads` = CPU threads; output index chosen per spec (camie: `refined_predictions` = outputs[1], parsed from `main_output`); `predict_batch` returns the main output as `[B, n_classes]` float32 |
+| `TimmBackend` | 6 animetimm, ashen | `timm.create_model(arch, pretrained=False, num_classes=n, **model_args)` + `safetensors.torch.load_file` + `load_state_dict(strict=True)`; `torch.inference_mode()`; `device: str = "cpu"` — `model.to(device)` at `load()`, input moved to the device in `predict_batch()`, output back on CPU (threaded through `create_backend` / `build_adapter`); `forward_head(forward_features(x), pre_logits=True)` for embeddings (subplan 06) |
+| `TransformersTrustRemoteCodeBackend` | pixai | `AutoModel.from_pretrained(local_dir, trust_remote_code=True, local_files_only=True)` + `AutoImageProcessor.from_pretrained(...)`; `device: str = "cpu"` — `model.to(device)` at `load()`, input moved to the device in `predict_batch()`, output back on CPU; the repo's `tagger_pipeline.py`; a forward hook on `model.head` input gives the 1024-d embedding (subplan 06) |
 
 `factory.py` maps `spec.loader.framework` → backend class (`onnxruntime` 9, `timm` 7, `transformers` 1); `adapters.py` maps slug → `AdapterBundle` (backend, preprocessor, layout, decoder, embedding capability) exactly as in `docs/abstraction_layer_findings.md` §4. The heavy runtimes are imported lazily inside `load()` — importing the factory imports no runtime (guarded by a test). `core/backends/common.py` resolves the weights path from the card: cl-tagger-v2's `loader.weights_file` carries a note (`v2_01a/model.onnx (+ model.onnx.data)`) and only the path part is used; onnxruntime resolves the `.data` file next to the graph.
 
@@ -362,12 +362,64 @@ Cancellation is graceful: the in-flight image finishes, the loop exits between i
 
 ## 6. Devices, placement, batching, scheduling — `core/devices.py`
 
-* **Probe interface (D-025):** `DeviceProbe` returns GPUs (`index, name, vram_total, vram_free` via torch / pynvml / nvidia-smi fallback), CPU cores, RAM (`psutil`), and the ORT providers (`get_available_providers()`). Tests inject fakes (`cuda` present, `rocm` present, CPU only).
-* **Device list:** ordered entries `{id, kind, name, vram_mb, enabled, priority}`; `cpu` plus one entry per GPU; AMD entries only with `experimental_amd` on and labelled *experimental*.
-* **Placement:** per model an ordered preference list (e.g. `["cuda:0", "cpu"]`); torch backends `.to(device)`; ORT provider lists end in `CPUExecutionProvider` with a `device_id` per provider.
-* **Budgets:** estimated peak = measured `peak_rss_mb` × batch multiplier; a load is warned about or refused when it exceeds the RAM budget or the selected GPU's free VRAM.
-* **Batch size:** default 1, per model, clamped to the budget; `predict_batch` uses the model's value.
-* **Scheduling:** concurrent = one worker per device with its models pinned; serial = one queue. Same result either way (the merge is a mean).
+`core/devices.py` is pure Python over probe data: no Qt, no weight loading, and importing it imports neither torch, onnxruntime nor psutil (the heavy runtimes are imported lazily inside `SystemDeviceProbe`; guarded by `tests/test_devices.py::test_devices_import_does_not_import_the_heavy_runtimes`).
+
+**Probe (D-025).**
+
+```python
+@dataclass(frozen=True)
+class GpuInfo:
+    index: int; name: str
+    vram_total_mb: float | None = None; vram_free_mb: float | None = None
+    kind: str = "cuda"            # "cuda" | "rocm" | "directml"
+
+@dataclass(frozen=True)
+class ProbeResult:
+    cpu_logical: int; cpu_physical: int | None
+    ram_total_mb: float; ram_available_mb: float
+    gpus: tuple[GpuInfo, ...] = (); ort_providers: tuple[str, ...] = ()
+
+class DeviceProbe(Protocol):
+    def probe(self) -> ProbeResult: ...
+```
+
+`SystemDeviceProbe` (and `probe_system()`) is the real probe: CPU cores (`os.cpu_count()` + `psutil.cpu_count(logical=False)`), RAM (`psutil.virtual_memory()`), ORT providers (`onnxruntime.get_available_providers()`), NVIDIA GPUs (`torch.cuda.is_available()` / `device_count()` / `get_device_name(i)` / `mem_get_info(i)` → `pynvml` → `nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv,noheader,nounits` with a 5 s timeout), and AMD devices as their own kinds: ROCm from a HIP torch build (`torch.version.hip`) or `ROCMExecutionProvider`, DirectML from `DmlExecutionProvider` (a generic `rocm:0` / `directml:0` when only the provider signals the device). Every failure returns an empty list/zero — the probe never raises and never hangs. On this box the real probe returns 12 logical / 6 physical cores, 93.9 GB RAM, no GPU and `AzureExecutionProvider, CPUExecutionProvider` (`scripts/device_check.py`).
+
+**Device list (D-021).** `DeviceEntry(id, kind, name, vram_mb, vram_free_mb, enabled, priority, available, experimental, index)`; `DeviceList(entries, cpu_logical, cpu_physical, ram_total_mb, ram_available_mb, ort_providers, experimental_amd)`. `cpu` is always present (`id="cpu"`), one entry per GPU (`cuda:0`, `cuda:1`, …), `priority` defaults to the list position and the list order is the user's order. `DeviceList.from_probe(probe, experimental_amd=False)` builds it from a snapshot; `to_config()` emits the D-021 shape `[{"id", "enabled", "priority"}, ...]` in list order; `from_config(entries, probe, experimental_amd=False)` rebuilds it: the configured order/`enabled`/`priority` are kept, a configured id the probe does not see (e.g. `cuda:1` on this box) is kept with `available=False` and never dropped, detected devices not in the config are appended enabled, and AMD entries are hidden while `experimental_amd` is off (D-004) — when on they carry `experimental=True` and `(experimental)` in `label`. `default_cpu_threads()` follows SPEC §1.2: physical cores, falling back to logical.
+
+**Placement.** `suggest_placement(slug, device_list)` reuses `registry.suggested_device(slug)` (the 20/30 rule — `< 20` CPU-s/img → `cpu`, `20–30` → `either`, `>= 30` → `gpu`):
+
+| suggestion | placement list |
+|---|---|
+| `cpu` | `["cpu"]` |
+| `either` | `["cpu", *enabled GPUs in device order]` (CPU preselected) |
+| `gpu` | `[*enabled GPUs in device order, "cpu"]` (GPU first, `"cpu"` fallback) |
+
+With no enabled + available GPU every list is `["cpu"]`, and every list contains `"cpu"`. `resolve_device(preference, device_list)` returns the first enabled + available device in the list, falling back to `"cpu"`. Placement reaches the backends two ways: **torch** — `TimmBackend` / `TransformersTrustRemoteCodeBackend` take `device: str = "cpu"`, call `model.to(device)` at `load()` and move the input tensor to the device in `predict_batch()` (the output comes back on CPU); threaded through `create_backend(..., device=...)` and `build_adapter(..., device=...)`. **ONNX** — `build_ort_providers(device_id, probe, experimental_amd=False)` returns the list `OnnxBackend(providers=...)` passes straight to `ort.InferenceSession`: a list of `(name, options)` tuples with `{"device_id": n}` per GPU provider, always ending in `("CPUExecutionProvider", {})`. CUDA devices map TensorRT (when available) → CUDA → CPU; CPU gives `[("CPUExecutionProvider", {})]`; the AMD providers (`ROCMExecutionProvider`, `DmlExecutionProvider`) are included only when `experimental_amd` is on; unknown providers (e.g. `AzureExecutionProvider`) are ignored.
+
+**Budgets.** `estimated_peak_mb(slug, batch_size)` — the measured batch-1 peak plus the activation share per extra batch item (batching multiplies the activation share, not the weights):
+
+```text
+weights_mb    = spec.loader.peak_rss_mb                       # measured RSS after load
+activation_mb = max(0, spec.runtime.peak_rss_mb - weights_mb)  # the batch-1 activation share
+estimate(b)   = spec.runtime.peak_rss_mb + activation_mb * (b - 1)
+```
+
+(`loader.peak_rss_mb` is the measured RSS after loading the actual weights; `size_gb` is the repo size including unused alternates, so it is not used.) `budget_check(slug, device_id, batch_size, *, ram_budget_mb, device_list, probe)` returns `BudgetCheck(slug, device_id, batch_size, estimated_mb, limit_mb, available_mb, status, message)` with `status ∈ {"ok", "warn", "refuse"}`: on CPU the budget is the user's `ram_budget_mb` (warn when exceeded, needs confirmation) and the available RAM is the hard ceiling (refuse); on a GPU the budget is the selected GPU's free VRAM (warn) and its total VRAM is the hard ceiling (refuse). An unavailable, disabled or unknown device is refused; unknown RAM/VRAM warns (cannot check).
+
+**Batch size (D-008).** Default 1, per model. `clamp_batch_size(slug, device_id, requested, *, ram_budget_mb, device_list, probe)` returns the largest size ≤ `requested` whose `budget_check` is `ok` (binary search — the estimate is monotone), never below 1; a spec with `batching.supported == False` is pinned to 1 (all 17 support batching).
+
+**Scheduling.** `schedule(placement_map, device_list, mode="concurrent"|"serial")` resolves each slug with `resolve_device` and returns a `SchedulePlan(mode, groups)`: `concurrent` — one `ScheduleGroup(device_id, models)` per device (devices in device-list order, models by slug), each `ScheduledModel(slug, device_id)` pinned; `serial` — one group (`device_id=None`) whose models are in slug order with their pins. The plan is data only; the per-device locks belong to subplan 09's `InferenceEngine` (D-027). The ensemble merge is order-independent (mean per tag, D-017), so both schedules give identical results (`tests/test_devices.py::test_concurrent_and_serial_schedules_produce_identical_merged_results`).
+
+**Experimental AMD (D-004).** Off by default: AMD devices are hidden from the device list and their providers are not included in the ORT provider list. On: they are listed with `experimental=True` and `(experimental)` in `label`. `handle_load_failure(slug, device_id, error, *, device_list, hook=None)` calls the named bug-report hook (default `default_amd_bug_report_hook` logs; injectable for tests) and raises `ExperimentalAmdLoadError` on an experimental AMD device — there is no silent CPU fallback; on any other device the failure is re-raised unchanged and the hook is not called.
+
+> **GPU paths are untested here (D-025).** This sandbox has no GPU (`torch.cuda.is_available() == False`, ORT providers `AzureExecutionProvider, CPUExecutionProvider`). Device enumeration, provider mapping, placement, budgets and the torch `.to(device)` calls are exercised with fake probes, fake provider lists and fake torch/timm/transformers modules (`tests/test_devices.py`, `tests/test_backends.py`); no CUDA / TensorRT / ROCm / DirectML execution was run.
+>
+> **Manual GPU check (on a GPU machine):**
+> 1. `python scripts/device_check.py` shows the GPU(s) (`cuda:0` with name and VRAM) and `CUDAExecutionProvider` in the ORT provider list; the placement table suggests `["cuda:0", "cpu"]` for the GPU-first models.
+> 2. Load one small model on `cuda:0` — e.g. `wd-vit-v3` with `OnnxBackend(..., providers=build_ort_providers("cuda:0", probe))` + `backend.load(...)`, or `animetimm-swinv2-base-256` with `create_backend("animetimm-swinv2-base-256", device="cuda:0")` + `load()`.
+> 3. Run fixture `01_portrait.png` through the backend and compare the top-50 names and scores with `booru_taggers_abstraction_layer_handoff/reports/outputs/<slug>.json` (top-50 identical, `max |Δp| ≤ 1e-4`, D-024).
+> 4. Run the AMD check only with `experimental_amd=True` on ROCm/DirectML hardware; a load failure must show the bug-report hook message, never a silent CPU fallback.
 
 ## 7. Model library: storage, inspection, downloads
 
@@ -437,6 +489,7 @@ One JSON document, `"config_version": 1`. Schema (field names are the contract):
 ```
 
 * `immunity` stores only nodes that differ from the inherited default, relative to the dataset root (D-001).
+* `hardware.devices` is `DeviceList.to_config()` / `DeviceList.from_config()` (`core/devices.py`, §6): the list order is the user's order, `priority` defaults to the list position, and a device that does not exist on this machine is kept and marked unavailable, never silently dropped (D-021). `hardware.cpu_threads` defaults to physical cores (SPEC §1.2), falling back to logical cores.
 * On load: unknown `config_version` → explicit error; missing fields → defaults; a device that does not exist on this machine is reported and marked unavailable, never silently dropped.
 * The negative list is a separate `.txt` (one substring per line), path in `engine.negatives_file`.
 * Last-used config path is remembered in `QSettings`; the default location is the Qt app-config dir (`config.json`).
@@ -514,7 +567,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–07 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–08 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline, hardware layer) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
@@ -525,7 +578,7 @@ Subplans 01–07 (skeleton, model facts registry, model library inspection, mode
 | preprocessing, layout, backends | `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/`, `scripts/load_check.py` | 05 | DONE |
 | decoders, thresholds, embeddings, adapters | `core/decoders.py`, `core/thresholds.py`, `core/embeddings.py`, `core/adapters.py`, `scripts/capability_check.py` | 06 | DONE |
 | decision pipeline | `core/pipeline.py`, `scripts/pipeline_check.py` | 07 | DONE |
-| devices, placement, budgets | `core/devices.py` | 08 | TODO |
+| devices, placement, budgets | `core/devices.py`, `scripts/device_check.py` | 08 | DONE |
 | engine, worker | `core/engine.py`, `core/worker.py` | 09 | TODO |
 | config | `core/config.py` | 10 | TODO |
 | exports | `core/exports.py` | 11 | TODO |

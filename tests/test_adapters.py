@@ -258,6 +258,16 @@ def test_build_adapter_accepts_a_custom_backend(synthetic_models: Path) -> None:
     assert bundle.backend.loaded is False
 
 
+def test_build_adapter_passes_device_to_the_backend(synthetic_models: Path) -> None:
+    directory = synthetic_models / "animetimm-caformer-b36"
+    bundle = build_adapter("animetimm-caformer-b36", directory, device="cuda:0")
+    assert bundle.backend.device == "cuda:0"
+    default = build_adapter("animetimm-caformer-b36", directory)
+    assert default.backend.device == "cpu"
+    pixai = build_adapter("pixai-tagger-v1", synthetic_models / "pixai-tagger-v1", device="cuda:1")
+    assert pixai.backend.device == "cuda:1"
+
+
 def test_build_adapter_unknown_slug_raises(synthetic_models: Path) -> None:
     with pytest.raises(KeyError):
         build_adapter("no-such-model", synthetic_models)

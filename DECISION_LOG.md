@@ -3,7 +3,7 @@
 Append-only ADR log. One entry per non-obvious decision: **what** was decided, **why**, what else was considered, what follows from it.
 
 - IDs are sequential (`D-001` …) and never reused. **Never delete a superseded entry** — set its status to `superseded by D-0NN` and add the new one.
-- Status values: `accepted` · `proposed` (decided in the plan, **awaiting the user's review**) · `superseded`. The five `proposed` entries (D-016, D-017, D-018, D-020, D-028) were **approved by the user on 2026-12-26** and are now `accepted`; D-030 was confirmed as written; D-031 (raised during subplan 03) was **approved by the user on 2026-12-26** and is now `accepted`; D-032 (raised during subplan 04, the cache layout with `local_dir` and the HTTP default transport) was **approved by the user on 2026-12-26** and is now `accepted`; D-033 (raised during subplan 07, the merged-tag category rule) was **approved by the user on 2026-12-27** and is now `accepted`.
+- Status values: `accepted` · `proposed` (decided in the plan, **awaiting the user's review**) · `superseded`. The five `proposed` entries (D-016, D-017, D-018, D-020, D-028) were **approved by the user on 2026-12-26** and are now `accepted`; D-030 was confirmed as written; D-031 (raised during subplan 03) was **approved by the user on 2026-12-26** and is now `accepted`; D-032 (raised during subplan 04, the cache layout with `local_dir` and the HTTP default transport) was **approved by the user on 2026-12-26** and is now `accepted`; D-033 (raised during subplan 07, the merged-tag category rule) was **approved by the user on 2026-12-27** and is now `accepted`; D-034 (raised during subplan 08, the `either` placement list shape) is `proposed` and awaits the user's review.
 - `D-001 … D-010` are the ten design decisions confirmed at the end of phase 1 and carried in `SPEC.md` Appendix B. `D-011 …` are the decisions taken while turning the specification into the build plan.
 - A change to `SPEC.md` must come with an entry here (rule set by D-011).
 
@@ -42,6 +42,7 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 | D-031 | 2026-12-26 | ashen family signature (omitted from the SPEC §1.2 signature list) | accepted |
 | D-032 | 2026-12-26 | Download cache layout with `local_dir`; HTTP is the default transport (xet opt-in) | accepted |
 | D-033 | 2026-12-26 | Merged tag category and spelling when model vocabularies disagree | accepted |
+| D-034 | 2026-12-27 | Placement list shape for `either` models (20–30 CPU-s/img) | proposed |
 
 ---
 
@@ -345,3 +346,12 @@ Append-only ADR log. One entry per non-obvious decision: **what** was decided, *
 - **Consequences:** `core/pipeline.py` sorts the active models by slug before merging; the category comes from the first model that contains the tag; `tests/test_ensemble.py::test_merged_category_and_sources_follow_ascending_slug_order` covers the rule with a tag whose category differs between two models. If the user prefers a user-visible model priority, an explicit order field can be added to `PredictOptions` later (the change is local to `_ensemble_from_views`).
 - **Source:** `SPEC.md` §1.1 *Category Filtering & Tag Topology* · §1.2 *Decoding, thresholds and MCut*; `DESIGN.md` §4.2/§4.7/§4.8; D-016, D-017. Affects `plan/07`, `plan/09`, `plan/12`.
 - **Confirmed:** 2026-12-27 by the user — approved as written.
+
+## D-034 — Placement list shape for `either` models (20–30 CPU-s/img)
+
+- **Date:** 2026-12-27 · **Status:** proposed (raised while implementing subplan 08; awaiting the user's review)
+- **Context:** `SPEC.md` §1.2 gives the preference list shape `["cuda:0", "cuda:1", "cpu"]`. The subplan 08 prompt says `either` (20–30 CPU-s/img, CPU preselected) → `["cpu", <first enabled GPU>, …]`, `gpu` (>= 30) → `[<enabled GPUs in device order>, "cpu"]`, and also "every list ends in `"cpu"`". A CPU-first `either` list cannot end in `"cpu"` without repeating `"cpu"`.
+- **Decision (proposed):** `cpu` → `["cpu"]`; `either` → `["cpu", *enabled GPUs in device order]` (CPU preselected, one `"cpu"`); `gpu` → `[*enabled GPUs in device order, "cpu"]` (GPU first, `"cpu"` last as the fallback). Every list contains `"cpu"`, and with no enabled + available GPU every list is `["cpu"]`. `resolve_device` picks the first enabled + available entry, falling back to `"cpu"`.
+- **Alternatives considered:** `["cpu", *enabled GPUs, "cpu"]` for `either` (rejected: a duplicate `"cpu"` with no behavioural effect, because `resolve_device` stops at the first enabled + available device and CPU is enabled by default); `["cpu"]` only for `either` (rejected: loses the GPU fallback order the prompt asks for).
+- **Consequences:** `suggest_placement` returns the lists above (tests assert the exact lists for all 17 slugs); `either` resolves to CPU unless the user disables the CPU entry, in which case it falls to the first enabled GPU. If the user wants the literal trailing `"cpu"` on `either`, the change is one line in `core/devices.py::suggest_placement`.
+- **Source:** subplan 08 prompt *What this chat must produce → Placement*; `SPEC.md` §1.2 *Placement model*. Affects `plan/08`, `plan/15`.

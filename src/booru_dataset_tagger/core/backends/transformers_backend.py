@@ -38,11 +38,13 @@ class TransformersTrustRemoteCodeBackend:
         n_classes: int,
         *,
         threads: int | None = None,
+        device: str = "cpu",
     ) -> None:
         self.slug = slug
         self.output_kind = output_kind
         self.n_classes = int(n_classes)
         self.threads = int(threads) if threads else default_threads()
+        self.device = str(device) if device else "cpu"
         self._model = None
         self._processor = None
 
@@ -71,6 +73,7 @@ class TransformersTrustRemoteCodeBackend:
             str(directory), trust_remote_code=True, local_files_only=True
         )
         model.eval()
+        model = model.to(self.device)
         processor = AutoImageProcessor.from_pretrained(
             str(directory), trust_remote_code=True, local_files_only=True
         )
@@ -86,7 +89,7 @@ class TransformersTrustRemoteCodeBackend:
         if array.ndim < 2:
             raise ValueError(f"{self.slug}: expected a batched tensor, got shape {array.shape}")
         with torch.inference_mode():
-            logits = self._model(torch.from_numpy(array))
+            logits = self._model(torch.from_numpy(array).to(self.device))
         result = np.ascontiguousarray(logits.detach().to(torch.float32).cpu().numpy(), dtype=np.float32)
         if result.ndim != 2 or result.shape[0] != array.shape[0] or result.shape[1] != self.n_classes:
             raise ValueError(

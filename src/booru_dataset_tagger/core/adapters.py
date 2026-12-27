@@ -110,12 +110,13 @@ def build_adapter(
     backend: TaggerBackend | None = None,
     threads: int | None = None,
     providers: Any = None,
+    device: str | None = None,
 ) -> AdapterBundle:
     """Assemble the bundle for *slug* from its model directory (no weights loaded)."""
     spec = registry.get(slug)
     directory = resolve_model_dir(slug, local_dir)
     if backend is None:
-        backend = create_backend(spec, threads=threads, providers=providers)
+        backend = create_backend(spec, threads=threads, providers=providers, device=device)
     preprocessor = build_preprocessor(spec, directory)
     layout = LayoutAdapter.from_spec(spec)
     decoder = build_decoder(spec, directory)
@@ -136,6 +137,7 @@ def build_all(
     *,
     slugs: Iterable[str] | None = None,
     threads: int | None = None,
+    device: str | None = None,
 ) -> dict[str, AdapterBundle]:
     """Build the bundles for all 17 slugs (or *slugs*), keyed by slug.
 
@@ -147,7 +149,7 @@ def build_all(
     bundles: dict[str, AdapterBundle] = {}
     for slug in wanted:
         directory = (root / slug) if root is not None else None
-        bundles[slug] = build_adapter(slug, directory, threads=threads)
+        bundles[slug] = build_adapter(slug, directory, threads=threads, device=device)
     return bundles
 
 

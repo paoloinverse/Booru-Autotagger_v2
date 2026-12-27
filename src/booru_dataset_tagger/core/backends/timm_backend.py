@@ -33,11 +33,13 @@ class TimmBackend:
         n_classes: int,
         *,
         threads: int | None = None,
+        device: str = "cpu",
     ) -> None:
         self.slug = slug
         self.output_kind = output_kind
         self.n_classes = int(n_classes)
         self.threads = int(threads) if threads else default_threads()
+        self.device = str(device) if device else "cpu"
         self._model = None
 
     @property
@@ -75,6 +77,7 @@ class TimmBackend:
         state = load_file(str(weights))
         model.load_state_dict(state, strict=True)
         model.eval()
+        model = model.to(self.device)
         self._model = model
 
     def predict_batch(self, batch: np.ndarray) -> np.ndarray:
@@ -86,7 +89,7 @@ class TimmBackend:
         if array.ndim < 2:
             raise ValueError(f"{self.slug}: expected a batched tensor, got shape {array.shape}")
         with torch.inference_mode():
-            output = self._model(torch.from_numpy(array))
+            output = self._model(torch.from_numpy(array).to(self.device))
         result = np.ascontiguousarray(output.detach().to(torch.float32).cpu().numpy(), dtype=np.float32)
         if result.ndim != 2 or result.shape[0] != array.shape[0] or result.shape[1] != self.n_classes:
             raise ValueError(

@@ -14,8 +14,9 @@ The main output is chosen from the spec card: camie's main output is
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -39,7 +40,7 @@ class OnnxBackend:
         output_kind: str,
         n_classes: int,
         *,
-        providers: Sequence[str] | None = None,
+        providers: Sequence[str | tuple[str, Mapping[str, Any]]] | None = None,
         threads: int | None = None,
     ) -> None:
         self.slug = slug
