@@ -88,7 +88,7 @@ This is the single master plan. `plan/NN_<name>.md` holds one work package per s
 | 05 | [Abstraction: preprocess, layout, backends](plan/05_abstraction_preprocess_backends.md) | DONE | 01, 02 (04 for acceptance) | evidence: `plan/05_abstraction_preprocess_backends.md` checklist (all 11 boxes); `core/interfaces.py`, `core/preprocess.py`, `core/layout.py`, `core/backends/*`, `scripts/load_check.py`; `tests/test_{interfaces,preprocess,layout,backends,factory}.py`; `pytest` 278 passed (+6 weight tests with `BDT_WEIGHT_TESTS=1`); `load_check.py --all` 17/17 |
 | 06 | [Abstraction: decoders, thresholds, embeddings](plan/06_abstraction_decoders_embeddings.md) | DONE | 02, 05 | evidence: `plan/06_abstraction_decoders_embeddings.md` checklist (all 9 boxes); `core/{decoders,thresholds,embeddings,adapters}.py`, `scripts/capability_check.py`; `tests/test_{decoders,thresholds,embeddings,adapters}.py` + `tests/synth_metadata.py`; `capability_check.py` 17/17; `pytest` 364 passed (+9 weight tests) |
 | 07 | [Inference core](plan/07_inference_core.md) | DONE | 02, 06 | evidence: `plan/07_inference_core.md` checklist (all 12 boxes); `core/pipeline.py`, `scripts/pipeline_check.py`; `tests/test_{mcut,ensemble,promotion,order,pipeline,immunity,thresholds}.py`; `pipeline_check.py` 17/17 models, 102/102 fixtures; `pytest` 441 passed (+9 weight tests); D-033 accepted (merged-tag category rule) |
-| 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | DONE | 02 | evidence: `plan/08_hardware_devices.md` checklist (all 9 boxes); `core/devices.py`, `scripts/device_check.py`; `tests/test_devices.py` (43 tests) + `device` pass-through tests in `tests/{test_factory,test_backends,test_adapters}.py`; `pytest` 488 passed (+9 skipped); `device_check.py` → 12 logical / 6 physical cores, 93.9 GB RAM, no GPU, ORT `AzureExecutionProvider, CPUExecutionProvider`; GPU paths marked untested here (D-025), manual GPU check in `DESIGN.md` §6; D-034 (proposed, `either` placement list shape) |
+| 08 | [Hardware: devices, placement, batching](plan/08_hardware_devices.md) | DONE | 02 | evidence: `plan/08_hardware_devices.md` checklist (all 9 boxes); `core/devices.py`, `scripts/device_check.py`; `tests/test_devices.py` (50 tests) + `device` pass-through tests in `tests/{test_factory,test_backends,test_adapters}.py`; `pytest` 495 passed (+9 skipped); `device_check.py` → 12 logical / 6 physical cores, 93.9 GB RAM, no GPU, ORT `AzureExecutionProvider, CPUExecutionProvider`; GPU paths marked untested here (D-025), manual GPU check in `DESIGN.md` §6; D-034 accepted (the `either` placement list shape); CPU-thread default approved (physical cores) |
 | 09 | [InferenceEngine + TaggerWorker](plan/09_engine_worker.md) | TODO | 05, 06, 07, 08 | |
 | 10 | [Configuration persistence](plan/10_configuration.md) | TODO | 02, 07, 08 | |
 | 11 | [Exports](plan/11_exports.md) | TODO | 06, 07, 09 | |
@@ -161,7 +161,7 @@ States: `TODO` · `WIP` (must say what is left in *note*) · `DONE` (every box t
 | M5 — GUI | 13, 14, 15 | the app is usable end to end offscreen |
 | M6 — verification | 16 | parity vs `reports/outputs/`, clean install |
 
-**Next up:** 09 (InferenceEngine + TaggerWorker) — the hardware layer (08) is complete; D-034 (proposed, `either` placement list shape) awaits the user's review.
+**Next up:** 09 (InferenceEngine + TaggerWorker) — the hardware layer (08) is complete and D-034 is accepted; the subplan 09 prompt is in `NEXT_CHAT_PROMPT.md`.
 
 ## 6. Resolved questions (approved 2026-12-26)
 

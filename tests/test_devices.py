@@ -156,11 +156,28 @@ def test_cpu_only_probe_reports_cores_ram_and_the_cpu_entry() -> None:
     assert probe.calls == 2  # once for from_probe, once for default_cpu_threads
 
 
-def test_cpu_threads_default_falls_back_to_logical_cores() -> None:
-    assert ProbeResult(12, None, 1.0, 1.0).cpu_threads_default == 12
-    assert ProbeResult(12, 0, 1.0, 1.0).cpu_threads_default == 12
-    assert ProbeResult(12, 6, 1.0, 1.0).cpu_threads_default == 6
-    assert devices.default_cpu_threads(ProbeResult(8, None, 1.0, 1.0)) == 8
+@pytest.mark.parametrize(
+    ("logical", "physical", "expected"),
+    [
+        (12, 6, 6),
+        (16, 8, 8),
+        (8, 4, 4),
+        (4, 2, 2),
+        (2, 1, 1),
+        (1, 1, 1),
+        (8, None, 8),
+        (12, 0, 12),
+    ],
+)
+def test_cpu_threads_default_adapts_to_any_core_count(
+    logical: int, physical: int | None, expected: int
+) -> None:
+    # physical cores when psutil reports them, logical fallback, never below 1
+    result = ProbeResult(logical, physical, 1.0, 1.0)
+    assert result.cpu_threads_default == expected
+    assert devices.default_cpu_threads(result) == expected
+    device_list = DeviceList.from_probe(FakeProbe(result))
+    assert device_list.default_cpu_threads() == expected
 
 
 def test_two_cuda_gpus_are_enumerated_with_index_name_and_vram() -> None:

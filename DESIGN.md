@@ -387,7 +387,7 @@ class DeviceProbe(Protocol):
 
 **Device list (D-021).** `DeviceEntry(id, kind, name, vram_mb, vram_free_mb, enabled, priority, available, experimental, index)`; `DeviceList(entries, cpu_logical, cpu_physical, ram_total_mb, ram_available_mb, ort_providers, experimental_amd)`. `cpu` is always present (`id="cpu"`), one entry per GPU (`cuda:0`, `cuda:1`, …), `priority` defaults to the list position and the list order is the user's order. `DeviceList.from_probe(probe, experimental_amd=False)` builds it from a snapshot; `to_config()` emits the D-021 shape `[{"id", "enabled", "priority"}, ...]` in list order; `from_config(entries, probe, experimental_amd=False)` rebuilds it: the configured order/`enabled`/`priority` are kept, a configured id the probe does not see (e.g. `cuda:1` on this box) is kept with `available=False` and never dropped, detected devices not in the config are appended enabled, and AMD entries are hidden while `experimental_amd` is off (D-004) — when on they carry `experimental=True` and `(experimental)` in `label`. `default_cpu_threads()` follows SPEC §1.2: physical cores, falling back to logical.
 
-**Placement.** `suggest_placement(slug, device_list)` reuses `registry.suggested_device(slug)` (the 20/30 rule — `< 20` CPU-s/img → `cpu`, `20–30` → `either`, `>= 30` → `gpu`):
+**Placement (D-034).** `suggest_placement(slug, device_list)` reuses `registry.suggested_device(slug)` (the 20/30 rule — `< 20` CPU-s/img → `cpu`, `20–30` → `either`, `>= 30` → `gpu`):
 
 | suggestion | placement list |
 |---|---|
