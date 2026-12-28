@@ -1,6 +1,6 @@
 # DESIGN.md — how the Booru Dataset Tagger is built
 
-**Status (2026-12-27): subplans 01–09 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
+**Status (2026-12-28): subplans 01–10 implemented; design written from `SPEC.md` §1.2.** This file mirrors the code and is updated in the same session as a code change. It answers *how*: modules, interfaces, data flow, threading, file formats, persistence schema, error handling. *What* the application must do is `SPEC.md`; *what is built when* is `PLAN.md` + `plan/NN_*.md`; *why a choice was made* is `DECISION_LOG.md` (cited as D-0NN).
 
 Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices, threshold artifacts, embedding dimension, measured cost) are **not** repeated here — they are read from the bundled spec cards (`src/booru_dataset_tagger/data/specs/`, a byte-identical copy of the handoff's `reports/specs/*.json`, D-015) and explained in `booru_taggers_abstraction_layer_handoff/`.
 
@@ -42,7 +42,7 @@ Model-specific facts (loader, preprocessing recipe, tag metadata, rating indices
    +------------------------+   +------------------------+   +--------------------+
 ```
 
-**Dependency rule:** `core/pipeline.py`, `core/preprocess.py`, `core/layout.py`, `core/decoders.py` are pure (numpy/PIL, no Qt, no I/O beyond reading model metadata); `gui/` and `mcp/` are thin adapters over `core/engine.py`. Nothing in `core/` imports `PySide6` except `core/worker.py` (the `QThread` worker).
+**Dependency rule:** `core/pipeline.py`, `core/preprocess.py`, `core/layout.py`, `core/decoders.py` are pure (numpy/PIL, no Qt, no I/O beyond reading model metadata); `gui/` and `mcp/` are thin adapters over `core/engine.py`. Nothing in `core/` imports `PySide6` at module level except `core/worker.py` (the `QThread` worker); `core/config.py` imports `PySide6.QtCore.QSettings` **inside** its last-used-path helpers only, so `import core.config` loads no Qt (subprocess-guarded in `tests/test_config.py`).
 
 ## 2. Package layout (D-013)
 
@@ -540,10 +540,37 @@ One JSON document, `"config_version": 1`. Schema (field names are the contract):
 ```
 
 * `immunity` stores only nodes that differ from the inherited default, relative to the dataset root (D-001).
-* `hardware.devices` is `DeviceList.to_config()` / `DeviceList.from_config()` (`core/devices.py`, §6): the list order is the user's order, `priority` defaults to the list position, and a device that does not exist on this machine is kept and marked unavailable, never silently dropped (D-021). `hardware.cpu_threads` defaults to physical cores (SPEC §1.2), falling back to logical cores.
-* On load: unknown `config_version` → explicit error; missing fields → defaults; a device that does not exist on this machine is reported and marked unavailable, never silently dropped.
-* The negative list is a separate `.txt` (one substring per line), path in `engine.negatives_file`.
+* `hardware.devices` is `DeviceList.to_config()` / `DeviceList.from_config()` (`core/devices.py`, §6): the list order is the user's order, `priority` defaults to the list position, and a device that does not exist on this machine is kept and marked unavailable, never silently dropped (D-021). `hardware.cpu_threads` defaults to physical cores (SPEC §1.2), falling back to logical cores; `null` in the document means *auto* (`DeviceList.default_cpu_threads()`).
+* On load: unknown `config_version` → explicit error (`ConfigVersionError`); a missing `config_version` is assumed to be 1 and reported; missing fields → defaults; an invalid value → a `ValidationIssue` + its default; an unknown key → a `ValidationIssue` (never copied into a saved document); a device that does not exist on this machine is reported and marked unavailable, never silently dropped.
+* The negative list is a separate `.txt` (one substring per line), path in `engine.negatives_file` (default `<config dir>/negatives.txt`, `null` = no file).
 * Last-used config path is remembered in `QSettings`; the default location is the Qt app-config dir (`config.json`).
+
+### 8.1 The API — `core/config.py` (as built, subplan 10)
+
+Pure Python + stdlib `json` + `core.devices` + `core.pipeline` (`effective_flags`); importing it loads neither Qt nor torch / onnxruntime / psutil.
+
+**Dataclasses** (defaults in brackets):
+
+| class | fields |
+|---|---|
+| `AppConfig` | `config_version=CONFIG_VERSION (1)`, `dataset`, `engine`, `hardware`, `exports`, `mcp` |
+| `DatasetConfig` | `root=None`, `recursive=True`, `filter=""` |
+| `EngineConfig` | `model_storage_dir=str(paths.default_model_dir())`, `active_models=[]`, `thresholds={}`, `per_tag_layer={}`, `mcut=False`, `categories={7 canonical: True}`, `max_tags=75`, `negatives_file=str(paths.config_dir() / "negatives.txt")`, `positives=[]`, `immunity={}`, `preprocessing={}` |
+| `HardwareConfig` | `devices=[{"id": "cpu", "enabled": True, "priority": 0}]`, `cpu_threads=None` (auto), `ram_budget_mb=None`, `placement={}`, `batch_size={}`, `experimental_amd=False` |
+| `ExportsConfig` | `captions=CaptionExport(enabled=True, folder=None)`, `embeddings=EmbeddingExport(enabled=False, folder=None, name_template="{stem}.embeddings.json", float16_b64=False)`, `raw=RawExport(enabled=False, container="npz", folder=None)` |
+| `McpConfig` | `binds=[McpBind(address="127.0.0.1", port=8765, enabled=True)]`, `default_return=["tags_csv", "tags"]` |
+
+**Functions and methods**
+
+* `load(path=None, *, probe=None) -> (AppConfig, list[ValidationIssue])` — default path `paths.config_file()`. A missing file returns the defaults with no issues; an unreadable file, bad UTF-8 or invalid JSON raises `ConfigReadError`; a `config_version` other than 1 (including `null`, `"1"`, `True`) raises `ConfigVersionError` (both subclass `ConfigError`). With `probe` (a `DeviceProbe` or `ProbeResult`), `hardware.devices` is validated through `device_list`; `probe=None` skips hardware validation — `load()` never calls `probe_system()`.
+* `AppConfig.from_dict(data, *, probe=None) -> (AppConfig, list[ValidationIssue])`, `AppConfig.to_dict() -> dict` (DESIGN §8 key order; `Path` values are written as strings), `AppConfig.save(path=None) -> Path` — deterministic JSON (2-space indent, UTF-8, trailing newline), parent directories created, atomic temp-file + `os.replace`; writes the current schema only (a non-serialisable value raises `ConfigError`).
+* `ValidationIssue(path, message, kind)` — `path` is the dotted field path (`engine.max_tags`, `hardware.devices[1].id`, `mcp.binds[0].port`); `kind` is `invalid` (`ISSUE_INVALID`), `unknown_key` (`ISSUE_UNKNOWN_KEY`) or `stale_device` (`ISSUE_STALE_DEVICE`); `str(issue)` is `"<path>: <message>"`.
+* `device_list(config, probe) -> (DeviceList, list[ValidationIssue])` — `DeviceList.from_config(config.hardware.devices, probe, experimental_amd=config.hardware.experimental_amd)`; a configured device the probe does not see is kept with `available=False` and reported as `stale_device` at `hardware.devices[i].id`; a structurally invalid hand-built list falls back to `DeviceList.from_probe` with an `invalid` issue. AMD entries hidden while the flag is off are not reported (the config keeps them).
+* `compact_immunity(immunity, *, root=None) -> dict[str, dict[str, bool]]` — the D-001 "only differing nodes" helper built on `core.pipeline.effective_flags`: each flag equal to the value inherited from the nearest strict ancestor (default `False`) is dropped, empty entries are dropped, keys are sorted and POSIX-relative; accepts `ImmunityFlags` values and absolute paths inside `root`; a fixed point that leaves `effective_flags` unchanged for every path.
+* `default_negatives_file() -> Path`, `load_negatives(path=None) -> list[str]`, `save_negatives(path, negatives) -> Path` — one substring per line, UTF-8, surrounding whitespace stripped, blank lines ignored, order preserved, trailing newline; a missing file reads as `[]`; an unreadable file raises `ConfigError`; a non-string entry raises `TypeError`.
+* `last_config_path(*, settings=None) -> Path | None`, `set_last_config_path(path, *, settings=None)` — `QSettings(SETTINGS_ORGANIZATION, SETTINGS_APPLICATION)` with both = `paths.APP_NAME` (`app.py` sets no organisation name), key `config/last_path`, absolute paths, `None` clears; `settings=` injects an isolated store for tests.
+
+**Validation rules** — missing fields take defaults; an invalid value is reported and replaced by its default (or dropped where no default exists): `max_tags` int in 10–300; `thresholds` slug → category → number in [0, 1] (category ids from `categories.CATEGORY_ORDER`, the 7 canonical plus `artist`, `style`, `year`); `per_tag_layer` slug → bool; `categories` canonical ids default `true`, extras accepted, unknown ids reported; `positives` `[{"tag": non-empty str, "coefficient": finite >= 0}]` (duplicates kept, order kept); `immunity` relative keys only (`sub\dir` → `sub/dir`, absolute / drive / `..` keys reported and dropped); `preprocessing` slug → object (opaque per-model settings kept verbatim); `devices` entries `{id, enabled, priority}` (unknown keys reported, duplicate ids dropped); `cpu_threads` `null` or int >= 1; `ram_budget_mb` `null` or number >= 0; `placement` slug → ordered device-id list (no duplicates); `batch_size` slug → int >= 1; `exports.raw.container` in `npz` / `json`; `mcp.binds` entries `{address, port 1–65535, enabled}` (an empty list is accepted; a non-list or all-invalid list falls back to the default loopback bind); `mcp.default_return` a non-empty subset of `tags_csv, tags, embeddings, raw`. Model slugs are not restricted to the 17 registry slugs (custom models, D-028). The schema has no token field; a stray token key is an `unknown_key` issue and its value is never written (D-022).
 
 ## 9. File formats
 
@@ -618,7 +645,7 @@ One file per image; keys `scores_<slug>` (float16 `[n_classes]`) and `tags_<slug
 
 ## 14. Implementation status
 
-Subplans 01–09 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline, hardware layer, engine and worker) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
+Subplans 01–10 (skeleton, model facts registry, model library inspection, model downloads, preprocessing/layout/backends, decoders/thresholds/embeddings/adapters, decision pipeline, hardware layer, engine and worker, configuration persistence) are implemented; the rest of the table is TODO. When a subplan lands, its rows here and its `Status:` line change in the same session.
 
 | area | module | subplan | state |
 |---|---|---|---|
@@ -631,7 +658,7 @@ Subplans 01–09 (skeleton, model facts registry, model library inspection, mode
 | decision pipeline | `core/pipeline.py`, `scripts/pipeline_check.py` | 07 | DONE |
 | devices, placement, budgets | `core/devices.py`, `scripts/device_check.py` | 08 | DONE |
 | engine, worker | `core/engine.py`, `core/worker.py` | 09 | DONE |
-| config | `core/config.py` | 10 | TODO |
+| config | `core/config.py` | 10 | DONE |
 | exports | `core/exports.py` | 11 | TODO |
 | MCP server | `mcp/server.py`, `mcp/protocol.py` | 12 | TODO |
 | GUI shell, dataset tree | `gui/main_window.py`, `gui/dataset_model.py`, `gui/preview.py` | 13 | TODO |
