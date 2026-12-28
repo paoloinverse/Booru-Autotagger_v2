@@ -382,3 +382,9 @@ device_check: OK (exit 0)
 - result: `pytest` → **651 passed, 9 skipped** in ~18 s (542 existing + 109 new; no weights loaded; 9 skips are the opt-in weight tests); `ruff check` clean on both new files; `python scripts/sync_model_specs.py --check` → `OK: 22 bundled files match INDEX.json and their handoff sources`; `pytest tests/test_no_secrets.py` → 2 passed; `git diff -- booru_taggers_abstraction_layer_handoff` → 0 lines; no `proposed` entry in `DECISION_LOG.md` (choices within the prompt's latitude documented in `plan/10_configuration.md` "As built" and `DESIGN.md` §8.1); no code outside subplan 10 (new files: `core/config.py`, `tests/test_config.py`; docs updated)
 - artifacts: `src/booru_dataset_tagger/core/config.py`, `tests/test_config.py`, `plan/10_configuration.md`, `PLAN.md`, `DESIGN.md`, `LEARNINGS.md`, `SESSIONS.md`, `tracking.md`
 - next: user review of subplan 10; then subplan 11 (`plan/11_exports.md` — captions `.txt`, embeddings `.json`, raw `.npz`)
+
+## [2026-12-28 21:11 UTC] 12/verify — subplan 10 commit pushed
+- did: committed `subplan 10: configuration — versioned JSON config, validation, immunity map, negatives .txt` (`8548913`), pushed to `origin main` with the transient credential helper, verified `git ls-remote origin refs/heads/main` → `8548913a2b3b030406b8a6e0ae309d218191c71d`; `git status` clean; `git diff 7801ce9..HEAD -- booru_taggers_abstraction_layer_handoff` → 0 lines; `pytest tests/test_no_secrets.py` → 2 passed; `python scripts/sync_model_specs.py --check` → OK (22 files); `pytest` → 651 passed, 9 skipped; `ruff check` clean on `core/config.py` and `tests/test_config.py`
+- result: subplan 10 DONE and pushed; no `proposed` entry in `DECISION_LOG.md`; no code outside subplan 10 (new files: `core/config.py`, `tests/test_config.py`; docs updated)
+- artifacts: `tracking.md`
+- next: user review of subplan 10; then subplan 11 (`plan/11_exports.md` — captions `.txt`, embeddings `.json`, raw `.npz`)
